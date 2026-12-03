@@ -31,3 +31,25 @@
 **Decision:** If every stored pattern has a zero Hamming-ball intersection with the query, normalized pattern weights are all zero and `pattern_view_read` returns an all-zero pointer vector. This makes the undefined `0/0` normalization case deterministic; it is not asserted as a paper-defined behavior.
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 1 and its Hamming-ball intersection definition in Eq. 2, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+
+## D-004 — Beta-fit interval and zero-intersection handling
+
+**Status:** Accepted for M3.
+
+**Decision:** Fit Eq. 10 by ordinary least squares over integer distances in an inclusive-lower, exclusive-upper interval. The default interval is `0 <= d_v < d`, matching the paper’s fit range. Exact-zero Eq. 2 intersections are omitted from the logarithmic regression because `log(0)` is undefined; report each omitted distance. For sensitivity analysis, M3 also fits the positive-support interval `0 <= d_v <= 2d` and reports its distinct fit diagnostics. Extrapolate each default fit over the full distance range for the generated diagnostic figure.
+
+**Paper basis:** Eq. 10 regresses log circle-intersection values on cosine similarity. The paper’s Figure 3 discussion fits the default on addresses with `d_v < d` and extrapolates beyond that range.
+
+**Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 5 and 10, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+
+## D-005 — Eq. 10 beta versus the FR11 reference anchor
+
+**Status:** Open for review during M3; no implementation change made.
+
+**Observation:** The script-generated `n=64, d=5` beta from the paper-specified default interval `0 <= d_v < d` does not reproduce the separate FR11 memory-optimal beta reference of about 35.5. The M3 JSON stores the fitted value and diagnostics. Appendix B.5 identifies the memory-optimal radius as `d*_Mem=5`, but does not state a numerical beta value there.
+
+**Investigation:** An independently evaluated double sum for Eq. 2 agrees with the exact intersection counts used by M2 for distances `d_v=0..5`. An independent least-squares calculation agrees with the M3 Eq. 10 regression. The wider sensitivity range changes beta but does not match the reference exactly. Therefore, retain the paper's explicit default fit convention; do not tune the regression to the anchor. Clarify the FR11 beta derivation before using that value as an acceptance test.
+
+**Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json`.

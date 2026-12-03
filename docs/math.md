@@ -27,3 +27,14 @@ For stored addresses and pointers, Eq. 1 forms the normalized overlap weights
 then computes the weighted pointer mean and applies the elementwise threshold `g(e)=1` when `e>1/2`, otherwise `0`. Multiplying every intersection by the same neuron-density factor `r/2^n` does not change normalized weights. If all overlap weights are zero, Eq. 1 has a zero denominator; project convention D-003 returns an all-zero pointer vector in this undefined case. This convention is not stated as a paper result.
 
 The calculations above implement Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Section 1.1, Eqs. 1–2, Appendix B.1. [Paper text](https://arxiv.org/html/2111.05498v2).
+
+
+## Attention update and beta mapping
+
+For one query vector `q`, row-major key rows `K`, and value rows `V`, Eq. 4 is implemented as `softmax(beta * (K @ q)) @ V`. The softmax subtracts the maximum logit before exponentiation. Inputs are not silently normalized: `normalization="none"` is the default, while `normalization="l2"` explicitly normalizes the query and each key. Values are not normalized.
+
+For bipolar binary addresses, Eq. 5 gives `cos = 1 - 2*d_v/n`. Mapping an arbitrary cosine back to integer distance uses the paper's `floor(n/2 * (1-cos))` convention.
+
+Eq. 10 fits `log(I(d_v,d,n)) = log(c3) + beta*cos + residual`, using exact Eq. 2 intersection counts. The default fit interval is `0 <= d_v < d`; sensitivity fits can use other inclusive-lower, exclusive-upper intervals. Exact-zero intersection counts are excluded because their logarithms are undefined, and their distances are reported. The M3 report includes slope `beta`, intercept `log(c3)`, R-squared, root-mean-square residual, and maximum absolute residual. Its sensitivity fit covers `0 <= d_v <= 2d`, where intersections remain positive, while the plotted exponential is extrapolated over the full distance range.
+
+These conventions implement Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Eqs. 4, 5, and 10. [Paper text](https://arxiv.org/html/2111.05498v2).

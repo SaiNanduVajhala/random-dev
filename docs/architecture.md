@@ -62,9 +62,9 @@ A sourced golden check uses `n=1000, r=1,000,000, d=451, dv=0` and expects appro
 
 ### Attention and beta analysis
 
-`attention/softmax.py` computes the attention update `V softmax(beta K^T Q)` (Eq. 4). The SDM mapping in Eqs. 7 and 9 assumes normalized address/query vectors and approximates SDM intersection weights. Expose normalization policy; do not silently normalize. Use stable softmax and identical inputs for SDM/attention comparisons.
+`attention/softmax.py` computes the single-query row-major Eq. 4 update `softmax(beta K @ q) @ V` with a max-shifted softmax. The default normalization policy is `none`; the explicit `l2` option normalizes the query and each key, never values. The SDM mapping in Eqs. 7 and 9 assumes normalized address/query vectors. Validate shapes, finite inputs, and nonnegative finite beta.
 
-`analysis/beta_fit.py` implements the bipolar Hamming/cosine relation in Eq. 5 and log-linear beta regression in Eq. 10. The default fit includes pattern distances `dv < d`; it extrapolates beyond the fit interval. Record this choice and allow alternative ranges as sensitivity analysis. Report fit range, excluded zero weights, intercept convention, slope, R-squared and residual diagnostics.
+`analysis/beta_fit.py` implements the bipolar Hamming/cosine relation and floor-based inverse mapping in Eq. 5, plus the log-linear Eq. 10 regression on exact Eq. 2 intersection counts. The default fit interval is `0 <= dv < d`; exact-zero intersections are excluded from the logarithm and their distances reported. Configurable intervals support sensitivity analysis; report interval, intercept `log(c3)`, slope `beta`, R-squared, RMSE and maximum absolute residual.
 
 `analysis/optimal_d.py` implements paper Eq. 25 SNR; Eqs. 26–27 memory capacity and full-pattern success z-score; objective-specific `d*_SNR`, `d*_Mem`, and `d*_CD`; and beta conversion through Eq. 10. It records assumptions and searches an explicit integer-radius domain. Sanity anchors are `n=64, r=2^n, m<=1024`, with radii 11, 5, 15 respectively, and memory-optimal beta about 35.5. These are literature-derived acceptance checks. Critical-distance details must be cross-checked against Appendix B.5 before claiming exact reproduction.
 
@@ -90,7 +90,7 @@ Unit tests cover public APIs and boundaries, including zero/max radii, one patte
 
 The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
 
-Only the approved M0 documents are updated at this point. No M1 implementation begins until the user approves it. Each milestone proceeds independently through tests, lint/type checks, documentation and regenerated results as applicable, then commit and report, followed by a pause for approval. M7 also requires an approved pre-stated hypothesis and plan.
+Milestones proceed one at a time. M1 and M2 are complete; M3 covers Eq. 4 attention and Eq. 5/Eq. 10 mapping. Finish tests, lint/type checks, documentation, and generated outputs, then commit and report before starting M4. M7 also requires an approved pre-stated hypothesis and plan.
 
 ## References
 
