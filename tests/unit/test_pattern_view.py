@@ -114,6 +114,17 @@ def test_pattern_weights_normalize_and_decrease_with_distance() -> None:
     }
 
     assert weights.sum() == pytest.approx(1.0)
+    intersection_counts = np.asarray(
+        [
+            hamming_ball_intersection_count(
+                query.size, 2, int(np.count_nonzero(address != query))
+            )
+            for address in addresses
+        ],
+        dtype=np.float64,
+    )
+    expected_weights = intersection_counts / intersection_counts.sum()
+    np.testing.assert_allclose(weights, expected_weights, rtol=1e-15, atol=1e-15)
     assert all(by_distance[d] >= by_distance[d + 1] for d in range(4))
 
 
