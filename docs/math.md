@@ -38,3 +38,6 @@ For bipolar binary addresses, Eq. 5 gives `cos = 1 - 2*d_v/n`. Mapping an arbitr
 Eq. 10 fits `log(I(d_v,d,n)) = log(c3) + beta*cos + residual`, using exact Eq. 2 intersection counts. The default fit interval is `0 <= d_v < d`; sensitivity fits can use other inclusive-lower, exclusive-upper intervals. Exact-zero intersection counts are excluded because their logarithms are undefined, and their distances are reported. The M3 report includes slope `beta`, intercept `log(c3)`, R-squared, root-mean-square residual, and maximum absolute residual. Its sensitivity fit covers `0 <= d_v <= 2d`, where intersections remain positive, while the plotted exponential is extrapolated over the full distance range.
 
 These conventions implement Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Eqs. 4, 5, and 10. [Paper text](https://arxiv.org/html/2111.05498v2).
+
+
+For floating-point round trips, the inverse recognizes exact canonical values returned by the bipolar Eq. 5 mapper and returns their integer distance. For any other cosine value, including values immediately adjacent to a boundary, it applies the literal floor convention. This avoids adding a broad tolerance that would change the mapping for nearby continuous similarities.

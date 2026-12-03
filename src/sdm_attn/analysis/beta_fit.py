@@ -36,12 +36,24 @@ def bipolar_cosine_similarity(center_distance: int, dimension: int) -> float:
 
 
 def hamming_distance_from_cosine(cosine_similarity: float, dimension: int) -> int:
-    """Map cosine similarity to integer Hamming distance with Eq. 5's floor."""
+    """Map cosine to Hamming distance using Eq. 5's floor convention.
+
+    Exact cosine values emitted by ``bipolar_cosine_similarity`` map back to
+    their canonical integer distance despite floating-point boundary rounding.
+    Other values use the paper's literal floor operation.
+    """
     if dimension < 1:
         raise ValueError("dimension must be positive")
     if not isfinite(cosine_similarity) or not -1.0 <= cosine_similarity <= 1.0:
         raise ValueError("cosine_similarity must be finite and lie in [-1, 1]")
-    return floor((dimension / 2.0) * (1.0 - cosine_similarity))
+    scaled_distance = (dimension / 2.0) * (1.0 - cosine_similarity)
+    nearest_distance = round(scaled_distance)
+    if (
+        0 <= nearest_distance <= dimension
+        and cosine_similarity == bipolar_cosine_similarity(nearest_distance, dimension)
+    ):
+        return nearest_distance
+    return floor(scaled_distance)
 
 
 def _linear_regression(

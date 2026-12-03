@@ -53,3 +53,14 @@
 **Investigation:** An independently evaluated double sum for Eq. 2 agrees with the exact intersection counts used by M2 for distances `d_v=0..5`. An independent least-squares calculation agrees with the M3 Eq. 10 regression. The wider sensitivity range changes beta but does not match the reference exactly. Therefore, retain the paper's explicit default fit convention; do not tune the regression to the anchor. Clarify the FR11 beta derivation before using that value as an acceptance test.
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json`.
+
+
+## D-006 — Eq. 5 canonical cosine round-trip
+
+**Status:** Accepted for M3.
+
+**Decision:** When a cosine input is exactly equal, as a float, to a value produced by the project’s bipolar Eq. 5 mapper for an integer distance, the inverse mapping returns that canonical distance. This avoids an off-by-one floor caused solely by floating-point evaluation of the same Eq. 5 pair. Every other cosine input uses the paper’s literal `floor(n/2 * (1-cos))`; no tolerance band is applied.
+
+**Regression coverage:** Round-trip every distance at dimensions 10 and 1000, and check that a representably larger non-canonical cosine still follows literal floor.
+
+**Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).

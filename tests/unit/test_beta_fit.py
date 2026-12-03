@@ -26,6 +26,15 @@ def test_cosine_to_hamming_uses_paper_floor_convention() -> None:
     assert hamming_distance_from_cosine(0.25, 8) == 3
     assert hamming_distance_from_cosine(0.0, 8) == 4
     assert hamming_distance_from_cosine(-1.0, 8) == 8
+    just_above_boundary = float(np.nextafter(0.75, 1.0))
+    assert hamming_distance_from_cosine(just_above_boundary, 8) == 0
+
+
+def test_bipolar_cosine_round_trips_through_floor_mapping() -> None:
+    for dimension in (10, 1000):
+        for distance in range(dimension + 1):
+            cosine = bipolar_cosine_similarity(distance, dimension)
+            assert hamming_distance_from_cosine(cosine, dimension) == distance
 
 
 def test_default_beta_fit_uses_distances_strictly_below_radius() -> None:
