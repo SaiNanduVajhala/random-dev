@@ -1,6 +1,6 @@
 # M5 Implementation Plan: Retrieval and Capacity
 
-**Status:** M5 implementation is complete under the approved protocol below. The bounded pilot JSON and figure have been generated and are ready for review. The full grid is a separate gate: do not run it until the pilot metrics have been sent to the user and the user explicitly authorizes proceeding. The MIT license is present with the user-confirmed copyright holder, Nandu Vajhala (2026).
+**Status:** M5 implementation and the user-approved full grid are complete under the protocol below. Generated pilot and full-grid outputs are available as [`../results/m5_pilot.json`](../results/m5_pilot.json), [`../results/m5_pilot.png`](../results/m5_pilot.png), [`../results/m5_full.json`](../results/m5_full.json), and [`../results/m5_full.png`](../results/m5_full.png). The full grid proceeded after the pilot report and explicit user approval; no further grid run is pending. The MIT license is present with the user-confirmed copyright holder, Nandu Vajhala (2026).
 
 ## Core objectives
 
