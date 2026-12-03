@@ -91,7 +91,7 @@ Unit tests cover public APIs and boundaries, including zero/max radii, one patte
 
 The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
 
-Milestones proceed one at a time. M1–M4 are complete and M5 implementation is approved under D-008. The bounded M5 pilot is the current execution gate and must be reviewed before any full-grid run. M5 profiles, the Typer CLI, typed config loader, local pre-commit hooks, and experiment package are implemented for the approved benchmark. The approved FR11 optimal-radius analysis remains unimplemented and unassigned. Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then commit and report before starting the next. M7 requires a pre-stated, approved hypothesis and analysis plan.
+Milestones proceed one at a time. M1–M4 are complete, and the M5 implementation and bounded pilot are complete under D-008. The generated pilot is pending review before any full-grid run. M5 profiles, the Typer CLI, typed config loader, local pre-commit hooks, and experiment package are implemented for the approved benchmark. The approved FR11 optimal-radius analysis remains unimplemented and unassigned. Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then commit and report before starting the next. M7 requires a pre-stated, approved hypothesis and analysis plan.
 
 ## References
 

@@ -1,6 +1,6 @@
 # M5 Implementation Plan: Retrieval and Capacity
 
-**Status:** M5 implementation is approved with the protocol below. The finite/analytic comparison code, pilot, and pilot report are in scope. The full grid is a separate gate: do not run it until the pilot metrics have been sent to the user and the user authorizes proceeding. The MIT license is present with the user-confirmed copyright holder, Nandu Vajhala (2026).
+**Status:** M5 implementation is complete under the approved protocol below. The bounded pilot JSON and figure have been generated and are ready for review. The full grid is a separate gate: do not run it until the pilot metrics have been sent to the user and the user explicitly authorizes proceeding. The MIT license is present with the user-confirmed copyright holder, Nandu Vajhala (2026).
 
 ## Core objectives
 

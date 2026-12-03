@@ -2,7 +2,7 @@
 
 An independent, CPU-first reimplementation of the mathematical relationship in Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*. This repository implements the binary sparse distributed memory (SDM), its analytic pattern-view weights, softmax attention, beta fitting, and continuous hyperspherical-cap intersection. The authors’ repository is not used or copied.
 
-> **Project status:** M1–M4 are complete. M5 retrieval/capacity code, configs, CLI, and quality tooling are implemented under D-008. The approved bounded pilot is the current gate; the full grid must wait for review and explicit approval. GPT-2 analysis and the original extension remain later milestones.
+> **Project status:** M1–M4 are complete. M5 retrieval/capacity implementation and its bounded pilot are complete under D-008. Pilot review is pending; the full grid requires explicit approval and has not been run. GPT-2 analysis and the original extension remain later milestones.
 
 ## What is implemented
 
@@ -120,9 +120,9 @@ uv.lock                           locked dependency resolution
 
 ## Reproducibility and scope
 
-The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The M5 bounded pilot has not yet run, so no M5 benchmark results are claimed. Headline curves will report seed-level data, means, and 95% confidence intervals, subject to the pilot gate. The full benchmark must remain within the project’s laptop runtime and memory constraints.
+The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The bounded M5 pilot is available as [generated JSON](results/m5_pilot.json) and a [generated figure](results/m5_pilot.png); the full benchmark has not run. Headline curves will report seed-level data, means, and 95% confidence intervals, subject to pilot review. The full benchmark must remain within the project’s laptop runtime and memory constraints.
 
-The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and pilot tooling are implemented; the pilot output is pending. The approved FR11 optimal-radius analysis is not implemented or assigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and pilot gate are in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). No GPT-2, QK-Norm, correlated-pattern, or M7 extension results are claimed here.
+The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and pilot tooling are implemented. The approved FR11 optimal-radius analysis is not implemented or assigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and pilot gate are in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). No full-grid capacity result, GPT-2, QK-Norm, correlated-pattern, or M7 extension result is claimed here.
 
 ## GitHub and distribution readiness
 

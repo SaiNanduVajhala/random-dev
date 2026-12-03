@@ -4,7 +4,7 @@ This guide is for engineers extending the independent reimplementation of Bricke
 
 ## Current state and milestone gate
 
-The finite-neuron SDM, analytic pattern-view read, attention/beta analysis, and continuous cap intersection are implemented through M4. M5 retrieval/capacity implementation is underway under accepted decision D-008. Its pilot must be reviewed before any full-grid run. The current M5 progress and protocol are documented in [`docs/m5_implementation_plan.md`](docs/m5_implementation_plan.md). GPT-2 analysis and the original extension are later milestones.
+The finite-neuron SDM, analytic pattern-view read, attention/beta analysis, and continuous cap intersection are implemented through M4. M5 retrieval/capacity implementation and the bounded pilot are complete under accepted decision D-008; review the pilot before any full-grid run. The current M5 protocol and generated pilot are documented in [`docs/m5_implementation_plan.md`](docs/m5_implementation_plan.md) and `results/m5_pilot.json`. GPT-2 analysis and the original extension are later milestones.
 
 Work on one milestone at a time. Before implementation, read the relevant requirements, architecture, mathematical notes, and decision records. Write tests first. Complete tests, coverage, lint, type checks, documentation, and generated outputs before committing and reporting the milestone. Stop after the report until the next milestone is approved.
 
