@@ -959,9 +959,58 @@ def _plot_head_heatmap(axis: Any, heads: list[dict[str, Any]], figure: Any) -> N
     values = np.full((layers, head_count), np.nan, dtype=np.float64)
     for item in heads:
         values[int(item["layer"]), int(item["head"])] = float(item["effective_beta"])
-    image = axis.imshow(values, aspect="auto", origin="lower", cmap="viridis")
+    finite = values[np.isfinite(values)]
+    use_log = bool(finite.size) and float(finite.min()) > 0.0
+    norm = None
+    if use_log and float(finite.max()) > float(finite.min()):
+        colors = import_module("matplotlib.colors")
+        norm = colors.LogNorm(vmin=float(finite.min()), vmax=float(finite.max()))
+    image = axis.imshow(
+        values, aspect="auto", origin="lower", cmap="viridis", norm=norm
+    )
+    if head_count <= 16:
+        axis.set_xticks(range(head_count))
+    if layers <= 16:
+        axis.set_yticks(range(layers))
     axis.set(xlabel="Head", ylabel="Layer", title="Max positive scaled QK input")
-    figure.colorbar(image, ax=axis, label="Effective beta")
+    label = "Effective beta (log scale)" if norm is not None else "Effective beta"
+    figure.colorbar(image, ax=axis, label=label)
+
+
+_SCATTER_SERIES: tuple[tuple[str, dict[str, Any]], ...] = (
+    (
+        "mean_norm_product_sensitivity",
+        {
+            "s": 18,
+            "marker": "^",
+            "color": "tab:orange",
+            "alpha": 0.72,
+            "zorder": 2,
+            "label": "Mean-norm sensitivity",
+        },
+    ),
+    (
+        "effective_beta",
+        {
+            "s": 20,
+            "color": "tab:blue",
+            "alpha": 0.9,
+            "zorder": 3,
+            "label": "Primary max over texts",
+        },
+    ),
+    (
+        "position_zero_exclusion_sensitivity",
+        {
+            "s": 44,
+            "facecolors": "none",
+            "edgecolors": "tab:green",
+            "linewidths": 1.05,
+            "zorder": 4,
+            "label": "Diagnostic: exclude pairs involving position 0",
+        },
+    ),
+)
 
 
 def _plot_head_scatter(
@@ -969,27 +1018,19 @@ def _plot_head_scatter(
 ) -> None:
     """Plot the primary, sensitivity-only, and position-zero diagnostic values."""
     positions = np.arange(len(heads))
-    primary = [float(item["effective_beta"]) for item in heads]
-    sensitivity = [float(item["mean_norm_product_sensitivity"]) for item in heads]
-    without_zero = [
-        float(item["position_zero_exclusion_sensitivity"]) for item in heads
-    ]
-    axis.scatter(positions, primary, s=16, label="Primary max over texts")
-    axis.scatter(positions, sensitivity, s=16, label="Mean-norm sensitivity")
-    axis.scatter(
-        positions,
-        without_zero,
-        s=16,
-        marker="x",
-        label="Diagnostic: exclude pairs involving position 0",
-    )
-    axis.axhline(comparator, color="black", linestyle="--", label="Eq. 10 d=5")
+    all_values: list[float] = [comparator]
+    for field, style in _SCATTER_SERIES:
+        values = [float(item[field]) for item in heads]
+        all_values.extend(values)
+        axis.scatter(positions, values, **style)
+    label = f"Eq. 10 (n=64, d=5, d_v < d): {comparator:.2f}"
+    axis.axhline(comparator, color="black", linestyle="--", zorder=1, label=label)
+    if all(value > 0.0 for value in all_values):
+        axis.set_yscale("log")
     axis.set(
-        xlabel="Layer/head index",
-        ylabel="Beta statistic",
-        title="Headwise comparison",
+        xlabel="Layer/head index", ylabel="Beta statistic", title="Headwise comparison"
     )
-    axis.grid(True, alpha=0.2)
+    axis.grid(True, which="both", alpha=0.2)
     axis.legend(fontsize="small")
 
 

@@ -381,3 +381,50 @@ def test_determinism_rejects_mismatched_argmax_positions_and_handles_len1() -> N
     single = compute_head_statistics(np.array([[[2.0]]]), np.array([[[3.0]]]))
     assert single.max_positive_softmax_input.tolist() == [6.0]
     assert single.max_positive_softmax_input_excluding_position_zero.tolist() == [0.0]
+
+
+def test_render_m6_figure_supports_positive_log_and_zero_fallback(
+    tmp_path: Path,
+) -> None:
+    """M6 figure handles strictly positive heads (log scale) and zero fallback."""
+    import matplotlib
+
+    matplotlib.use("Agg", force=True)
+    from matplotlib import pyplot
+
+    payload = _payload()
+    for index, head in enumerate(payload["heads"]):
+        head["effective_beta"] = 3.0 + index
+        head["mean_norm_product_sensitivity"] = 6.0 + index
+        head["position_zero_exclusion_sensitivity"] = 2.5 + index
+    figure, axes = pyplot.subplots(1, 2)
+    pipeline._plot_head_heatmap(axes[0], payload["heads"], figure)
+    pipeline._plot_head_scatter(
+        axes[1], payload["heads"], float(payload["comparison"]["sdm_beta"])
+    )
+    assert axes[1].get_yscale() == "log"
+    assert list(axes[0].get_xticks()) == list(range(12))
+    legend_labels = [text.get_text() for text in axes[1].get_legend().get_texts()]
+    assert any("28.39" in label and "d_v < d" in label for label in legend_labels)
+    pyplot.close(figure)
+
+    pos_json = tmp_path / "positive.json"
+    pos_png = tmp_path / "positive.png"
+    pos_json.write_text(json.dumps(payload), encoding="utf-8")
+    pipeline.render_m6_figure(pos_json, pos_png)
+    assert pos_png.is_file() and pos_png.stat().st_size > 1000
+
+    payload["heads"][0]["effective_beta"] = 0.0
+    payload["heads"][0]["position_zero_exclusion_sensitivity"] = 0.0
+    figure_zero, axes_zero = pyplot.subplots(1, 2)
+    pipeline._plot_head_scatter(
+        axes_zero[1], payload["heads"], float(payload["comparison"]["sdm_beta"])
+    )
+    assert axes_zero[1].get_yscale() == "linear"
+    pyplot.close(figure_zero)
+
+    zero_json = tmp_path / "zero.json"
+    zero_png = tmp_path / "zero.png"
+    zero_json.write_text(json.dumps(payload), encoding="utf-8")
+    pipeline.render_m6_figure(zero_json, zero_png)
+    assert zero_png.is_file() and zero_png.stat().st_size > 1000
