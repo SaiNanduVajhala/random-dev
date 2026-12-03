@@ -668,8 +668,8 @@
     "python_version": "3.11.18",
     "random_seed": null,
     "randomness": "none; exact analytic calculation",
-    "source_revision": "45913447f3a5f61184bf25c54261aca92d1b71ef",
-    "wall_time_seconds": 0.130018
+    "source_revision": "9bee3b5047429f6adec4f35450fa8c62480b6056",
+    "wall_time_seconds": 0.126874
   },
   "paper": {
     "equations": [
