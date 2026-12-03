@@ -1,0 +1,29 @@
+# Mathematical notes for binary SDM
+
+## Binary pattern-view read
+
+Let the query be `xi` and a stored pattern address be `p_a`. The paper’s Hamming-ball overlap weight is the number of binary neuron addresses that are within radius `d` of both centers (Eq. 2):
+
+`I(d_v, d, n) = |O_n(p_a,d) ∩ O_n(xi,d)|`, where `d_v = Hamming(p_a, xi)`.
+
+To count this intersection, partition the `n` coordinates into `n-d_v` coordinates where the two centers agree and `d_v` coordinates where they differ. Let `a` be the number of flips relative to the centers on agreeing coordinates, and let `c` be the number of flips on differing coordinates relative to the first center. A candidate vector is within both balls exactly when `a+c <= d` and `a+(d_v-c) <= d`. Each admissible `(a,c)` contributes `binom(n-d_v,a) * binom(d_v,c)` vectors. Summing these exact integer counts over all admissible pairs gives Eq. 2. The implementation uses those two inequalities directly; it uses an exact prefix sum of `binom(d_v,c)` to avoid a nested loop over every `c`.
+
+The overlap is zero when `d_v > 2d`, because the two Hamming balls are disjoint. At distance zero, the intersection reduces to the volume of one Hamming ball, `sum_{a=0}^d binom(n,a)`. These cases are included in tests.
+
+## Expected finite-neuron weight
+
+If `r` neuron addresses are sampled independently and uniformly from the `2^n` possible binary addresses, the expected number in the intersection is
+
+`E[I_r] = r * I(d_v,d,n) / 2^n`.
+
+This expectation is not the realized intersection in a particular finite sample. For a fixed query/pattern pair, the sampled count is binomial with success probability `p = I/2^n`; its variance is `r*p*(1-p)`. The differential test samples repeated fixed-seed neuron sets and compares the sample mean against the exact expected count using five observed standard errors of that mean as tolerance.
+
+## Pattern-view update
+
+For stored addresses and pointers, Eq. 1 forms the normalized overlap weights
+
+`w_mu = I(d_v_mu,d,n) / sum_nu I(d_v_nu,d,n)`,
+
+then computes the weighted pointer mean and applies the elementwise threshold `g(e)=1` when `e>1/2`, otherwise `0`. Multiplying every intersection by the same neuron-density factor `r/2^n` does not change normalized weights. If all overlap weights are zero, Eq. 1 has a zero denominator; project convention D-003 returns an all-zero pointer vector in this undefined case. This convention is not stated as a paper result.
+
+The calculations above implement Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Section 1.1, Eqs. 1–2, Appendix B.1. [Paper text](https://arxiv.org/html/2111.05498v2).

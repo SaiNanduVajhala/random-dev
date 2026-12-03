@@ -52,7 +52,7 @@ At each milestone, finish tests, lint/type checks, docs and generated outputs as
 
 1. The shared read/write radius is the paper-faithful default. A distinct pair of radii would be an extension.
 2. Pattern-view Eq. 2 is a combinatorial cardinality; finite expected neuron count requires multiplication by `r/2^n`. Distinguish it from sampled finite-neuron variability.
-3. Pattern-view Eq. 1 with zero total weight still needs a documented convention before its implementation; the finite-neuron M1 convention is separately recorded in `docs/decisions.md` (per-neuron contribution counts, division by the total read-neuron contribution count, strict `>0.5` threshold, and all-zero output at total count zero).
+3. The M1 finite-neuron read convention and M2 zero-total-pattern-weight behavior are resolved in `docs/decisions.md` (D-002 and D-003 respectively).
 4. Continuous cap formula Eq. 22 has numerical edge cases near coincident or antipodal vectors; document stable evaluation and limiting conventions during M4.
 5. Binary exact-match scoring of real-valued attention outputs requires a stated binarization rule before M5.
 6. Fix pattern-count grid, retrieval threshold and CI estimator/independent unit before M5. Report seed-level aggregates as headline unit.
