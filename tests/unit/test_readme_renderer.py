@@ -81,3 +81,36 @@ def test_render_readme_rejects_missing_result_markers(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="exactly one"):
         render_readme(readme, results)
+
+
+def test_render_readme_includes_m6_json_summaries(tmp_path: Path) -> None:
+    """M6 table values and qualifications are sourced from generated JSON."""
+    readme, results = _prepare_readme_case(tmp_path)
+    summary = {
+        "mean": 8.25,
+        "median": 8.0,
+        "minimum": 6.0,
+        "maximum": 11.0,
+        "confidence_interval": None,
+    }
+    m6 = {
+        "summaries": {
+            "effective_beta": summary,
+            "mean_norm_product_sensitivity": summary,
+            "leave_one_text_out_range_width": summary,
+            "token_length_sensitivity": {"256": summary, "512": summary},
+            "mean_norm_token_length_sensitivity": {"256": summary, "512": summary},
+        },
+        "comparison": {"sdm_beta": 35.5},
+    }
+    (results / "m6_gpt2_beta.json").write_text(json.dumps(m6), encoding="utf-8")
+
+    render_readme(readme, results)
+    rendered = readme.read_text(encoding="utf-8")
+
+    assert "#### GPT-2 small effective-beta analysis" in rendered
+    assert "| Primary max, full window | 8.25 |" in rendered
+    assert "| Mean-norm, 512 tokens | 8.25 |" in rendered
+    assert "beta=35.5" in rendered
+    assert "empirical lower-bound estimate conditioned" in rendered
+    assert "ranges, not confidence intervals" in rendered

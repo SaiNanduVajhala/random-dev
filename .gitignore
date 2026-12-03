@@ -9,6 +9,7 @@ __pycache__/
 .hypothesis/
 .coverage
 htmlcov/
+*.egg-info/
 results/*
 !results/*.json
 !results/*.png

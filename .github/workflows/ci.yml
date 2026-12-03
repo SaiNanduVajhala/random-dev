@@ -14,7 +14,7 @@ jobs:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v6
       - name: Install project and quality dependencies
-        run: uv sync --locked --extra test --extra quality
+        run: uv sync --locked --extra test --extra quality --extra gpt2
       - name: Test with coverage
         run: uv run pytest --cov=sdm_attn --cov-report=term-missing
       - name: Format check

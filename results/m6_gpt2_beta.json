@@ -1,0 +1,5639 @@
+{
+  "analysis": {
+    "aggregation": "per-text maximum positive causal scaled QK input, then maximum across texts",
+    "hook_point": "GPT-2 block attn.c_attn forward-hook output (packed Q/K/V), before attention softmax",
+    "leave_one_text_out": "min/max over omission of each text; range, not CI",
+    "lower_bound_qualification": "empirical lower-bound estimate conditioned on the chosen public texts",
+    "primary_formula": "max_text max(0, max_causal_pair ((q_i dot k_j) / sqrt(d_head)))",
+    "primary_statistic": "per-head maximum positive scaled QK input across texts",
+    "sensitivity_statistic": "mean causal-pair ||q_i||_2 * ||k_j||_2 / sqrt(d_head)",
+    "token_windows": [
+      "256",
+      "512",
+      "full_window"
+    ],
+    "uncertainty": "deterministic fixed-corpus exception; no seed CI"
+  },
+  "comparison": {
+    "dimension": 64,
+    "fit": {
+      "beta": 28.387809394774536,
+      "excluded_zero_distances": [],
+      "fit_distances": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_max_distance_exclusive": 5,
+      "fit_min_distance": 0,
+      "log_c3": -12.863614242403356,
+      "max_abs_residual": 0.5787872294343028,
+      "r_squared": 0.8873094646668969,
+      "residual_rmse": 0.44709834684920435
+    },
+    "fit_policy": "Eq. 10 default fit: 0 <= d_v < d",
+    "memory_optimal_radius": 5,
+    "sdm_beta": 28.387809394774536,
+    "tuned": false
+  },
+  "heads": [
+    {
+      "effective_beta": 13.489691835869253,
+      "head": 0,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 13.489691835869253,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 13.040052821277648,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.4496390145916056
+      },
+      "leave_one_text_out_range_width": 0.4496390145916056,
+      "mean_norm_product_sensitivity": 9.65946023635119,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.770331001156206,
+        "512": 9.131100343239275,
+        "full_window": 9.65946023635119
+      },
+      "token_length_sensitivity": {
+        "256": 2.59236404669233,
+        "512": 5.94395635674107,
+        "full_window": 13.489691835869253
+      }
+    },
+    {
+      "effective_beta": 32.31395890047648,
+      "head": 1,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 32.31395890047648,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 26.13336675415175,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 6.180592146324727
+      },
+      "leave_one_text_out_range_width": 6.180592146324727,
+      "mean_norm_product_sensitivity": 16.938592973398404,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.509200109375902,
+        "512": 16.00366102523557,
+        "full_window": 16.938592973398404
+      },
+      "token_length_sensitivity": {
+        "256": 15.907801585346064,
+        "512": 19.64919323269624,
+        "full_window": 32.31395890047648
+      }
+    },
+    {
+      "effective_beta": 14.110098022596794,
+      "head": 2,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 14.110098022596794,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 13.355529173944657,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.7545688486521378
+      },
+      "leave_one_text_out_range_width": 0.7545688486521378,
+      "mean_norm_product_sensitivity": 7.849942941399514,
+      "mean_norm_token_length_sensitivity": {
+        "256": 8.10575073260847,
+        "512": 7.478954882327231,
+        "full_window": 7.849942941399514
+      },
+      "token_length_sensitivity": {
+        "256": 3.0197445872137147,
+        "512": 5.576791586078999,
+        "full_window": 14.110098022596794
+      }
+    },
+    {
+      "effective_beta": 65.87514658592004,
+      "head": 3,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 65.87514658592004,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 63.90671793105247,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 1.9684286548675658
+      },
+      "leave_one_text_out_range_width": 1.9684286548675658,
+      "mean_norm_product_sensitivity": 59.19899877242168,
+      "mean_norm_token_length_sensitivity": {
+        "256": 45.589539826311466,
+        "512": 51.87217063195917,
+        "full_window": 59.19899877242168
+      },
+      "token_length_sensitivity": {
+        "256": 23.44108179008773,
+        "512": 35.049035248447545,
+        "full_window": 65.87514658592004
+      }
+    },
+    {
+      "effective_beta": 39.31806333335746,
+      "head": 4,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 39.31806333335746,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 38.854964336302295,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.46309899705516244
+      },
+      "leave_one_text_out_range_width": 0.46309899705516244,
+      "mean_norm_product_sensitivity": 36.313107708287895,
+      "mean_norm_token_length_sensitivity": {
+        "256": 25.348875613115325,
+        "512": 30.692195787246693,
+        "full_window": 36.313107708287895
+      },
+      "token_length_sensitivity": {
+        "256": 16.946498096381553,
+        "512": 23.355078550303794,
+        "full_window": 39.31806333335746
+      }
+    },
+    {
+      "effective_beta": 25.71652362176052,
+      "head": 5,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 25.71652362176052,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 25.65153468233742,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.06498893942309891
+      },
+      "leave_one_text_out_range_width": 0.06498893942309891,
+      "mean_norm_product_sensitivity": 15.924843356800924,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.943911683921737,
+        "512": 14.453312139768808,
+        "full_window": 15.924843356800924
+      },
+      "token_length_sensitivity": {
+        "256": 19.778463137103387,
+        "512": 22.586076938939676,
+        "full_window": 25.71652362176052
+      }
+    },
+    {
+      "effective_beta": 15.886180542127583,
+      "head": 6,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 15.886180542127583,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 14.07193290493078,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 1.8142476371968037
+      },
+      "leave_one_text_out_range_width": 1.8142476371968037,
+      "mean_norm_product_sensitivity": 9.87090204583798,
+      "mean_norm_token_length_sensitivity": {
+        "256": 10.040209418988017,
+        "512": 9.466934869094965,
+        "full_window": 9.87090204583798
+      },
+      "token_length_sensitivity": {
+        "256": 2.9811106558369493,
+        "512": 5.817633388591054,
+        "full_window": 15.886180542127583
+      }
+    },
+    {
+      "effective_beta": 45.728773552288,
+      "head": 7,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 45.728773552288,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 45.39164796416373,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.3371255881242661
+      },
+      "leave_one_text_out_range_width": 0.3371255881242661,
+      "mean_norm_product_sensitivity": 41.4043162439942,
+      "mean_norm_token_length_sensitivity": {
+        "256": 28.356226908056822,
+        "512": 33.953222319059364,
+        "full_window": 41.4043162439942
+      },
+      "token_length_sensitivity": {
+        "256": 12.5126106673751,
+        "512": 22.36711669839429,
+        "full_window": 45.728773552288
+      }
+    },
+    {
+      "effective_beta": 15.512170592894199,
+      "head": 8,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 15.512170592894199,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 15.016803103674127,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.49536748922007234
+      },
+      "leave_one_text_out_range_width": 0.49536748922007234,
+      "mean_norm_product_sensitivity": 9.481385759600881,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.748267469583709,
+        "512": 9.043753770786552,
+        "full_window": 9.481385759600881
+      },
+      "token_length_sensitivity": {
+        "256": 2.888268917047409,
+        "512": 6.158843389140616,
+        "full_window": 15.512170592894199
+      }
+    },
+    {
+      "effective_beta": 11.475494151134598,
+      "head": 9,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 11.475494151134598,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.284465461936783,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.19102868919781457
+      },
+      "leave_one_text_out_range_width": 0.19102868919781457,
+      "mean_norm_product_sensitivity": 6.107284654197482,
+      "mean_norm_token_length_sensitivity": {
+        "256": 6.280947648509611,
+        "512": 5.697323431452324,
+        "full_window": 6.107284654197482
+      },
+      "token_length_sensitivity": {
+        "256": 0.560052872534846,
+        "512": 3.067611196998727,
+        "full_window": 11.475494151134598
+      }
+    },
+    {
+      "effective_beta": 10.497877107664381,
+      "head": 10,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 10.497877107664381,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.404958951647252,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.09291815601712905
+      },
+      "leave_one_text_out_range_width": 0.09291815601712905,
+      "mean_norm_product_sensitivity": 7.017205380905675,
+      "mean_norm_token_length_sensitivity": {
+        "256": 6.558542196478321,
+        "512": 6.349083630249937,
+        "full_window": 7.017205380905675
+      },
+      "token_length_sensitivity": {
+        "256": 4.395994664697015,
+        "512": 5.574259253821941,
+        "full_window": 10.497877107664381
+      }
+    },
+    {
+      "effective_beta": 4.881270026495526,
+      "head": 11,
+      "layer": 0,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 0,
+        "maximum": 4.881270026495526,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.83686775779971,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.04440226869581654
+      },
+      "leave_one_text_out_range_width": 0.04440226869581654,
+      "mean_norm_product_sensitivity": 4.921319202627493,
+      "mean_norm_token_length_sensitivity": {
+        "256": 5.417075647906788,
+        "512": 5.285445688807329,
+        "full_window": 4.921319202627493
+      },
+      "token_length_sensitivity": {
+        "256": 0.8501258171178449,
+        "512": 2.278357512396985,
+        "full_window": 4.881270026495526
+      }
+    },
+    {
+      "effective_beta": 22.78090373655374,
+      "head": 0,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 22.78090373655374,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 21.372025805800018,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 1.4088779307537216
+      },
+      "leave_one_text_out_range_width": 1.4088779307537216,
+      "mean_norm_product_sensitivity": 30.263679281994204,
+      "mean_norm_token_length_sensitivity": {
+        "256": 24.13772535353214,
+        "512": 27.44836176212143,
+        "full_window": 30.263679281994204
+      },
+      "token_length_sensitivity": {
+        "256": 8.82670133717501,
+        "512": 17.55904572404119,
+        "full_window": 22.78090373655374
+      }
+    },
+    {
+      "effective_beta": 15.353289137780607,
+      "head": 1,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 15.353289137780607,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 15.178641514820754,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.1746476229598528
+      },
+      "leave_one_text_out_range_width": 0.1746476229598528,
+      "mean_norm_product_sensitivity": 23.968758565482617,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.368149430290547,
+        "512": 21.833706484493813,
+        "full_window": 23.968758565482617
+      },
+      "token_length_sensitivity": {
+        "256": 6.517450180047926,
+        "512": 10.674316451254438,
+        "full_window": 15.353289137780607
+      }
+    },
+    {
+      "effective_beta": 5.337789923163085,
+      "head": 2,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 5.337789923163085,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.324662132958931,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.013127790204154444
+      },
+      "leave_one_text_out_range_width": 0.013127790204154444,
+      "mean_norm_product_sensitivity": 8.421885406345913,
+      "mean_norm_token_length_sensitivity": {
+        "256": 7.869884887175825,
+        "512": 8.532871322407479,
+        "full_window": 8.421885406345913
+      },
+      "token_length_sensitivity": {
+        "256": 0.4823480769423739,
+        "512": 2.6628626457301916,
+        "full_window": 5.337789923163085
+      }
+    },
+    {
+      "effective_beta": 5.9808338931211855,
+      "head": 3,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 5.9808338931211855,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.925731340826454,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.05510255229473149
+      },
+      "leave_one_text_out_range_width": 0.05510255229473149,
+      "mean_norm_product_sensitivity": 8.330229793075977,
+      "mean_norm_token_length_sensitivity": {
+        "256": 6.51876903834626,
+        "512": 6.960434795853736,
+        "full_window": 8.330229793075977
+      },
+      "token_length_sensitivity": {
+        "256": 2.431647482713325,
+        "512": 4.379532979405217,
+        "full_window": 5.9808338931211855
+      }
+    },
+    {
+      "effective_beta": 8.32012105956426,
+      "head": 4,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 8.32012105956426,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.262193214274662,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.05792784528959771
+      },
+      "leave_one_text_out_range_width": 0.05792784528959771,
+      "mean_norm_product_sensitivity": 10.10507263279516,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.288394885911492,
+        "512": 9.272953787591621,
+        "full_window": 10.10507263279516
+      },
+      "token_length_sensitivity": {
+        "256": 2.4895205428715856,
+        "512": 4.457238803963182,
+        "full_window": 8.32012105956426
+      }
+    },
+    {
+      "effective_beta": 10.488672461455568,
+      "head": 5,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 10.488672461455568,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.807961693210071,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.6807107682454969
+      },
+      "leave_one_text_out_range_width": 0.6807107682454969,
+      "mean_norm_product_sensitivity": 9.886880411408516,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.525472140576726,
+        "512": 9.785018592556725,
+        "full_window": 9.886880411408516
+      },
+      "token_length_sensitivity": {
+        "256": 7.154722366766933,
+        "512": 8.004682708019168,
+        "full_window": 10.488672461455568
+      }
+    },
+    {
+      "effective_beta": 15.704693621759276,
+      "head": 6,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 15.704693621759276,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 15.035596411999535,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.669097209759741
+      },
+      "leave_one_text_out_range_width": 0.669097209759741,
+      "mean_norm_product_sensitivity": 10.473440165760863,
+      "mean_norm_token_length_sensitivity": {
+        "256": 10.87349542954868,
+        "512": 10.696671438159022,
+        "full_window": 10.473440165760863
+      },
+      "token_length_sensitivity": {
+        "256": 6.727192437320644,
+        "512": 10.220812685335842,
+        "full_window": 15.704693621759276
+      }
+    },
+    {
+      "effective_beta": 5.012553911890327,
+      "head": 7,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 5.012553911890327,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.994354712167252,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.018199199723075488
+      },
+      "leave_one_text_out_range_width": 0.018199199723075488,
+      "mean_norm_product_sensitivity": 8.319184125971198,
+      "mean_norm_token_length_sensitivity": {
+        "256": 8.691598142588811,
+        "512": 8.49383083224596,
+        "full_window": 8.319184125971198
+      },
+      "token_length_sensitivity": {
+        "256": 2.9131330750539277,
+        "512": 2.9131330750539277,
+        "full_window": 5.012553911890327
+      }
+    },
+    {
+      "effective_beta": 4.8727575559958165,
+      "head": 8,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 4.8727575559958165,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.81271224940725,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.06004530658856666
+      },
+      "leave_one_text_out_range_width": 0.06004530658856666,
+      "mean_norm_product_sensitivity": 6.045794448418793,
+      "mean_norm_token_length_sensitivity": {
+        "256": 5.435551558668129,
+        "512": 5.412069494129117,
+        "full_window": 6.045794448418793
+      },
+      "token_length_sensitivity": {
+        "256": 2.6984330722587613,
+        "512": 3.649103326035434,
+        "full_window": 4.8727575559958165
+      }
+    },
+    {
+      "effective_beta": 4.42655356952039,
+      "head": 9,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 4.42655356952039,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.317573172283933,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.10898039723645692
+      },
+      "leave_one_text_out_range_width": 0.10898039723645692,
+      "mean_norm_product_sensitivity": 6.985843399452553,
+      "mean_norm_token_length_sensitivity": {
+        "256": 7.260322238671865,
+        "512": 7.689491568690631,
+        "full_window": 6.985843399452553
+      },
+      "token_length_sensitivity": {
+        "256": 2.621288211233354,
+        "512": 2.621288211233354,
+        "full_window": 4.42655356952039
+      }
+    },
+    {
+      "effective_beta": 8.044634241126914,
+      "head": 10,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 8.044634241126914,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.031492560133442,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.013141680993472349
+      },
+      "leave_one_text_out_range_width": 0.013141680993472349,
+      "mean_norm_product_sensitivity": 8.571579587710474,
+      "mean_norm_token_length_sensitivity": {
+        "256": 6.786328410568661,
+        "512": 8.040357229927764,
+        "full_window": 8.571579587710474
+      },
+      "token_length_sensitivity": {
+        "256": 1.0377920464712416,
+        "512": 4.912354798713995,
+        "full_window": 8.044634241126914
+      }
+    },
+    {
+      "effective_beta": 15.711581018633186,
+      "head": 11,
+      "layer": 1,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 1,
+        "maximum": 15.711581018633186,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 14.940409623808167,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.7711713948250196
+      },
+      "leave_one_text_out_range_width": 0.7711713948250196,
+      "mean_norm_product_sensitivity": 13.94704713259527,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.300434033322066,
+        "512": 13.704348901996868,
+        "full_window": 13.94704713259527
+      },
+      "token_length_sensitivity": {
+        "256": 8.171124143362343,
+        "512": 10.849067528827884,
+        "full_window": 15.711581018633186
+      }
+    },
+    {
+      "effective_beta": 16.852442934160063,
+      "head": 0,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 16.852442934160063,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 16.691318785725592,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.16112414843447098
+      },
+      "leave_one_text_out_range_width": 0.16112414843447098,
+      "mean_norm_product_sensitivity": 36.44394878800388,
+      "mean_norm_token_length_sensitivity": {
+        "256": 24.050330257898235,
+        "512": 29.22381875002918,
+        "full_window": 36.44394878800388
+      },
+      "token_length_sensitivity": {
+        "256": 6.211238666649607,
+        "512": 9.885189526890684,
+        "full_window": 16.852442934160063
+      }
+    },
+    {
+      "effective_beta": 4.675288841247578,
+      "head": 1,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 4.675288841247578,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.443073024772014,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.23221581647556455
+      },
+      "leave_one_text_out_range_width": 0.23221581647556455,
+      "mean_norm_product_sensitivity": 10.738953691823722,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.673920723137694,
+        "512": 9.574317869535239,
+        "full_window": 10.738953691823722
+      },
+      "token_length_sensitivity": {
+        "256": 3.7119981963476425,
+        "512": 3.9407368824643014,
+        "full_window": 4.675288841247578
+      }
+    },
+    {
+      "effective_beta": 56.08632602437778,
+      "head": 2,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 56.08632602437778,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 55.91531032066934,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.17101570370844144
+      },
+      "leave_one_text_out_range_width": 0.17101570370844144,
+      "mean_norm_product_sensitivity": 121.22958650741346,
+      "mean_norm_token_length_sensitivity": {
+        "256": 86.61633920722194,
+        "512": 105.68413283225061,
+        "full_window": 121.22958650741346
+      },
+      "token_length_sensitivity": {
+        "256": 18.950854591963143,
+        "512": 29.331360393657924,
+        "full_window": 56.08632602437778
+      }
+    },
+    {
+      "effective_beta": 29.09193402872659,
+      "head": 3,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 29.09193402872659,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 29.069058247158587,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.022875781568004072
+      },
+      "leave_one_text_out_range_width": 0.022875781568004072,
+      "mean_norm_product_sensitivity": 61.74289712106461,
+      "mean_norm_token_length_sensitivity": {
+        "256": 44.31160306934889,
+        "512": 53.99495756121134,
+        "full_window": 61.74289712106461
+      },
+      "token_length_sensitivity": {
+        "256": 10.106922178813816,
+        "512": 15.447880426193802,
+        "full_window": 29.09193402872659
+      }
+    },
+    {
+      "effective_beta": 28.93023199463788,
+      "head": 4,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 28.93023199463788,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 28.866379119597546,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.06385287504033244
+      },
+      "leave_one_text_out_range_width": 0.06385287504033244,
+      "mean_norm_product_sensitivity": 67.75773308746312,
+      "mean_norm_token_length_sensitivity": {
+        "256": 46.24944218984177,
+        "512": 57.04709838716604,
+        "full_window": 67.75773308746312
+      },
+      "token_length_sensitivity": {
+        "256": 10.804881465227433,
+        "512": 19.010834696977224,
+        "full_window": 28.93023199463788
+      }
+    },
+    {
+      "effective_beta": 32.14864879563193,
+      "head": 5,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 32.14864879563193,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 31.926510868705275,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.2221379269266528
+      },
+      "leave_one_text_out_range_width": 0.2221379269266528,
+      "mean_norm_product_sensitivity": 70.34887313823187,
+      "mean_norm_token_length_sensitivity": {
+        "256": 49.68401074507095,
+        "512": 61.14972412932075,
+        "full_window": 70.34887313823187
+      },
+      "token_length_sensitivity": {
+        "256": 11.200208647608706,
+        "512": 17.01584082110356,
+        "full_window": 32.14864879563193
+      }
+    },
+    {
+      "effective_beta": 11.32019205604502,
+      "head": 6,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 11.32019205604502,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.877197183172022,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.44299487287299755
+      },
+      "leave_one_text_out_range_width": 0.44299487287299755,
+      "mean_norm_product_sensitivity": 21.12100624022601,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.267282113822638,
+        "512": 17.89791135660157,
+        "full_window": 21.12100624022601
+      },
+      "token_length_sensitivity": {
+        "256": 4.711987928074673,
+        "512": 6.746256785077877,
+        "full_window": 11.32019205604502
+      }
+    },
+    {
+      "effective_beta": 4.724551910054519,
+      "head": 7,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 4.724551910054519,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.698541099110203,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.026010810944315566
+      },
+      "leave_one_text_out_range_width": 0.026010810944315566,
+      "mean_norm_product_sensitivity": 20.639187128712276,
+      "mean_norm_token_length_sensitivity": {
+        "256": 21.540872311169004,
+        "512": 20.27088213654453,
+        "full_window": 20.639187128712276
+      },
+      "token_length_sensitivity": {
+        "256": 1.138587293349527,
+        "512": 3.890014832713832,
+        "full_window": 4.724551910054519
+      }
+    },
+    {
+      "effective_beta": 28.330290051081697,
+      "head": 8,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 28.330290051081697,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 27.733784534901126,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.5965055161805708
+      },
+      "leave_one_text_out_range_width": 0.5965055161805708,
+      "mean_norm_product_sensitivity": 63.47799906200762,
+      "mean_norm_token_length_sensitivity": {
+        "256": 44.81365961705942,
+        "512": 54.14044221290533,
+        "full_window": 63.47799906200762
+      },
+      "token_length_sensitivity": {
+        "256": 10.541440071195792,
+        "512": 16.21285427143754,
+        "full_window": 28.330290051081697
+      }
+    },
+    {
+      "effective_beta": 30.93027220625969,
+      "head": 9,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 30.93027220625969,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 30.821370188457294,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.1089020178023965
+      },
+      "leave_one_text_out_range_width": 0.1089020178023965,
+      "mean_norm_product_sensitivity": 68.54197944694783,
+      "mean_norm_token_length_sensitivity": {
+        "256": 51.69748611454827,
+        "512": 62.485771028219965,
+        "full_window": 68.54197944694783
+      },
+      "token_length_sensitivity": {
+        "256": 10.641254267652645,
+        "512": 16.60971819524083,
+        "full_window": 30.93027220625969
+      }
+    },
+    {
+      "effective_beta": 8.449301472155735,
+      "head": 10,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 8.449301472155735,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.332202240053595,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.1170992321021398
+      },
+      "leave_one_text_out_range_width": 0.1170992321021398,
+      "mean_norm_product_sensitivity": 19.53896807825146,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.417310549594154,
+        "512": 16.825723943592973,
+        "full_window": 19.53896807825146
+      },
+      "token_length_sensitivity": {
+        "256": 3.244908947847692,
+        "512": 5.627881915766352,
+        "full_window": 8.449301472155735
+      }
+    },
+    {
+      "effective_beta": 20.62609679281261,
+      "head": 11,
+      "layer": 2,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 2,
+        "maximum": 20.62609679281261,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 20.403169515632637,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.22292727717997352
+      },
+      "leave_one_text_out_range_width": 0.22292727717997352,
+      "mean_norm_product_sensitivity": 22.381355192777114,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.219255431991487,
+        "512": 17.99695737801846,
+        "full_window": 22.381355192777114
+      },
+      "token_length_sensitivity": {
+        "256": 2.5917359408413994,
+        "512": 9.753745774962379,
+        "full_window": 20.62609679281261
+      }
+    },
+    {
+      "effective_beta": 11.233951339868103,
+      "head": 0,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 11.233951339868103,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.170930914620378,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 1.0630204252477249
+      },
+      "leave_one_text_out_range_width": 1.0630204252477249,
+      "mean_norm_product_sensitivity": 16.05094525987544,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.48756349713611,
+        "512": 15.714435718748186,
+        "full_window": 16.05094525987544
+      },
+      "token_length_sensitivity": {
+        "256": 7.8254814499803995,
+        "512": 9.251006815578691,
+        "full_window": 11.233951339868103
+      }
+    },
+    {
+      "effective_beta": 12.585804219451902,
+      "head": 1,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 12.585804219451902,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 12.246499658170496,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.3393045612814056
+      },
+      "leave_one_text_out_range_width": 0.3393045612814056,
+      "mean_norm_product_sensitivity": 50.1337328093183,
+      "mean_norm_token_length_sensitivity": {
+        "256": 45.3952381034073,
+        "512": 45.47469953983785,
+        "full_window": 50.1337328093183
+      },
+      "token_length_sensitivity": {
+        "256": 2.9066765592259753,
+        "512": 6.533811311883446,
+        "full_window": 12.585804219451902
+      }
+    },
+    {
+      "effective_beta": 23.76253220630301,
+      "head": 2,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 23.76253220630301,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 23.548940543215043,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.21359166308796773
+      },
+      "leave_one_text_out_range_width": 0.21359166308796773,
+      "mean_norm_product_sensitivity": 92.29434566533816,
+      "mean_norm_token_length_sensitivity": {
+        "256": 82.38388607429698,
+        "512": 83.79255837058585,
+        "full_window": 92.29434566533816
+      },
+      "token_length_sensitivity": {
+        "256": 7.393690002285966,
+        "512": 13.335827948349188,
+        "full_window": 23.76253220630301
+      }
+    },
+    {
+      "effective_beta": 24.584030694158308,
+      "head": 3,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 24.584030694158308,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 23.60504468797533,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.9789860061829785
+      },
+      "leave_one_text_out_range_width": 0.9789860061829785,
+      "mean_norm_product_sensitivity": 97.06121758416677,
+      "mean_norm_token_length_sensitivity": {
+        "256": 85.66765818792331,
+        "512": 87.657417618056,
+        "full_window": 97.06121758416677
+      },
+      "token_length_sensitivity": {
+        "256": 6.53909661075652,
+        "512": 12.781185226013736,
+        "full_window": 24.584030694158308
+      }
+    },
+    {
+      "effective_beta": 5.355561519328188,
+      "head": 4,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 5.355561519328188,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.097545457723134,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 1.258016061605054
+      },
+      "leave_one_text_out_range_width": 1.258016061605054,
+      "mean_norm_product_sensitivity": 10.39516238473442,
+      "mean_norm_token_length_sensitivity": {
+        "256": 10.687574441507767,
+        "512": 10.232840064933965,
+        "full_window": 10.39516238473442
+      },
+      "token_length_sensitivity": {
+        "256": 2.585696269280654,
+        "512": 3.592157921008945,
+        "full_window": 5.355561519328188
+      }
+    },
+    {
+      "effective_beta": 6.326794298481033,
+      "head": 5,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 6.326794298481033,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.245235600811695,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.08155869766933854
+      },
+      "leave_one_text_out_range_width": 0.08155869766933854,
+      "mean_norm_product_sensitivity": 20.25221966950329,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.53933476317036,
+        "512": 18.814580249832282,
+        "full_window": 20.25221966950329
+      },
+      "token_length_sensitivity": {
+        "256": 2.5927183609271136,
+        "512": 4.915869728546042,
+        "full_window": 6.326794298481033
+      }
+    },
+    {
+      "effective_beta": 17.008297384773165,
+      "head": 6,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 17.008297384773165,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 16.720088133207565,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.2882092515656005
+      },
+      "leave_one_text_out_range_width": 0.2882092515656005,
+      "mean_norm_product_sensitivity": 68.5518953031842,
+      "mean_norm_token_length_sensitivity": {
+        "256": 61.00846368386649,
+        "512": 62.5772719817535,
+        "full_window": 68.5518953031842
+      },
+      "token_length_sensitivity": {
+        "256": 6.9656847844518825,
+        "512": 10.54841261101746,
+        "full_window": 17.008297384773165
+      }
+    },
+    {
+      "effective_beta": 24.349393918318547,
+      "head": 7,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 24.349393918318547,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 24.08276247574315,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.26663144257539884
+      },
+      "leave_one_text_out_range_width": 0.26663144257539884,
+      "mean_norm_product_sensitivity": 93.27286143680647,
+      "mean_norm_token_length_sensitivity": {
+        "256": 82.79551944755282,
+        "512": 84.61966434006344,
+        "full_window": 93.27286143680647
+      },
+      "token_length_sensitivity": {
+        "256": 5.567063335816441,
+        "512": 12.905090177396463,
+        "full_window": 24.349393918318547
+      }
+    },
+    {
+      "effective_beta": 19.529382090938565,
+      "head": 8,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 19.529382090938565,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 19.510084656074064,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.01929743486450164
+      },
+      "leave_one_text_out_range_width": 0.01929743486450164,
+      "mean_norm_product_sensitivity": 80.45539652465541,
+      "mean_norm_token_length_sensitivity": {
+        "256": 70.42501809373307,
+        "512": 72.83432207744352,
+        "full_window": 80.45539652465541
+      },
+      "token_length_sensitivity": {
+        "256": 5.226425236931549,
+        "512": 10.949745281614597,
+        "full_window": 19.529382090938565
+      }
+    },
+    {
+      "effective_beta": 15.478168875929466,
+      "head": 9,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 15.478168875929466,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 15.408283920210318,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.06988495571914832
+      },
+      "leave_one_text_out_range_width": 0.06988495571914832,
+      "mean_norm_product_sensitivity": 54.212179905499546,
+      "mean_norm_token_length_sensitivity": {
+        "256": 47.83756508738246,
+        "512": 48.977606206342,
+        "full_window": 54.212179905499546
+      },
+      "token_length_sensitivity": {
+        "256": 5.669619662513176,
+        "512": 10.812365354343953,
+        "full_window": 15.478168875929466
+      }
+    },
+    {
+      "effective_beta": 7.523804378966749,
+      "head": 10,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 7.523804378966749,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.400274763194395,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.12352961577235355
+      },
+      "leave_one_text_out_range_width": 0.12352961577235355,
+      "mean_norm_product_sensitivity": 29.19792605506743,
+      "mean_norm_token_length_sensitivity": {
+        "256": 25.96958712435826,
+        "512": 26.70514549837875,
+        "full_window": 29.19792605506743
+      },
+      "token_length_sensitivity": {
+        "256": 2.0835021885996268,
+        "512": 4.09670156962848,
+        "full_window": 7.523804378966749
+      }
+    },
+    {
+      "effective_beta": 16.440640494194064,
+      "head": 11,
+      "layer": 3,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 3,
+        "maximum": 16.440640494194064,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 16.170617421337827,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.2700230728562367
+      },
+      "leave_one_text_out_range_width": 0.2700230728562367,
+      "mean_norm_product_sensitivity": 59.87485946586664,
+      "mean_norm_token_length_sensitivity": {
+        "256": 52.999538635235716,
+        "512": 54.25628100777579,
+        "full_window": 59.87485946586664
+      },
+      "token_length_sensitivity": {
+        "256": 4.987420435519983,
+        "512": 9.483171369734766,
+        "full_window": 16.440640494194064
+      }
+    },
+    {
+      "effective_beta": 18.432377007964984,
+      "head": 0,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 18.432377007964984,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 18.062790488471244,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.36958651949374044
+      },
+      "leave_one_text_out_range_width": 0.36958651949374044,
+      "mean_norm_product_sensitivity": 64.60916946746072,
+      "mean_norm_token_length_sensitivity": {
+        "256": 56.05153567459678,
+        "512": 57.59805053124186,
+        "full_window": 64.60916946746072
+      },
+      "token_length_sensitivity": {
+        "256": 7.11358261145043,
+        "512": 11.618194258674475,
+        "full_window": 18.432377007964984
+      }
+    },
+    {
+      "effective_beta": 16.5170405982916,
+      "head": 1,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 16.5170405982916,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 15.253772729376525,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 1.2632678689150758
+      },
+      "leave_one_text_out_range_width": 1.2632678689150758,
+      "mean_norm_product_sensitivity": 55.981293587925464,
+      "mean_norm_token_length_sensitivity": {
+        "256": 48.72947677531257,
+        "512": 50.11106972635585,
+        "full_window": 55.981293587925464
+      },
+      "token_length_sensitivity": {
+        "256": 6.364457603311675,
+        "512": 9.155501867330358,
+        "full_window": 16.5170405982916
+      }
+    },
+    {
+      "effective_beta": 5.760292598879956,
+      "head": 2,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 5.760292598879956,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.7522503670493155,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.008042231830640567
+      },
+      "leave_one_text_out_range_width": 0.008042231830640567,
+      "mean_norm_product_sensitivity": 18.95419005242945,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.782958943886253,
+        "512": 18.280838232460177,
+        "full_window": 18.95419005242945
+      },
+      "token_length_sensitivity": {
+        "256": 3.745485219343564,
+        "512": 4.1153606772053,
+        "full_window": 5.760292598879956
+      }
+    },
+    {
+      "effective_beta": 15.514614957960683,
+      "head": 3,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 15.514614957960683,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 15.471331186243368,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.04328377171731468
+      },
+      "leave_one_text_out_range_width": 0.04328377171731468,
+      "mean_norm_product_sensitivity": 48.64973963707728,
+      "mean_norm_token_length_sensitivity": {
+        "256": 42.2661984205595,
+        "512": 43.44140916696162,
+        "full_window": 48.64973963707728
+      },
+      "token_length_sensitivity": {
+        "256": 7.020011905667021,
+        "512": 11.617284302216355,
+        "full_window": 15.514614957960683
+      }
+    },
+    {
+      "effective_beta": 5.199492118478671,
+      "head": 4,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 5.199492118478671,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.102194625963723,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.09729749251494724
+      },
+      "leave_one_text_out_range_width": 0.09729749251494724,
+      "mean_norm_product_sensitivity": 12.678554564085108,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.786489860932479,
+        "512": 11.863116119619406,
+        "full_window": 12.678554564085108
+      },
+      "token_length_sensitivity": {
+        "256": 2.8535076855794452,
+        "512": 3.712436083338101,
+        "full_window": 5.199492118478671
+      }
+    },
+    {
+      "effective_beta": 12.999979892794745,
+      "head": 5,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 12.999979892794745,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.971449706379119,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.02853018641562599
+      },
+      "leave_one_text_out_range_width": 0.02853018641562599,
+      "mean_norm_product_sensitivity": 52.469348741214546,
+      "mean_norm_token_length_sensitivity": {
+        "256": 45.155254974716094,
+        "512": 46.63458372176627,
+        "full_window": 52.469348741214546
+      },
+      "token_length_sensitivity": {
+        "256": 4.712544493986017,
+        "512": 8.499292855544995,
+        "full_window": 12.999979892794745
+      }
+    },
+    {
+      "effective_beta": 8.366749503349894,
+      "head": 6,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 8.366749503349894,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.335653088916292,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.031096414433601893
+      },
+      "leave_one_text_out_range_width": 0.031096414433601893,
+      "mean_norm_product_sensitivity": 35.58192245040636,
+      "mean_norm_token_length_sensitivity": {
+        "256": 32.17384654634612,
+        "512": 32.22322581873365,
+        "full_window": 35.58192245040636
+      },
+      "token_length_sensitivity": {
+        "256": 1.3292753148789942,
+        "512": 4.717021189376714,
+        "full_window": 8.366749503349894
+      }
+    },
+    {
+      "effective_beta": 10.149440759180584,
+      "head": 7,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 10.149440759180584,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 10.024210383242849,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.12523037593773445
+      },
+      "leave_one_text_out_range_width": 0.12523037593773445,
+      "mean_norm_product_sensitivity": 28.176976590723374,
+      "mean_norm_token_length_sensitivity": {
+        "256": 23.818825709473952,
+        "512": 25.46358849929382,
+        "full_window": 28.176976590723374
+      },
+      "token_length_sensitivity": {
+        "256": 5.682838821454382,
+        "512": 8.989895581457084,
+        "full_window": 10.149440759180584
+      }
+    },
+    {
+      "effective_beta": 6.7380005287614555,
+      "head": 8,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 6.7380005287614555,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.994519777033197,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.7434807517282582
+      },
+      "leave_one_text_out_range_width": 0.7434807517282582,
+      "mean_norm_product_sensitivity": 12.03602361699395,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.484867324676022,
+        "512": 11.37464501492024,
+        "full_window": 12.03602361699395
+      },
+      "token_length_sensitivity": {
+        "256": 3.1276817370226024,
+        "512": 6.1851398817127095,
+        "full_window": 6.7380005287614555
+      }
+    },
+    {
+      "effective_beta": 11.05889948093304,
+      "head": 9,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 11.05889948093304,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 10.842744382326487,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.2161550986065528
+      },
+      "leave_one_text_out_range_width": 0.2161550986065528,
+      "mean_norm_product_sensitivity": 36.6344311436586,
+      "mean_norm_token_length_sensitivity": {
+        "256": 31.8759358019061,
+        "512": 33.29695050966909,
+        "full_window": 36.6344311436586
+      },
+      "token_length_sensitivity": {
+        "256": 3.9008794860513882,
+        "512": 7.295345654274208,
+        "full_window": 11.05889948093304
+      }
+    },
+    {
+      "effective_beta": 3.560415735577326,
+      "head": 10,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 3.560415735577326,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 3.5526380189675564,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.007777716609769669
+      },
+      "leave_one_text_out_range_width": 0.007777716609769669,
+      "mean_norm_product_sensitivity": 11.888976769734558,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.317362208767966,
+        "512": 11.151384792777185,
+        "full_window": 11.888976769734558
+      },
+      "token_length_sensitivity": {
+        "256": 2.489446375529659,
+        "512": 2.8806374019893473,
+        "full_window": 3.560415735577326
+      }
+    },
+    {
+      "effective_beta": 109.19085001997459,
+      "head": 11,
+      "layer": 4,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 4,
+        "maximum": 109.19085001997459,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 107.73919615655227,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 1.4516538634223224
+      },
+      "leave_one_text_out_range_width": 1.4516538634223224,
+      "mean_norm_product_sensitivity": 255.9162273704498,
+      "mean_norm_token_length_sensitivity": {
+        "256": 215.48062085710495,
+        "512": 228.0767748620862,
+        "full_window": 255.9162273704498
+      },
+      "token_length_sensitivity": {
+        "256": 57.22704223544949,
+        "512": 75.08858146255749,
+        "full_window": 109.19085001997459
+      }
+    },
+    {
+      "effective_beta": 7.597471204784609,
+      "head": 0,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 7.597471204784609,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.425456318970193,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.17201488581441637
+      },
+      "leave_one_text_out_range_width": 0.17201488581441637,
+      "mean_norm_product_sensitivity": 18.533119397604576,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.104304272563034,
+        "512": 18.146917867194812,
+        "full_window": 18.533119397604576
+      },
+      "token_length_sensitivity": {
+        "256": 5.595885341695044,
+        "512": 7.597471204784609,
+        "full_window": 7.597471204784609
+      }
+    },
+    {
+      "effective_beta": 9.122590359240188,
+      "head": 1,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 9.122590359240188,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.098030681120745,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.024559678119443262
+      },
+      "leave_one_text_out_range_width": 0.024559678119443262,
+      "mean_norm_product_sensitivity": 30.860690432006027,
+      "mean_norm_token_length_sensitivity": {
+        "256": 31.45707981133201,
+        "512": 31.11006171234688,
+        "full_window": 30.860690432006027
+      },
+      "token_length_sensitivity": {
+        "256": 7.45960226169227,
+        "512": 8.52834456308586,
+        "full_window": 9.122590359240188
+      }
+    },
+    {
+      "effective_beta": 12.299618439324467,
+      "head": 2,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 12.299618439324467,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 12.285265814211868,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.014352625112598716
+      },
+      "leave_one_text_out_range_width": 0.014352625112598716,
+      "mean_norm_product_sensitivity": 43.039152843058204,
+      "mean_norm_token_length_sensitivity": {
+        "256": 35.953471409286976,
+        "512": 37.6160853766092,
+        "full_window": 43.039152843058204
+      },
+      "token_length_sensitivity": {
+        "256": 6.357466834998379,
+        "512": 10.642821719576512,
+        "full_window": 12.299618439324467
+      }
+    },
+    {
+      "effective_beta": 8.526633744174895,
+      "head": 3,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 8.526633744174895,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 8.31049089618603,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.21614284798886452
+      },
+      "leave_one_text_out_range_width": 0.21614284798886452,
+      "mean_norm_product_sensitivity": 35.32512051920444,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.3222470949301,
+        "512": 31.54421738520895,
+        "full_window": 35.32512051920444
+      },
+      "token_length_sensitivity": {
+        "256": 4.177645580483323,
+        "512": 6.093054689512002,
+        "full_window": 8.526633744174895
+      }
+    },
+    {
+      "effective_beta": 11.349746875802264,
+      "head": 4,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 11.349746875802264,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.146327846304251,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 1.2034190294980132
+      },
+      "leave_one_text_out_range_width": 1.2034190294980132,
+      "mean_norm_product_sensitivity": 47.43632948177351,
+      "mean_norm_token_length_sensitivity": {
+        "256": 39.242971103182896,
+        "512": 40.996977190543284,
+        "full_window": 47.43632948177351
+      },
+      "token_length_sensitivity": {
+        "256": 5.1540675809524865,
+        "512": 7.6142348610230295,
+        "full_window": 11.349746875802264
+      }
+    },
+    {
+      "effective_beta": 9.936359721287145,
+      "head": 5,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 9.936359721287145,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.246398856810725,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.6899608644764204
+      },
+      "leave_one_text_out_range_width": 0.6899608644764204,
+      "mean_norm_product_sensitivity": 19.77080083021481,
+      "mean_norm_token_length_sensitivity": {
+        "256": 20.107242293941688,
+        "512": 19.6577987082091,
+        "full_window": 19.77080083021481
+      },
+      "token_length_sensitivity": {
+        "256": 7.158864833133164,
+        "512": 9.831846169924395,
+        "full_window": 9.936359721287145
+      }
+    },
+    {
+      "effective_beta": 10.062614299897778,
+      "head": 6,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 10.062614299897778,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.0514682135643,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.011146086333477356
+      },
+      "leave_one_text_out_range_width": 0.011146086333477356,
+      "mean_norm_product_sensitivity": 39.94883138793117,
+      "mean_norm_token_length_sensitivity": {
+        "256": 32.81473856727942,
+        "512": 34.84688654902743,
+        "full_window": 39.94883138793117
+      },
+      "token_length_sensitivity": {
+        "256": 5.875371044141384,
+        "512": 7.859270094936264,
+        "full_window": 10.062614299897778
+      }
+    },
+    {
+      "effective_beta": 11.163207771358527,
+      "head": 7,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 11.163207771358527,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.978411825494248,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.18479594586427872
+      },
+      "leave_one_text_out_range_width": 0.18479594586427872,
+      "mean_norm_product_sensitivity": 37.81591073384831,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.719931786887592,
+        "512": 32.61274187345386,
+        "full_window": 37.81591073384831
+      },
+      "token_length_sensitivity": {
+        "256": 6.28265689222379,
+        "512": 9.696459459204782,
+        "full_window": 11.163207771358527
+      }
+    },
+    {
+      "effective_beta": 8.434863827024806,
+      "head": 8,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 8.434863827024806,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.028101861780181,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.40676196524462505
+      },
+      "leave_one_text_out_range_width": 0.40676196524462505,
+      "mean_norm_product_sensitivity": 34.071776308595176,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.014280703108014,
+        "512": 30.513762351731597,
+        "full_window": 34.071776308595176
+      },
+      "token_length_sensitivity": {
+        "256": 4.6139225090131735,
+        "512": 6.142681301141348,
+        "full_window": 8.434863827024806
+      }
+    },
+    {
+      "effective_beta": 2.990470399173795,
+      "head": 9,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 2.990470399173795,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 2.982081014693363,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.008389384480432138
+      },
+      "leave_one_text_out_range_width": 0.008389384480432138,
+      "mean_norm_product_sensitivity": 12.094905996416903,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.564954001952815,
+        "512": 11.545873201387565,
+        "full_window": 12.094905996416903
+      },
+      "token_length_sensitivity": {
+        "256": 2.175604180780757,
+        "512": 2.6528184554445424,
+        "full_window": 2.990470399173795
+      }
+    },
+    {
+      "effective_beta": 10.777710165663613,
+      "head": 10,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 10.777710165663613,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 10.538899263419314,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.23881090224429968
+      },
+      "leave_one_text_out_range_width": 0.23881090224429968,
+      "mean_norm_product_sensitivity": 14.068154541352634,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.42693137309715,
+        "512": 13.462495568613992,
+        "full_window": 14.068154541352634
+      },
+      "token_length_sensitivity": {
+        "256": 6.486178557863724,
+        "512": 9.028245024728404,
+        "full_window": 10.777710165663613
+      }
+    },
+    {
+      "effective_beta": 4.545003572767721,
+      "head": 11,
+      "layer": 5,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 5,
+        "maximum": 4.545003572767721,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.292408249428177,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.25259532333954393
+      },
+      "leave_one_text_out_range_width": 0.25259532333954393,
+      "mean_norm_product_sensitivity": 15.67167417206584,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.99415668549471,
+        "512": 14.33888836053661,
+        "full_window": 15.67167417206584
+      },
+      "token_length_sensitivity": {
+        "256": 2.3936171933289687,
+        "512": 4.132163181378313,
+        "full_window": 4.545003572767721
+      }
+    },
+    {
+      "effective_beta": 12.18391191555973,
+      "head": 0,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 12.18391191555973,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.491242268795135,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.6926696467645943
+      },
+      "leave_one_text_out_range_width": 0.6926696467645943,
+      "mean_norm_product_sensitivity": 37.79127285736892,
+      "mean_norm_token_length_sensitivity": {
+        "256": 32.92034437087152,
+        "512": 33.69641446473504,
+        "full_window": 37.79127285736892
+      },
+      "token_length_sensitivity": {
+        "256": 6.865214913242549,
+        "512": 7.597942018273769,
+        "full_window": 12.18391191555973
+      }
+    },
+    {
+      "effective_beta": 12.471650571446485,
+      "head": 1,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 12.471650571446485,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 12.136249041829476,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.335401529617009
+      },
+      "leave_one_text_out_range_width": 0.335401529617009,
+      "mean_norm_product_sensitivity": 37.483795597253966,
+      "mean_norm_token_length_sensitivity": {
+        "256": 32.874831055825105,
+        "512": 33.50694378735394,
+        "full_window": 37.483795597253966
+      },
+      "token_length_sensitivity": {
+        "256": 5.914951498811306,
+        "512": 9.352528498771175,
+        "full_window": 12.471650571446485
+      }
+    },
+    {
+      "effective_beta": 3.2561695069949,
+      "head": 2,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 3.2561695069949,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 3.14225986797386,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.11390963902104012
+      },
+      "leave_one_text_out_range_width": 0.11390963902104012,
+      "mean_norm_product_sensitivity": 12.076057131283614,
+      "mean_norm_token_length_sensitivity": {
+        "256": 12.995711266878706,
+        "512": 12.331250952360307,
+        "full_window": 12.076057131283614
+      },
+      "token_length_sensitivity": {
+        "256": 1.7410705592105127,
+        "512": 2.302427785590794,
+        "full_window": 3.2561695069949
+      }
+    },
+    {
+      "effective_beta": 7.956608420800589,
+      "head": 3,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 7.956608420800589,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.84905637776568,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.10755204303490906
+      },
+      "leave_one_text_out_range_width": 0.10755204303490906,
+      "mean_norm_product_sensitivity": 22.85953349477988,
+      "mean_norm_token_length_sensitivity": {
+        "256": 20.39536298328583,
+        "512": 20.666915986416154,
+        "full_window": 22.85953349477988
+      },
+      "token_length_sensitivity": {
+        "256": 3.511971489558107,
+        "512": 6.083626979096326,
+        "full_window": 7.956608420800589
+      }
+    },
+    {
+      "effective_beta": 5.658726783851764,
+      "head": 4,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 5.658726783851764,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.525278066013128,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.1334487178386352
+      },
+      "leave_one_text_out_range_width": 0.1334487178386352,
+      "mean_norm_product_sensitivity": 13.459922900352073,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.119958721954218,
+        "512": 13.10568614230815,
+        "full_window": 13.459922900352073
+      },
+      "token_length_sensitivity": {
+        "256": 3.6376106883497767,
+        "512": 5.525278066013128,
+        "full_window": 5.658726783851764
+      }
+    },
+    {
+      "effective_beta": 7.063974756750515,
+      "head": 5,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 7.063974756750515,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.827359177203464,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.2366155795470508
+      },
+      "leave_one_text_out_range_width": 0.2366155795470508,
+      "mean_norm_product_sensitivity": 28.015631703229708,
+      "mean_norm_token_length_sensitivity": {
+        "256": 25.408098279581047,
+        "512": 25.860741237599115,
+        "full_window": 28.015631703229708
+      },
+      "token_length_sensitivity": {
+        "256": 2.4402547350339336,
+        "512": 3.913190649839547,
+        "full_window": 7.063974756750515
+      }
+    },
+    {
+      "effective_beta": 4.850806935850956,
+      "head": 6,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 4.850806935850956,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.825594574898034,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.025212360952922452
+      },
+      "leave_one_text_out_range_width": 0.025212360952922452,
+      "mean_norm_product_sensitivity": 12.225043559614573,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.387449820631739,
+        "512": 11.507588699538665,
+        "full_window": 12.225043559614573
+      },
+      "token_length_sensitivity": {
+        "256": 3.148164826713528,
+        "512": 4.133378781102737,
+        "full_window": 4.850806935850956
+      }
+    },
+    {
+      "effective_beta": 8.014143519513791,
+      "head": 7,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 8.014143519513791,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.9058591198291825,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.10828439968460835
+      },
+      "leave_one_text_out_range_width": 0.10828439968460835,
+      "mean_norm_product_sensitivity": 25.288298783148775,
+      "mean_norm_token_length_sensitivity": {
+        "256": 23.705235840333284,
+        "512": 23.511260549034315,
+        "full_window": 25.288298783148775
+      },
+      "token_length_sensitivity": {
+        "256": 2.9804705455443603,
+        "512": 5.362716027688704,
+        "full_window": 8.014143519513791
+      }
+    },
+    {
+      "effective_beta": 14.246934828955919,
+      "head": 8,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 14.246934828955919,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.965943194081817,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 1.280991634874102
+      },
+      "leave_one_text_out_range_width": 1.280991634874102,
+      "mean_norm_product_sensitivity": 43.10119361420183,
+      "mean_norm_token_length_sensitivity": {
+        "256": 37.75543505126043,
+        "512": 38.73813761458513,
+        "full_window": 43.10119361420183
+      },
+      "token_length_sensitivity": {
+        "256": 6.484462821682565,
+        "512": 8.65809910700412,
+        "full_window": 14.246934828955919
+      }
+    },
+    {
+      "effective_beta": 12.762410772551476,
+      "head": 9,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 12.762410772551476,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.540111782362372,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.22229899018910437
+      },
+      "leave_one_text_out_range_width": 0.22229899018910437,
+      "mean_norm_product_sensitivity": 22.280161545009435,
+      "mean_norm_token_length_sensitivity": {
+        "256": 23.037822959335752,
+        "512": 22.502605766257986,
+        "full_window": 22.280161545009435
+      },
+      "token_length_sensitivity": {
+        "256": 9.39993767940798,
+        "512": 10.425208520191385,
+        "full_window": 12.762410772551476
+      }
+    },
+    {
+      "effective_beta": 5.722814119228304,
+      "head": 10,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 5.722814119228304,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.1644316691688,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.5583824500595043
+      },
+      "leave_one_text_out_range_width": 0.5583824500595043,
+      "mean_norm_product_sensitivity": 11.522924504128206,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.477129003007434,
+        "512": 11.210627741376962,
+        "full_window": 11.522924504128206
+      },
+      "token_length_sensitivity": {
+        "256": 4.337105295003583,
+        "512": 5.722814119228304,
+        "full_window": 5.722814119228304
+      }
+    },
+    {
+      "effective_beta": 12.694190010678094,
+      "head": 11,
+      "layer": 6,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 6,
+        "maximum": 12.694190010678094,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.085270030288383,
+        "minimum_omitted_text_id": "pride-and-prejudice",
+        "range_width": 0.608919980389711
+      },
+      "leave_one_text_out_range_width": 0.608919980389711,
+      "mean_norm_product_sensitivity": 41.6700330669565,
+      "mean_norm_token_length_sensitivity": {
+        "256": 35.45156459936068,
+        "512": 36.74357019570179,
+        "full_window": 41.6700330669565
+      },
+      "token_length_sensitivity": {
+        "256": 4.87303626898907,
+        "512": 7.900330197883879,
+        "full_window": 12.694190010678094
+      }
+    },
+    {
+      "effective_beta": 12.148900167747154,
+      "head": 0,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 12.148900167747154,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.93861586662857,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.21028430111858398
+      },
+      "leave_one_text_out_range_width": 0.21028430111858398,
+      "mean_norm_product_sensitivity": 49.424986524384344,
+      "mean_norm_token_length_sensitivity": {
+        "256": 42.10296593358005,
+        "512": 43.62528326200866,
+        "full_window": 49.424986524384344
+      },
+      "token_length_sensitivity": {
+        "256": 7.853915288673117,
+        "512": 8.643688296586678,
+        "full_window": 12.148900167747154
+      }
+    },
+    {
+      "effective_beta": 12.020599408488112,
+      "head": 1,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 12.020599408488112,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.808447952292555,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 2.2121514561955564
+      },
+      "leave_one_text_out_range_width": 2.2121514561955564,
+      "mean_norm_product_sensitivity": 16.190898974072343,
+      "mean_norm_token_length_sensitivity": {
+        "256": 16.849746866044075,
+        "512": 16.142774846249566,
+        "full_window": 16.190898974072343
+      },
+      "token_length_sensitivity": {
+        "256": 6.2076781308464595,
+        "512": 9.4824667714544,
+        "full_window": 12.020599408488112
+      }
+    },
+    {
+      "effective_beta": 11.57140514746393,
+      "head": 2,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 11.57140514746393,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.14121659741155,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 1.4301885500523799
+      },
+      "leave_one_text_out_range_width": 1.4301885500523799,
+      "mean_norm_product_sensitivity": 23.179478075997846,
+      "mean_norm_token_length_sensitivity": {
+        "256": 23.434569510327687,
+        "512": 23.083879469562266,
+        "full_window": 23.179478075997846
+      },
+      "token_length_sensitivity": {
+        "256": 7.658225352492025,
+        "512": 8.225516005793631,
+        "full_window": 11.57140514746393
+      }
+    },
+    {
+      "effective_beta": 6.467388754915927,
+      "head": 3,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 6.467388754915927,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.145797600313745,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.32159115460218146
+      },
+      "leave_one_text_out_range_width": 0.32159115460218146,
+      "mean_norm_product_sensitivity": 29.73908806363438,
+      "mean_norm_token_length_sensitivity": {
+        "256": 25.997197613271325,
+        "512": 26.48234239382498,
+        "full_window": 29.73908806363438
+      },
+      "token_length_sensitivity": {
+        "256": 2.995330067238612,
+        "512": 4.693371101697043,
+        "full_window": 6.467388754915927
+      }
+    },
+    {
+      "effective_beta": 11.105327030845125,
+      "head": 4,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 11.105327030845125,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 9.948480211375408,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 1.1568468194697168
+      },
+      "leave_one_text_out_range_width": 1.1568468194697168,
+      "mean_norm_product_sensitivity": 34.20852314233291,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.663619636989132,
+        "512": 31.04489432011083,
+        "full_window": 34.20852314233291
+      },
+      "token_length_sensitivity": {
+        "256": 4.27766350883379,
+        "512": 7.8577150343528634,
+        "full_window": 11.105327030845125
+      }
+    },
+    {
+      "effective_beta": 10.311153529600222,
+      "head": 5,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 10.311153529600222,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.985027627485517,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 2.326125902114705
+      },
+      "leave_one_text_out_range_width": 2.326125902114705,
+      "mean_norm_product_sensitivity": 19.14149347164246,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.35700833550729,
+        "512": 17.752057987530844,
+        "full_window": 19.14149347164246
+      },
+      "token_length_sensitivity": {
+        "256": 3.852852224164943,
+        "512": 6.04332667478906,
+        "full_window": 10.311153529600222
+      }
+    },
+    {
+      "effective_beta": 3.4489902960292618,
+      "head": 6,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 3.4489902960292618,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 3.3959031048937187,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.053087191135543055
+      },
+      "leave_one_text_out_range_width": 0.053087191135543055,
+      "mean_norm_product_sensitivity": 11.911965722208807,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.907918062394966,
+        "512": 11.736829164279682,
+        "full_window": 11.911965722208807
+      },
+      "token_length_sensitivity": {
+        "256": 2.575418170425633,
+        "512": 2.857533017442827,
+        "full_window": 3.4489902960292618
+      }
+    },
+    {
+      "effective_beta": 11.758420650871694,
+      "head": 7,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 11.758420650871694,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 10.66270613179205,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 1.0957145190796442
+      },
+      "leave_one_text_out_range_width": 1.0957145190796442,
+      "mean_norm_product_sensitivity": 18.215607839031808,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.473551218261687,
+        "512": 17.94920818973003,
+        "full_window": 18.215607839031808
+      },
+      "token_length_sensitivity": {
+        "256": 6.469547175123461,
+        "512": 8.037612660461969,
+        "full_window": 11.758420650871694
+      }
+    },
+    {
+      "effective_beta": 12.245844835804245,
+      "head": 8,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 12.245844835804245,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.700648721263686,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.545196114540559
+      },
+      "leave_one_text_out_range_width": 0.545196114540559,
+      "mean_norm_product_sensitivity": 38.71195149709464,
+      "mean_norm_token_length_sensitivity": {
+        "256": 35.20565189755531,
+        "512": 35.64984697104859,
+        "full_window": 38.71195149709464
+      },
+      "token_length_sensitivity": {
+        "256": 5.5014489909068915,
+        "512": 7.692139078903944,
+        "full_window": 12.245844835804245
+      }
+    },
+    {
+      "effective_beta": 8.677901902440048,
+      "head": 9,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 8.677901902440048,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 8.659298032599484,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.018603869840564613
+      },
+      "leave_one_text_out_range_width": 0.018603869840564613,
+      "mean_norm_product_sensitivity": 35.968921499287205,
+      "mean_norm_token_length_sensitivity": {
+        "256": 32.62422672888874,
+        "512": 32.379791067741095,
+        "full_window": 35.968921499287205
+      },
+      "token_length_sensitivity": {
+        "256": 4.737262845551109,
+        "512": 7.585147641123321,
+        "full_window": 8.677901902440048
+      }
+    },
+    {
+      "effective_beta": 16.705732806398306,
+      "head": 10,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 16.705732806398306,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 14.804836666669669,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 1.900896139728637
+      },
+      "leave_one_text_out_range_width": 1.900896139728637,
+      "mean_norm_product_sensitivity": 21.308463221821416,
+      "mean_norm_token_length_sensitivity": {
+        "256": 21.46774990677654,
+        "512": 21.19005376477244,
+        "full_window": 21.308463221821416
+      },
+      "token_length_sensitivity": {
+        "256": 10.679254705910818,
+        "512": 14.56347946327579,
+        "full_window": 16.705732806398306
+      }
+    },
+    {
+      "effective_beta": 9.309793653870543,
+      "head": 11,
+      "layer": 7,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 7,
+        "maximum": 9.309793653870543,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.087983689784199,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.22180996408634357
+      },
+      "leave_one_text_out_range_width": 0.22180996408634357,
+      "mean_norm_product_sensitivity": 15.3917411601,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.64086820778398,
+        "512": 15.220804658669266,
+        "full_window": 15.3917411601
+      },
+      "token_length_sensitivity": {
+        "256": 5.502895643596992,
+        "512": 7.990493459423965,
+        "full_window": 9.309793653870543
+      }
+    },
+    {
+      "effective_beta": 4.544738550874869,
+      "head": 0,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 4.544738550874869,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 4.242332104435763,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.30240644643910564
+      },
+      "leave_one_text_out_range_width": 0.30240644643910564,
+      "mean_norm_product_sensitivity": 13.437532507647967,
+      "mean_norm_token_length_sensitivity": {
+        "256": 12.420844041290977,
+        "512": 12.49465410218065,
+        "full_window": 13.437532507647967
+      },
+      "token_length_sensitivity": {
+        "256": 2.629558251561183,
+        "512": 4.242332104435763,
+        "full_window": 4.544738550874869
+      }
+    },
+    {
+      "effective_beta": 16.454336891909218,
+      "head": 1,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 16.454336891909218,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 14.71177739455987,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 1.7425594973493475
+      },
+      "leave_one_text_out_range_width": 1.7425594973493475,
+      "mean_norm_product_sensitivity": 19.435410686469314,
+      "mean_norm_token_length_sensitivity": {
+        "256": 19.45595213422958,
+        "512": 19.126457478116738,
+        "full_window": 19.435410686469314
+      },
+      "token_length_sensitivity": {
+        "256": 7.357517718620406,
+        "512": 10.478942611833633,
+        "full_window": 16.454336891909218
+      }
+    },
+    {
+      "effective_beta": 7.028154452900789,
+      "head": 2,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 7.028154452900789,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.999838921155728,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.028315531745060518
+      },
+      "leave_one_text_out_range_width": 0.028315531745060518,
+      "mean_norm_product_sensitivity": 11.57814850220797,
+      "mean_norm_token_length_sensitivity": {
+        "256": 10.734463530414398,
+        "512": 11.164033270038491,
+        "full_window": 11.57814850220797
+      },
+      "token_length_sensitivity": {
+        "256": 4.31764601697279,
+        "512": 5.172428397714781,
+        "full_window": 7.028154452900789
+      }
+    },
+    {
+      "effective_beta": 8.207059335686886,
+      "head": 3,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 8.207059335686886,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.044704598876123,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.1623547368107623
+      },
+      "leave_one_text_out_range_width": 0.1623547368107623,
+      "mean_norm_product_sensitivity": 17.464986588525434,
+      "mean_norm_token_length_sensitivity": {
+        "256": 17.319405759513213,
+        "512": 16.805223201099054,
+        "full_window": 17.464986588525434
+      },
+      "token_length_sensitivity": {
+        "256": 5.527004934791771,
+        "512": 8.044704598876123,
+        "full_window": 8.207059335686886
+      }
+    },
+    {
+      "effective_beta": 12.618700345267275,
+      "head": 4,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 12.618700345267275,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.250704201482778,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.36799614378449697
+      },
+      "leave_one_text_out_range_width": 0.36799614378449697,
+      "mean_norm_product_sensitivity": 36.61467261575988,
+      "mean_norm_token_length_sensitivity": {
+        "256": 33.16346698107137,
+        "512": 33.59915172558771,
+        "full_window": 36.61467261575988
+      },
+      "token_length_sensitivity": {
+        "256": 7.413869205020486,
+        "512": 8.503730543300573,
+        "full_window": 12.618700345267275
+      }
+    },
+    {
+      "effective_beta": 11.80120638169025,
+      "head": 5,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 11.80120638169025,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.558107654102844,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 0.24309872758740525
+      },
+      "leave_one_text_out_range_width": 0.24309872758740525,
+      "mean_norm_product_sensitivity": 32.81501052924092,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.512057230088136,
+        "512": 30.208897715861788,
+        "full_window": 32.81501052924092
+      },
+      "token_length_sensitivity": {
+        "256": 5.145819451224537,
+        "512": 6.337638378825321,
+        "full_window": 11.80120638169025
+      }
+    },
+    {
+      "effective_beta": 14.01596861502416,
+      "head": 6,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 14.01596861502416,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 13.758926819746033,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.257041795278127
+      },
+      "leave_one_text_out_range_width": 0.257041795278127,
+      "mean_norm_product_sensitivity": 17.69253949559262,
+      "mean_norm_token_length_sensitivity": {
+        "256": 18.31366295442051,
+        "512": 17.58466024635936,
+        "full_window": 17.69253949559262
+      },
+      "token_length_sensitivity": {
+        "256": 6.442215814025546,
+        "512": 12.974409872271949,
+        "full_window": 14.01596861502416
+      }
+    },
+    {
+      "effective_beta": 15.745967414557793,
+      "head": 7,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 15.745967414557793,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 13.414636263815936,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 2.331331150741857
+      },
+      "leave_one_text_out_range_width": 2.331331150741857,
+      "mean_norm_product_sensitivity": 44.51970445902809,
+      "mean_norm_token_length_sensitivity": {
+        "256": 39.190518090725426,
+        "512": 40.2818223948322,
+        "full_window": 44.51970445902809
+      },
+      "token_length_sensitivity": {
+        "256": 6.8442181745991215,
+        "512": 9.485640495529772,
+        "full_window": 15.745967414557793
+      }
+    },
+    {
+      "effective_beta": 12.684436973865493,
+      "head": 8,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 12.684436973865493,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 12.511003955323469,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.1734330185420241
+      },
+      "leave_one_text_out_range_width": 0.1734330185420241,
+      "mean_norm_product_sensitivity": 21.378695285531023,
+      "mean_norm_token_length_sensitivity": {
+        "256": 19.516808872469774,
+        "512": 19.683710050591003,
+        "full_window": 21.378695285531023
+      },
+      "token_length_sensitivity": {
+        "256": 6.8496180889007245,
+        "512": 12.511003955323469,
+        "full_window": 12.684436973865493
+      }
+    },
+    {
+      "effective_beta": 7.204733387995934,
+      "head": 9,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 7.204733387995934,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.906936761534963,
+        "minimum_omitted_text_id": "adventures-sherlock-holmes",
+        "range_width": 1.297796626460971
+      },
+      "leave_one_text_out_range_width": 1.297796626460971,
+      "mean_norm_product_sensitivity": 16.203001860422564,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.243296489541411,
+        "512": 15.197636009985125,
+        "full_window": 16.203001860422564
+      },
+      "token_length_sensitivity": {
+        "256": 3.250759703013259,
+        "512": 5.213419996598556,
+        "full_window": 7.204733387995934
+      }
+    },
+    {
+      "effective_beta": 5.795250685193709,
+      "head": 10,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 5.795250685193709,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.5454692317847485,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.24978145340896063
+      },
+      "leave_one_text_out_range_width": 0.24978145340896063,
+      "mean_norm_product_sensitivity": 18.286251213327294,
+      "mean_norm_token_length_sensitivity": {
+        "256": 17.355681717195218,
+        "512": 17.19996726701221,
+        "full_window": 18.286251213327294
+      },
+      "token_length_sensitivity": {
+        "256": 3.094972238043356,
+        "512": 4.046781344251819,
+        "full_window": 5.795250685193709
+      }
+    },
+    {
+      "effective_beta": 11.52960218546879,
+      "head": 11,
+      "layer": 8,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 8,
+        "maximum": 11.52960218546879,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.601334806180592,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 2.9282673792881972
+      },
+      "leave_one_text_out_range_width": 2.9282673792881972,
+      "mean_norm_product_sensitivity": 20.924713047515503,
+      "mean_norm_token_length_sensitivity": {
+        "256": 20.634119378507037,
+        "512": 19.890238486824316,
+        "full_window": 20.924713047515503
+      },
+      "token_length_sensitivity": {
+        "256": 3.583405081957796,
+        "512": 5.151127740579785,
+        "full_window": 11.52960218546879
+      }
+    },
+    {
+      "effective_beta": 9.475695426175083,
+      "head": 0,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 9.475695426175083,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.539214045590485,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.9364813805845973
+      },
+      "leave_one_text_out_range_width": 0.9364813805845973,
+      "mean_norm_product_sensitivity": 16.15224795346017,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.751275596616791,
+        "512": 15.540548851256373,
+        "full_window": 16.15224795346017
+      },
+      "token_length_sensitivity": {
+        "256": 6.139241404343743,
+        "512": 8.231200283926116,
+        "full_window": 9.475695426175083
+      }
+    },
+    {
+      "effective_beta": 15.098309792110623,
+      "head": 1,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 15.098309792110623,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.499254689912386,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 4.599055102198237
+      },
+      "leave_one_text_out_range_width": 4.599055102198237,
+      "mean_norm_product_sensitivity": 14.304164620695484,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.88595948909912,
+        "512": 13.817695785563854,
+        "full_window": 14.304164620695484
+      },
+      "token_length_sensitivity": {
+        "256": 6.763869933635564,
+        "512": 6.799204930927113,
+        "full_window": 15.098309792110623
+      }
+    },
+    {
+      "effective_beta": 8.692105356329368,
+      "head": 2,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 8.692105356329368,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.237266667096058,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.45483868923330917
+      },
+      "leave_one_text_out_range_width": 0.45483868923330917,
+      "mean_norm_product_sensitivity": 15.8190704890202,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.620551217846938,
+        "512": 15.618512706335258,
+        "full_window": 15.8190704890202
+      },
+      "token_length_sensitivity": {
+        "256": 5.113246508184276,
+        "512": 7.915084611921538,
+        "full_window": 8.692105356329368
+      }
+    },
+    {
+      "effective_beta": 12.809277872820246,
+      "head": 3,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 12.809277872820246,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.831874863769567,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.9774030090506791
+      },
+      "leave_one_text_out_range_width": 0.9774030090506791,
+      "mean_norm_product_sensitivity": 38.2415857959684,
+      "mean_norm_token_length_sensitivity": {
+        "256": 34.78536161780744,
+        "512": 34.6604042762231,
+        "full_window": 38.2415857959684
+      },
+      "token_length_sensitivity": {
+        "256": 4.844614589161201,
+        "512": 7.125486343289779,
+        "full_window": 12.809277872820246
+      }
+    },
+    {
+      "effective_beta": 5.91246240133445,
+      "head": 4,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 5.91246240133445,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.728738219773585,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.18372418156086479
+      },
+      "leave_one_text_out_range_width": 0.18372418156086479,
+      "mean_norm_product_sensitivity": 15.416005329721111,
+      "mean_norm_token_length_sensitivity": {
+        "256": 16.180050047500504,
+        "512": 15.447927670963475,
+        "full_window": 15.416005329721111
+      },
+      "token_length_sensitivity": {
+        "256": 4.718388347606085,
+        "512": 5.2021750801556585,
+        "full_window": 5.91246240133445
+      }
+    },
+    {
+      "effective_beta": 4.436148553168033,
+      "head": 5,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 4.436148553168033,
+        "maximum_omitted_text_id": "pride-and-prejudice",
+        "minimum": 4.295529507755615,
+        "minimum_omitted_text_id": "frankenstein",
+        "range_width": 0.14061904541241876
+      },
+      "leave_one_text_out_range_width": 0.14061904541241876,
+      "mean_norm_product_sensitivity": 13.609260828778448,
+      "mean_norm_token_length_sensitivity": {
+        "256": 12.840820831261277,
+        "512": 12.69670001639762,
+        "full_window": 13.609260828778448
+      },
+      "token_length_sensitivity": {
+        "256": 3.2227012773401875,
+        "512": 3.6439582075079957,
+        "full_window": 4.436148553168033
+      }
+    },
+    {
+      "effective_beta": 9.271886285367732,
+      "head": 6,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 9.271886285367732,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.322870589856958,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.9490156955107736
+      },
+      "leave_one_text_out_range_width": 0.9490156955107736,
+      "mean_norm_product_sensitivity": 15.205302443945369,
+      "mean_norm_token_length_sensitivity": {
+        "256": 15.45060226210606,
+        "512": 15.011562139260176,
+        "full_window": 15.205302443945369
+      },
+      "token_length_sensitivity": {
+        "256": 5.865714252558303,
+        "512": 7.428665306538198,
+        "full_window": 9.271886285367732
+      }
+    },
+    {
+      "effective_beta": 8.877383384290722,
+      "head": 7,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 8.877383384290722,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.731977213344042,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.1454061709466803
+      },
+      "leave_one_text_out_range_width": 0.1454061709466803,
+      "mean_norm_product_sensitivity": 20.89742589930014,
+      "mean_norm_token_length_sensitivity": {
+        "256": 21.84990900358365,
+        "512": 20.429675255176868,
+        "full_window": 20.89742589930014
+      },
+      "token_length_sensitivity": {
+        "256": 3.9050729277095986,
+        "512": 8.877383384290722,
+        "full_window": 8.877383384290722
+      }
+    },
+    {
+      "effective_beta": 7.413048750220746,
+      "head": 8,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 7.413048750220746,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.548833576659257,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 1.8642151735614885
+      },
+      "leave_one_text_out_range_width": 1.8642151735614885,
+      "mean_norm_product_sensitivity": 14.233515073417458,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.410093362002964,
+        "512": 14.241180792142995,
+        "full_window": 14.233515073417458
+      },
+      "token_length_sensitivity": {
+        "256": 5.445703074384808,
+        "512": 5.73304255961841,
+        "full_window": 7.413048750220746
+      }
+    },
+    {
+      "effective_beta": 9.625551348149788,
+      "head": 9,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 9.625551348149788,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.382395080950225,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 1.2431562671995628
+      },
+      "leave_one_text_out_range_width": 1.2431562671995628,
+      "mean_norm_product_sensitivity": 15.844983599759573,
+      "mean_norm_token_length_sensitivity": {
+        "256": 16.051280104542357,
+        "512": 15.704730151384634,
+        "full_window": 15.844983599759573
+      },
+      "token_length_sensitivity": {
+        "256": 7.04904915041988,
+        "512": 8.15979998026923,
+        "full_window": 9.625551348149788
+      }
+    },
+    {
+      "effective_beta": 12.167003959342493,
+      "head": 10,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 12.167003959342493,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.450314474313135,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.7166894850293577
+      },
+      "leave_one_text_out_range_width": 0.7166894850293577,
+      "mean_norm_product_sensitivity": 35.797523080183964,
+      "mean_norm_token_length_sensitivity": {
+        "256": 31.926813778635115,
+        "512": 32.15965816165565,
+        "full_window": 35.797523080183964
+      },
+      "token_length_sensitivity": {
+        "256": 8.054597828642196,
+        "512": 10.310473396488367,
+        "full_window": 12.167003959342493
+      }
+    },
+    {
+      "effective_beta": 9.660507052879854,
+      "head": 11,
+      "layer": 9,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 9,
+        "maximum": 9.660507052879854,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.560621539947714,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.09988551293213987
+      },
+      "leave_one_text_out_range_width": 0.09988551293213987,
+      "mean_norm_product_sensitivity": 12.911227525134507,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.249067600152307,
+        "512": 12.915319262278224,
+        "full_window": 12.911227525134507
+      },
+      "token_length_sensitivity": {
+        "256": 9.66050994843558,
+        "512": 9.660507052879854,
+        "full_window": 9.660507052879854
+      }
+    },
+    {
+      "effective_beta": 7.694700674171235,
+      "head": 0,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 7.694700674171235,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.693674037303935,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.0010266368673006454
+      },
+      "leave_one_text_out_range_width": 0.0010266368673006454,
+      "mean_norm_product_sensitivity": 14.011032267960381,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.907475747815534,
+        "512": 13.90162093828662,
+        "full_window": 14.011032267960381
+      },
+      "token_length_sensitivity": {
+        "256": 5.607835108186157,
+        "512": 7.694700674171235,
+        "full_window": 7.694700674171235
+      }
+    },
+    {
+      "effective_beta": 10.22417434664692,
+      "head": 1,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 10.22417434664692,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.085225221581661,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 1.1389491250652597
+      },
+      "leave_one_text_out_range_width": 1.1389491250652597,
+      "mean_norm_product_sensitivity": 14.637053614027737,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.625470802090538,
+        "512": 14.412431980599536,
+        "full_window": 14.637053614027737
+      },
+      "token_length_sensitivity": {
+        "256": 7.439512624064638,
+        "512": 8.718267109148151,
+        "full_window": 10.22417434664692
+      }
+    },
+    {
+      "effective_beta": 9.27767840922909,
+      "head": 2,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 9.27767840922909,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.96600809464768,
+        "minimum_omitted_text_id": "divine-comedy",
+        "range_width": 0.31167031458140926
+      },
+      "leave_one_text_out_range_width": 0.31167031458140926,
+      "mean_norm_product_sensitivity": 13.294909167469575,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.236752998273937,
+        "512": 13.00165532384978,
+        "full_window": 13.294909167469575
+      },
+      "token_length_sensitivity": {
+        "256": 6.08272117590961,
+        "512": 7.156593561540349,
+        "full_window": 9.27767840922909
+      }
+    },
+    {
+      "effective_beta": 12.078626026983246,
+      "head": 3,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 12.078626026983246,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.387735179163577,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 1.6908908478196683
+      },
+      "leave_one_text_out_range_width": 1.6908908478196683,
+      "mean_norm_product_sensitivity": 13.849011148891153,
+      "mean_norm_token_length_sensitivity": {
+        "256": 12.952149436280145,
+        "512": 13.140192630942074,
+        "full_window": 13.849011148891153
+      },
+      "token_length_sensitivity": {
+        "256": 8.17062919737582,
+        "512": 8.907456940913915,
+        "full_window": 12.078626026983246
+      }
+    },
+    {
+      "effective_beta": 9.529970405323574,
+      "head": 4,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 9.529970405323574,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 9.488680518591972,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.04128988673160272
+      },
+      "leave_one_text_out_range_width": 0.04128988673160272,
+      "mean_norm_product_sensitivity": 14.977533630075083,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.04564067863822,
+        "512": 14.112335796080297,
+        "full_window": 14.977533630075083
+      },
+      "token_length_sensitivity": {
+        "256": 6.693510027877803,
+        "512": 7.265666485397926,
+        "full_window": 9.529970405323574
+      }
+    },
+    {
+      "effective_beta": 10.401487532747415,
+      "head": 5,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 10.401487532747415,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.183725501912374,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.21776203083504164
+      },
+      "leave_one_text_out_range_width": 0.21776203083504164,
+      "mean_norm_product_sensitivity": 29.870641936037362,
+      "mean_norm_token_length_sensitivity": {
+        "256": 25.311328428309487,
+        "512": 25.955645438488812,
+        "full_window": 29.870641936037362
+      },
+      "token_length_sensitivity": {
+        "256": 8.087842323195606,
+        "512": 8.087843109762751,
+        "full_window": 10.401487532747415
+      }
+    },
+    {
+      "effective_beta": 8.956274456977429,
+      "head": 6,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 8.956274456977429,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.970775392234161,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.9854990647432675
+      },
+      "leave_one_text_out_range_width": 0.9854990647432675,
+      "mean_norm_product_sensitivity": 13.56705310682502,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.66049288932387,
+        "512": 13.362970749776935,
+        "full_window": 13.56705310682502
+      },
+      "token_length_sensitivity": {
+        "256": 6.262078330187371,
+        "512": 7.512111937683727,
+        "full_window": 8.956274456977429
+      }
+    },
+    {
+      "effective_beta": 9.899430374786887,
+      "head": 7,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 9.899430374786887,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.93073743711368,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.9686929376732074
+      },
+      "leave_one_text_out_range_width": 0.9686929376732074,
+      "mean_norm_product_sensitivity": 13.788195262697542,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.73561669095046,
+        "512": 13.387470687299018,
+        "full_window": 13.788195262697542
+      },
+      "token_length_sensitivity": {
+        "256": 6.035549005408866,
+        "512": 9.695216516480569,
+        "full_window": 9.899430374786887
+      }
+    },
+    {
+      "effective_beta": 7.171684383623942,
+      "head": 8,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 7.171684383623942,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.440513266222932,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.7311711174010105
+      },
+      "leave_one_text_out_range_width": 0.7311711174010105,
+      "mean_norm_product_sensitivity": 13.338862486336392,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.128784025655472,
+        "512": 13.00584188447801,
+        "full_window": 13.338862486336392
+      },
+      "token_length_sensitivity": {
+        "256": 5.6918016392571955,
+        "512": 5.691802724168738,
+        "full_window": 7.171684383623942
+      }
+    },
+    {
+      "effective_beta": 14.635665035480336,
+      "head": 9,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 14.635665035480336,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 14.169021330504226,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.46664370497611074
+      },
+      "leave_one_text_out_range_width": 0.46664370497611074,
+      "mean_norm_product_sensitivity": 34.753356240349326,
+      "mean_norm_token_length_sensitivity": {
+        "256": 30.512887810389003,
+        "512": 30.67380708467536,
+        "full_window": 34.753356240349326
+      },
+      "token_length_sensitivity": {
+        "256": 8.171868963788796,
+        "512": 10.31119102115196,
+        "full_window": 14.635665035480336
+      }
+    },
+    {
+      "effective_beta": 8.622377664563297,
+      "head": 10,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 8.622377664563297,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.287654154826392,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 1.3347235097369055
+      },
+      "leave_one_text_out_range_width": 1.3347235097369055,
+      "mean_norm_product_sensitivity": 13.475166896807737,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.069706735144335,
+        "512": 13.173320881447896,
+        "full_window": 13.475166896807737
+      },
+      "token_length_sensitivity": {
+        "256": 5.797348817103734,
+        "512": 7.287654154826392,
+        "full_window": 8.622377664563297
+      }
+    },
+    {
+      "effective_beta": 12.723630849989366,
+      "head": 11,
+      "layer": 10,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 10,
+        "maximum": 12.723630849989366,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 11.41031853185267,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 1.3133123181366955
+      },
+      "leave_one_text_out_range_width": 1.3133123181366955,
+      "mean_norm_product_sensitivity": 16.76058812345975,
+      "mean_norm_token_length_sensitivity": {
+        "256": 17.367547619210416,
+        "512": 16.38289281610217,
+        "full_window": 16.76058812345975
+      },
+      "token_length_sensitivity": {
+        "256": 8.890742695400695,
+        "512": 11.259626003580088,
+        "full_window": 12.723630849989366
+      }
+    },
+    {
+      "effective_beta": 7.016763165690355,
+      "head": 0,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 0,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 7.016763165690355,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 6.614250694070689,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.40251247161966575
+      },
+      "leave_one_text_out_range_width": 0.40251247161966575,
+      "mean_norm_product_sensitivity": 10.185231276382636,
+      "mean_norm_token_length_sensitivity": {
+        "256": 8.608751582437808,
+        "512": 9.25568538707902,
+        "full_window": 10.185231276382636
+      },
+      "token_length_sensitivity": {
+        "256": 5.076906559410775,
+        "512": 5.97740150086367,
+        "full_window": 7.016763165690355
+      }
+    },
+    {
+      "effective_beta": 8.531012085380052,
+      "head": 1,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 1,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 8.531012085380052,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.866966957371744,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 0.6640451280083077
+      },
+      "leave_one_text_out_range_width": 0.6640451280083077,
+      "mean_norm_product_sensitivity": 11.865819059618174,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.586884920014445,
+        "512": 11.4251000477876,
+        "full_window": 11.865819059618174
+      },
+      "token_length_sensitivity": {
+        "256": 6.245310270315116,
+        "512": 7.394320251060863,
+        "full_window": 8.531012085380052
+      }
+    },
+    {
+      "effective_beta": 7.938947422273227,
+      "head": 2,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 2,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 7.938947422273227,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.791872585759116,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.14707483651411124
+      },
+      "leave_one_text_out_range_width": 0.14707483651411124,
+      "mean_norm_product_sensitivity": 11.755512925556152,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.48172055410475,
+        "512": 11.509460213610865,
+        "full_window": 11.755512925556152
+      },
+      "token_length_sensitivity": {
+        "256": 6.144410007042733,
+        "512": 7.6036807133031505,
+        "full_window": 7.938947422273227
+      }
+    },
+    {
+      "effective_beta": 8.190569880479387,
+      "head": 3,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 3,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 8.190569880479387,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.977395611996255,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.21317426848313215
+      },
+      "leave_one_text_out_range_width": 0.21317426848313215,
+      "mean_norm_product_sensitivity": 17.478328608817833,
+      "mean_norm_token_length_sensitivity": {
+        "256": 16.618026826814916,
+        "512": 16.560203297419307,
+        "full_window": 17.478328608817833
+      },
+      "token_length_sensitivity": {
+        "256": 5.1264601754097345,
+        "512": 6.952939568248059,
+        "full_window": 8.190569880479387
+      }
+    },
+    {
+      "effective_beta": 6.530868840527303,
+      "head": 4,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 4,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 6.530868840527303,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 5.706459321929741,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.8244095185975615
+      },
+      "leave_one_text_out_range_width": 0.8244095185975615,
+      "mean_norm_product_sensitivity": 10.733980590648258,
+      "mean_norm_token_length_sensitivity": {
+        "256": 9.912207712063415,
+        "512": 10.2456859222792,
+        "full_window": 10.733980590648258
+      },
+      "token_length_sensitivity": {
+        "256": 4.436845971020581,
+        "512": 5.483719845635624,
+        "full_window": 6.530868840527303
+      }
+    },
+    {
+      "effective_beta": 9.705221345726372,
+      "head": 5,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 5,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 9.705221345726372,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.828092370384239,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.8771289753421332
+      },
+      "leave_one_text_out_range_width": 0.8771289753421332,
+      "mean_norm_product_sensitivity": 12.37052216537751,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.887358902549732,
+        "512": 11.719737766059904,
+        "full_window": 12.37052216537751
+      },
+      "token_length_sensitivity": {
+        "256": 6.402093463182698,
+        "512": 8.738795199893282,
+        "full_window": 9.705221345726372
+      }
+    },
+    {
+      "effective_beta": 7.579232133507173,
+      "head": 6,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 6,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 7.579232133507173,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 7.443931938685095,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.13530019482207756
+      },
+      "leave_one_text_out_range_width": 0.13530019482207756,
+      "mean_norm_product_sensitivity": 11.433679877691437,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.150965843277378,
+        "512": 11.172836026170964,
+        "full_window": 11.433679877691437
+      },
+      "token_length_sensitivity": {
+        "256": 5.721416336678459,
+        "512": 6.91873144274421,
+        "full_window": 7.579232133507173
+      }
+    },
+    {
+      "effective_beta": 8.53776783834731,
+      "head": 7,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 7,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 8.53776783834731,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.49206348221521,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.04570435613210044
+      },
+      "leave_one_text_out_range_width": 0.04570435613210044,
+      "mean_norm_product_sensitivity": 12.573180104737343,
+      "mean_norm_token_length_sensitivity": {
+        "256": 11.832194371829438,
+        "512": 11.837080923134275,
+        "full_window": 12.573180104737343
+      },
+      "token_length_sensitivity": {
+        "256": 6.502112267795014,
+        "512": 7.868911962093222,
+        "full_window": 8.53776783834731
+      }
+    },
+    {
+      "effective_beta": 19.871683656336042,
+      "head": 8,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 8,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 19.871683656336042,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 19.632493150600137,
+        "minimum_omitted_text_id": "plato-republic",
+        "range_width": 0.2391905057359054
+      },
+      "leave_one_text_out_range_width": 0.2391905057359054,
+      "mean_norm_product_sensitivity": 16.58673237606599,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.671479327076815,
+        "512": 15.15018819545635,
+        "full_window": 16.58673237606599
+      },
+      "token_length_sensitivity": {
+        "256": 19.871683656336042,
+        "512": 19.871683656336042,
+        "full_window": 19.871683656336042
+      }
+    },
+    {
+      "effective_beta": 8.032654418900208,
+      "head": 9,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 9,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 8.032654418900208,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 8.026198540404563,
+        "minimum_omitted_text_id": "leaves-of-grass",
+        "range_width": 0.0064558784956449955
+      },
+      "leave_one_text_out_range_width": 0.0064558784956449955,
+      "mean_norm_product_sensitivity": 13.26725532444781,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.36651809948226,
+        "512": 12.948069121596118,
+        "full_window": 13.26725532444781
+      },
+      "token_length_sensitivity": {
+        "256": 6.956426599922146,
+        "512": 7.6296603621962635,
+        "full_window": 8.032654418900208
+      }
+    },
+    {
+      "effective_beta": 11.659608879152602,
+      "head": 10,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 10,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 11.659608879152602,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 10.267997752774711,
+        "minimum_omitted_text_id": "adventures-tom-sawyer",
+        "range_width": 1.3916111263778905
+      },
+      "leave_one_text_out_range_width": 1.3916111263778905,
+      "mean_norm_product_sensitivity": 15.18508651771861,
+      "mean_norm_token_length_sensitivity": {
+        "256": 13.587923553760536,
+        "512": 13.890530406533003,
+        "full_window": 15.18508651771861
+      },
+      "token_length_sensitivity": {
+        "256": 7.474581842117074,
+        "512": 9.871605969755322,
+        "full_window": 11.659608879152602
+      }
+    },
+    {
+      "effective_beta": 14.144803729562463,
+      "head": 11,
+      "layer": 11,
+      "leave_one_text_out_range": {
+        "head": 11,
+        "interpretation": "range, not confidence interval",
+        "layer": 11,
+        "maximum": 14.144803729562463,
+        "maximum_omitted_text_id": "frankenstein",
+        "minimum": 13.505047454627139,
+        "minimum_omitted_text_id": "a-christmas-carol",
+        "range_width": 0.6397562749353245
+      },
+      "leave_one_text_out_range_width": 0.6397562749353245,
+      "mean_norm_product_sensitivity": 16.539894504566163,
+      "mean_norm_token_length_sensitivity": {
+        "256": 14.058780775906751,
+        "512": 14.741316527569795,
+        "full_window": 16.539894504566163
+      },
+      "token_length_sensitivity": {
+        "256": 9.46915810039659,
+        "512": 14.144803729562463,
+        "full_window": 14.144803729562463
+      }
+    }
+  ],
+  "leave_one_text_out_ranges": [
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 13.489691835869253,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 13.040052821277648,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.4496390145916056
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 32.31395890047648,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 26.13336675415175,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 6.180592146324727
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 14.110098022596794,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 13.355529173944657,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.7545688486521378
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 65.87514658592004,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 63.90671793105247,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 1.9684286548675658
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 39.31806333335746,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 38.854964336302295,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.46309899705516244
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 25.71652362176052,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 25.65153468233742,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.06498893942309891
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 15.886180542127583,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 14.07193290493078,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 1.8142476371968037
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 45.728773552288,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 45.39164796416373,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.3371255881242661
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 15.512170592894199,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 15.016803103674127,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.49536748922007234
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 11.475494151134598,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.284465461936783,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.19102868919781457
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 10.497877107664381,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.404958951647252,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.09291815601712905
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 0,
+      "maximum": 4.881270026495526,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.83686775779971,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.04440226869581654
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 22.78090373655374,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 21.372025805800018,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 1.4088779307537216
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 15.353289137780607,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 15.178641514820754,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.1746476229598528
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 5.337789923163085,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.324662132958931,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.013127790204154444
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 5.9808338931211855,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.925731340826454,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.05510255229473149
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 8.32012105956426,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.262193214274662,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.05792784528959771
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 10.488672461455568,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.807961693210071,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.6807107682454969
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 15.704693621759276,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 15.035596411999535,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.669097209759741
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 5.012553911890327,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.994354712167252,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.018199199723075488
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 4.8727575559958165,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.81271224940725,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.06004530658856666
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 4.42655356952039,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.317573172283933,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.10898039723645692
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 8.044634241126914,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.031492560133442,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.013141680993472349
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 1,
+      "maximum": 15.711581018633186,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 14.940409623808167,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.7711713948250196
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 16.852442934160063,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 16.691318785725592,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.16112414843447098
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 4.675288841247578,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.443073024772014,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.23221581647556455
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 56.08632602437778,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 55.91531032066934,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.17101570370844144
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 29.09193402872659,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 29.069058247158587,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.022875781568004072
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 28.93023199463788,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 28.866379119597546,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.06385287504033244
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 32.14864879563193,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 31.926510868705275,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.2221379269266528
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 11.32019205604502,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.877197183172022,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.44299487287299755
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 4.724551910054519,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.698541099110203,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.026010810944315566
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 28.330290051081697,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 27.733784534901126,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.5965055161805708
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 30.93027220625969,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 30.821370188457294,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.1089020178023965
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 8.449301472155735,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.332202240053595,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.1170992321021398
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 2,
+      "maximum": 20.62609679281261,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 20.403169515632637,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.22292727717997352
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 11.233951339868103,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.170930914620378,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 1.0630204252477249
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 12.585804219451902,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 12.246499658170496,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.3393045612814056
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 23.76253220630301,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 23.548940543215043,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.21359166308796773
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 24.584030694158308,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 23.60504468797533,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.9789860061829785
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 5.355561519328188,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.097545457723134,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 1.258016061605054
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 6.326794298481033,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.245235600811695,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.08155869766933854
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 17.008297384773165,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 16.720088133207565,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.2882092515656005
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 24.349393918318547,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 24.08276247574315,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.26663144257539884
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 19.529382090938565,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 19.510084656074064,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.01929743486450164
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 15.478168875929466,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 15.408283920210318,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.06988495571914832
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 7.523804378966749,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.400274763194395,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.12352961577235355
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 3,
+      "maximum": 16.440640494194064,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 16.170617421337827,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.2700230728562367
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 18.432377007964984,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 18.062790488471244,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.36958651949374044
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 16.5170405982916,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 15.253772729376525,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 1.2632678689150758
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 5.760292598879956,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.7522503670493155,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.008042231830640567
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 15.514614957960683,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 15.471331186243368,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.04328377171731468
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 5.199492118478671,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.102194625963723,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.09729749251494724
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 12.999979892794745,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.971449706379119,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.02853018641562599
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 8.366749503349894,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.335653088916292,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.031096414433601893
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 10.149440759180584,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 10.024210383242849,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.12523037593773445
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 6.7380005287614555,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.994519777033197,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.7434807517282582
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 11.05889948093304,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 10.842744382326487,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.2161550986065528
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 3.560415735577326,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 3.5526380189675564,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.007777716609769669
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 4,
+      "maximum": 109.19085001997459,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 107.73919615655227,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 1.4516538634223224
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 7.597471204784609,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.425456318970193,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.17201488581441637
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 9.122590359240188,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.098030681120745,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.024559678119443262
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 12.299618439324467,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 12.285265814211868,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.014352625112598716
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 8.526633744174895,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 8.31049089618603,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.21614284798886452
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 11.349746875802264,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.146327846304251,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 1.2034190294980132
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 9.936359721287145,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.246398856810725,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.6899608644764204
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 10.062614299897778,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.0514682135643,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.011146086333477356
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 11.163207771358527,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.978411825494248,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.18479594586427872
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 8.434863827024806,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.028101861780181,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.40676196524462505
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 2.990470399173795,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 2.982081014693363,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.008389384480432138
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 10.777710165663613,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 10.538899263419314,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.23881090224429968
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 5,
+      "maximum": 4.545003572767721,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.292408249428177,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.25259532333954393
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 12.18391191555973,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.491242268795135,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.6926696467645943
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 12.471650571446485,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 12.136249041829476,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.335401529617009
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 3.2561695069949,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 3.14225986797386,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.11390963902104012
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 7.956608420800589,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.84905637776568,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.10755204303490906
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 5.658726783851764,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.525278066013128,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.1334487178386352
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 7.063974756750515,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.827359177203464,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.2366155795470508
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 4.850806935850956,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.825594574898034,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.025212360952922452
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 8.014143519513791,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.9058591198291825,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.10828439968460835
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 14.246934828955919,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.965943194081817,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 1.280991634874102
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 12.762410772551476,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.540111782362372,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.22229899018910437
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 5.722814119228304,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.1644316691688,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.5583824500595043
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 6,
+      "maximum": 12.694190010678094,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.085270030288383,
+      "minimum_omitted_text_id": "pride-and-prejudice",
+      "range_width": 0.608919980389711
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 12.148900167747154,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.93861586662857,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.21028430111858398
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 12.020599408488112,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.808447952292555,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 2.2121514561955564
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 11.57140514746393,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.14121659741155,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 1.4301885500523799
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 6.467388754915927,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.145797600313745,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.32159115460218146
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 11.105327030845125,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 9.948480211375408,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 1.1568468194697168
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 10.311153529600222,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.985027627485517,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 2.326125902114705
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 3.4489902960292618,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 3.3959031048937187,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.053087191135543055
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 11.758420650871694,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 10.66270613179205,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 1.0957145190796442
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 12.245844835804245,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.700648721263686,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.545196114540559
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 8.677901902440048,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 8.659298032599484,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.018603869840564613
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 16.705732806398306,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 14.804836666669669,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 1.900896139728637
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 7,
+      "maximum": 9.309793653870543,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.087983689784199,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.22180996408634357
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 4.544738550874869,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 4.242332104435763,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.30240644643910564
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 16.454336891909218,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 14.71177739455987,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 1.7425594973493475
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 7.028154452900789,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.999838921155728,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.028315531745060518
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 8.207059335686886,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.044704598876123,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.1623547368107623
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 12.618700345267275,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.250704201482778,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.36799614378449697
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 11.80120638169025,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.558107654102844,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 0.24309872758740525
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 14.01596861502416,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 13.758926819746033,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.257041795278127
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 15.745967414557793,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 13.414636263815936,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 2.331331150741857
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 12.684436973865493,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 12.511003955323469,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.1734330185420241
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 7.204733387995934,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.906936761534963,
+      "minimum_omitted_text_id": "adventures-sherlock-holmes",
+      "range_width": 1.297796626460971
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 5.795250685193709,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.5454692317847485,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.24978145340896063
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 8,
+      "maximum": 11.52960218546879,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.601334806180592,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 2.9282673792881972
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 9.475695426175083,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.539214045590485,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.9364813805845973
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 15.098309792110623,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.499254689912386,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 4.599055102198237
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 8.692105356329368,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.237266667096058,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.45483868923330917
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 12.809277872820246,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.831874863769567,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.9774030090506791
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 5.91246240133445,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.728738219773585,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.18372418156086479
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 4.436148553168033,
+      "maximum_omitted_text_id": "pride-and-prejudice",
+      "minimum": 4.295529507755615,
+      "minimum_omitted_text_id": "frankenstein",
+      "range_width": 0.14061904541241876
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 9.271886285367732,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.322870589856958,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.9490156955107736
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 8.877383384290722,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.731977213344042,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.1454061709466803
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 7.413048750220746,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.548833576659257,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 1.8642151735614885
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 9.625551348149788,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.382395080950225,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 1.2431562671995628
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 12.167003959342493,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.450314474313135,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.7166894850293577
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 9,
+      "maximum": 9.660507052879854,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.560621539947714,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.09988551293213987
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 7.694700674171235,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.693674037303935,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.0010266368673006454
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 10.22417434664692,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.085225221581661,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 1.1389491250652597
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 9.27767840922909,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.96600809464768,
+      "minimum_omitted_text_id": "divine-comedy",
+      "range_width": 0.31167031458140926
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 12.078626026983246,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.387735179163577,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 1.6908908478196683
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 9.529970405323574,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 9.488680518591972,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.04128988673160272
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 10.401487532747415,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.183725501912374,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.21776203083504164
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 8.956274456977429,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.970775392234161,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.9854990647432675
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 9.899430374786887,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.93073743711368,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.9686929376732074
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 7.171684383623942,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.440513266222932,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.7311711174010105
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 14.635665035480336,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 14.169021330504226,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.46664370497611074
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 8.622377664563297,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.287654154826392,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 1.3347235097369055
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 10,
+      "maximum": 12.723630849989366,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 11.41031853185267,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 1.3133123181366955
+    },
+    {
+      "head": 0,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 7.016763165690355,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 6.614250694070689,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.40251247161966575
+    },
+    {
+      "head": 1,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 8.531012085380052,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.866966957371744,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 0.6640451280083077
+    },
+    {
+      "head": 2,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 7.938947422273227,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.791872585759116,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.14707483651411124
+    },
+    {
+      "head": 3,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 8.190569880479387,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.977395611996255,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.21317426848313215
+    },
+    {
+      "head": 4,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 6.530868840527303,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 5.706459321929741,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.8244095185975615
+    },
+    {
+      "head": 5,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 9.705221345726372,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.828092370384239,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.8771289753421332
+    },
+    {
+      "head": 6,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 7.579232133507173,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 7.443931938685095,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.13530019482207756
+    },
+    {
+      "head": 7,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 8.53776783834731,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.49206348221521,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.04570435613210044
+    },
+    {
+      "head": 8,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 19.871683656336042,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 19.632493150600137,
+      "minimum_omitted_text_id": "plato-republic",
+      "range_width": 0.2391905057359054
+    },
+    {
+      "head": 9,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 8.032654418900208,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 8.026198540404563,
+      "minimum_omitted_text_id": "leaves-of-grass",
+      "range_width": 0.0064558784956449955
+    },
+    {
+      "head": 10,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 11.659608879152602,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 10.267997752774711,
+      "minimum_omitted_text_id": "adventures-tom-sawyer",
+      "range_width": 1.3916111263778905
+    },
+    {
+      "head": 11,
+      "interpretation": "range, not confidence interval",
+      "layer": 11,
+      "maximum": 14.144803729562463,
+      "maximum_omitted_text_id": "frankenstein",
+      "minimum": 13.505047454627139,
+      "minimum_omitted_text_id": "a-christmas-carol",
+      "range_width": 0.6397562749353245
+    }
+  ],
+  "manifest": {
+    "computation_source_sha256": "3c8b3a397f5b32b827aff285a573b41ff9009f10d3da3c991d2d74a0514c8e04",
+    "configuration_sha256": "b5a62f8080927e9422fd434331dd10c76e658511b06632e09f028af822da951b",
+    "dependency_versions": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.4.6",
+      "tokenizers": "0.21.4",
+      "torch": "2.7.0+cpu",
+      "transformers": "4.47.0"
+    },
+    "determinism": {
+      "absolute_tolerance": 1e-07,
+      "compared_array_count": 576,
+      "exact_match": true,
+      "matches_within_tolerance": true,
+      "max_absolute_difference": 0.0,
+      "passed": true,
+      "passes": 2,
+      "relative_tolerance": 1e-06
+    },
+    "model_id": "openai-community/gpt2",
+    "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "python_version": "3.11.18",
+    "random_seed": null,
+    "randomness": "none; fixed model, texts, CPU float32 eval, deterministic algorithms",
+    "runtime": {
+      "analysis_passes": 2,
+      "device": "cpu",
+      "dtype": "float32",
+      "model_mode": "eval",
+      "torch_thread_count": 1
+    },
+    "source_revision": "f18419ea7825ccca0439be94f50529816b5ab6fb",
+    "text_hashes": {
+      "a-christmas-carol": "76c6772ce935f3c476189c5cd8f42eb7e4d11688b3e003ceeb69377a3f41ec42",
+      "adventures-sherlock-holmes": "8872b81a803581159b2609b70638b7680d436907390ba561ca5ffed77bba2066",
+      "adventures-tom-sawyer": "22aa490c9ef0718875b5509a3e64fa01969c27a7cf97e7883eed380f9811bfc1",
+      "divine-comedy": "701398259481206265fd02bb6b0ecd98f9ea0092de3c4a698835bd1b82bc1ff2",
+      "frankenstein": "f1c8c41bdb2707370ac1b2980db67c64809b594f485cb4678ebfa937ef63f762",
+      "leaves-of-grass": "b61faa1bb7634b20460bce38cc2a0600d8eff5ce7f42eb01d25f0e6eab826cf0",
+      "plato-republic": "6c5817ee6ca6b42410f2574c9c3d7c28871a5724c9b78b465eccd81576a4d79d",
+      "pride-and-prejudice": "03e71e71ebd66ec7d7beba4670f49c32989c6b30b92897811edae45e9a837675"
+    },
+    "tokenizer_id": "openai-community/gpt2",
+    "wall_time_seconds": 599.794939
+  },
+  "paper": {
+    "appendix": "A.2",
+    "equations": [
+      4,
+      10
+    ],
+    "title": "Attention Approximates Sparse Distributed Memory",
+    "url": "https://arxiv.org/html/2111.05498v2",
+    "version": "arXiv:2111.05498v2"
+  },
+  "summaries": {
+    "effective_beta": {
+      "confidence_interval": null,
+      "count": 144,
+      "interpretation": "descriptive across fixed heads; no confidence interval",
+      "maximum": 109.19085001997459,
+      "mean": 13.30664016527351,
+      "median": 10.445079997101491,
+      "minimum": 2.990470399173795
+    },
+    "leave_one_text_out_range_width": {
+      "confidence_interval": null,
+      "count": 144,
+      "interpretation": "descriptive across fixed heads; no confidence interval",
+      "maximum": 6.180592146324727,
+      "mean": 0.5913510647935487,
+      "median": 0.2511883883742523,
+      "minimum": 0.0010266368673006454
+    },
+    "mean_norm_product_sensitivity": {
+      "confidence_interval": null,
+      "count": 144,
+      "interpretation": "descriptive across fixed heads; no confidence interval",
+      "maximum": 255.9162273704498,
+      "mean": 28.431832631959438,
+      "median": 18.25092952617955,
+      "minimum": 4.921319202627493
+    },
+    "mean_norm_token_length_sensitivity": {
+      "256": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 215.48062085710495,
+        "mean": 24.89959647061494,
+        "median": 17.337543738354213,
+        "minimum": 5.417075647906788
+      },
+      "512": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 228.0767748620862,
+        "mean": 25.92527871129127,
+        "median": 17.392313756685784,
+        "minimum": 5.285445688807329
+      },
+      "full_window": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 255.9162273704498,
+        "mean": 28.431832631959438,
+        "median": 18.25092952617955,
+        "minimum": 4.921319202627493
+      }
+    },
+    "sampling_rule": "deterministic fixed-corpus exception; no seed CI",
+    "token_length_sensitivity": {
+      "256": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 57.22704223544949,
+        "mean": 6.324209039620769,
+        "median": 5.676229241983779,
+        "minimum": 0.4823480769423739
+      },
+      "512": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 75.08858146255749,
+        "mean": 9.07390770584754,
+        "median": 7.776207854262049,
+        "minimum": 2.278357512396985
+      },
+      "full_window": {
+        "confidence_interval": null,
+        "count": 144,
+        "interpretation": "descriptive across fixed heads; no confidence interval",
+        "maximum": 109.19085001997459,
+        "mean": 13.30664016527351,
+        "median": 10.445079997101491,
+        "minimum": 2.990470399173795
+      }
+    }
+  },
+  "texts": [
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 440107,
+      "category": "Gothic fiction and horror",
+      "download_url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein/text/single-page",
+      "identifier": "frankenstein",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 542568,
+      "raw_sha256": "f1c8c41bdb2707370ac1b2980db67c64809b594f485cb4678ebfa937ef63f762",
+      "source_url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+      "title": "Frankenstein",
+      "token_count": 98421,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 686431,
+      "category": "Social novel and romance",
+      "download_url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/text/single-page",
+      "identifier": "pride-and-prejudice",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 861844,
+      "raw_sha256": "03e71e71ebd66ec7d7beba4670f49c32989c6b30b92897811edae45e9a837675",
+      "source_url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+      "title": "Pride and Prejudice",
+      "token_count": 159469,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 563181,
+      "category": "Detective fiction",
+      "download_url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes/text/single-page",
+      "identifier": "adventures-sherlock-holmes",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 708015,
+      "raw_sha256": "8872b81a803581159b2609b70638b7680d436907390ba561ca5ffed77bba2066",
+      "source_url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+      "title": "The Adventures of Sherlock Holmes",
+      "token_count": 142067,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 161557,
+      "category": "Seasonal supernatural novella",
+      "download_url": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol/text/single-page",
+      "identifier": "a-christmas-carol",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 252293,
+      "raw_sha256": "76c6772ce935f3c476189c5cd8f42eb7e4d11688b3e003ceeb69377a3f41ec42",
+      "source_url": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+      "title": "A Christmas Carol",
+      "token_count": 41856,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 390095,
+      "category": "Adventure fiction",
+      "download_url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer/text/single-page",
+      "identifier": "adventures-tom-sawyer",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 518098,
+      "raw_sha256": "22aa490c9ef0718875b5509a3e64fa01969c27a7cf97e7883eed380f9811bfc1",
+      "source_url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer",
+      "title": "The Adventures of Tom Sawyer",
+      "token_count": 104243,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 753316,
+      "category": "Nineteenth-century poetry",
+      "download_url": "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass/text/single-page",
+      "identifier": "leaves-of-grass",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 1343671,
+      "raw_sha256": "b61faa1bb7634b20460bce38cc2a0600d8eff5ce7f42eb01d25f0e6eab826cf0",
+      "source_url": "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass",
+      "title": "Leaves of Grass",
+      "token_count": 187548,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 1188493,
+      "category": "Classical philosophy",
+      "download_url": "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett/text/republic",
+      "identifier": "plato-republic",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 1315045,
+      "raw_sha256": "6c5817ee6ca6b42410f2574c9c3d7c28871a5724c9b78b465eccd81576a4d79d",
+      "source_url": "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett",
+      "title": "Republic",
+      "token_count": 265183,
+      "tokenizer": "openai-community/gpt2"
+    },
+    {
+      "access_date": "2026-12-03",
+      "body_character_count": 1769177,
+      "category": "Medieval epic poetry",
+      "download_url": "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow/text/single-page",
+      "identifier": "divine-comedy",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "model_token_count": 1024,
+      "raw_byte_count": 3180000,
+      "raw_sha256": "701398259481206265fd02bb6b0ecd98f9ea0092de3c4a698835bd1b82bc1ff2",
+      "source_url": "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow",
+      "title": "The Divine Comedy",
+      "token_count": 444960,
+      "tokenizer": "openai-community/gpt2"
+    }
+  ]
+}

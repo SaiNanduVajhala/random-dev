@@ -32,7 +32,6 @@
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 1 and its Hamming-ball intersection definition in Eq. 2, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
 
-
 ## D-004 — Beta-fit interval and zero-intersection handling
 
 **Status:** Accepted for M3.
@@ -42,7 +41,6 @@
 **Paper basis:** Eq. 10 regresses log circle-intersection values on cosine similarity. The paper’s Figure 3 discussion fits the default on addresses with `d_v < d` and extrapolates beyond that range.
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 5 and 10, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
-
 
 ## D-005 — Eq. 10 beta versus the FR11 reference anchor
 
@@ -54,7 +52,6 @@
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json`.
 
-
 ## D-006 — Eq. 5 canonical cosine round-trip
 
 **Status:** Accepted for M3.
@@ -65,18 +62,17 @@
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
 
-
 ## D-007 — Stable evaluation of equal-radius Eq. 22
 
 **Status:** Accepted for M4.
 
 **Decision:** For the shared-radius API, use `theta_1 = theta_2 = theta = arccos(1 - 2d/n)`. The paper’s `theta_min` then simplifies to `theta_v/2` for non-endpoint center angles. Evaluate Eq. 22’s `J_n` integral for caps no larger than a hemisphere; use the complementary excluded-cap identity for larger caps. Use the coincident-center cap-area limit and return zero for tangent or disjoint small caps, treating an angular gap within eight floating-point ULPs of tangency as zero. At `n=2`, where Eq. 22’s incomplete-beta parameter is zero, use the exact circle-arc limit; reject `n<2`.
+
 **Numerical refinement:** A near-tangency integration warning led to parameterizing the quadrature by the angular offset `delta = phi - theta_a` and evaluating the beta argument with the algebraically equivalent sine-product identity. This preserves resolution for narrow integration intervals without changing the eight-ULP tangency convention or Eq. 22.
 
 **Numerical scope:** Inputs are unit-L2 centers and a shared radius in `[0,n]`; the function returns absolute surface area on the unit sphere. Gamma factors are evaluated in log space and the quadrature integrand is scaled. Absolute areas below float64’s representable range may underflow at sufficiently high dimensions; this is a limitation of the chosen absolute-area float API, not a paper result.
 
 **Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Appendix B.3, Eq. 22, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
-
 
 ## D-008 — M5 retrieval and capacity protocol
 
@@ -91,3 +87,36 @@
 **Attention beta:** Use the Eq. 10 default fit for the matching dimension/radius; do not tune beta to benchmark outcomes or equate it with the unresolved D-005 memory-optimal anchor. The `0.90` threshold and active-neuron target are project protocol choices, not numerical claims from the paper.
 
 **Source:** Project FR7–FR8 and the user-approved M5 protocol; Bricken and Pehlevan, Eqs. 1, 4, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+## D-009 — GPT-2 effective-beta statistic and sensitivity
+
+**Status:** Accepted for M6 on 2026-12-03.
+
+**Decision:** For each GPT-2 head and input text, compute the maximum positive signed, scaled pre-softmax query-key score over causal-valid token pairs using the Eq. 4 scale `1/sqrt(d_head)`. The primary cross-text statistic is the maximum of those per-text values, lower-bounded by zero; do not replace it with a maximum absolute score. Capture the packed Q/K/V output of each GPT-2 `c_attn` projection before attention softmax, respecting the model’s causal mask and standard scaling. The mean `||q_i|| * ||k_j|| / sqrt(d_head)` over causal pairs is reported only as a sensitivity check, never as the primary beta estimate. Compare the primary GPT-2 statistic only with the existing Eq. 10 default-fit SDM beta at `d*_Mem=5`; do not use private QK-Norm values or tune either quantity to force agreement.
+
+**Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 4, Appendix A.2, and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). GPT-2 hook order and attention scaling are checked against the pinned Transformers v4.47.0 implementation; source URLs and revision metadata are in `docs/m6_research_notes.md`.
+
+## D-010 — Deterministic M6 reporting and sensitivity protocol
+
+**Status:** Accepted by the user for M6 on 2026-12-03.
+
+**Decision:** Treat M6 as a deterministic-analysis exception to the project's seed-level 95% CI rule. With a fixed public-text corpus, pinned GPT-2 checkpoint, CPU float32, and evaluation mode, repeated seed labels would reproduce the same outputs and would make a zero-width seed interval misleading. Report all per-layer/head values and descriptive summaries across fixed heads, without confidence intervals. State that the primary effective-beta values are empirical lower-bound estimates conditioned on the chosen texts.
+
+**Sensitivity analyses:** Report, per head, the minimum and maximum primary maximum after omitting each text in turn; label these as descriptive ranges, not confidence intervals. Recompute the primary and mean-norm sensitivity statistics using 256-token, 512-token, and full available context-window prefixes. The sensitivity-only alternative remains the causal-pair mean `||q_i||_2 * ||k_j||_2 / sqrt(d_head)`; it does not replace the Appendix A.2 primary maximum.
+
+**Comparator and determinism:** Compare only with the existing, untuned Eq. 10 default-fit beta for `n=64`, `d*_Mem=5`. Run each length/text evaluation twice using the same pinned checkpoint and immutable token IDs. Record PyTorch/Transformers versions, model revision, float32, evaluation mode, CPU device, thread count, and all text hashes. Require exact equality or the declared `rtol=1e-6`, `atol=1e-7` tolerance; a failed check prevents result publication.
+
+**Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 4, Appendix A.2 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). The deterministic exception and sensitivity ranges are project reporting choices; they are not paper-reported confidence intervals.
+
+
+## D-011 — M6 public-text source fallback
+
+**Status:** Adopted for the M6 implementation after the configured Project Gutenberg sources became unavailable.
+
+**Decision:** Do not retry Gutenberg while its HTTP 503 `Retry-After` response remains in effect, and do not use mirrors or alternate URL forms to bypass that response. Use the verified Standard Ebooks reader pages listed in `configs/m6_gpt2.yaml` instead. Treat each Standard Ebooks landing page as the canonical `source_url` and its online reader as the `download_url`; parse text inside `<main>` while excluding `nav`, `script`, and `style`. Keep retrieval sequential with the configured delay, hash the fetched HTML bytes, and preserve the strict per-text GPT-2 token-count gate. The approved statistic, model revision, Eq. 10 comparator, and deterministic reporting protocol are unchanged.
+
+**Rights and scope:** Standard Ebooks describes the source texts as believed public domain in the United States, warns that status may differ elsewhere, and dedicates Standard Ebooks contributions under CC0. The project retains text hashes and metadata rather than republishing the fetched text. This record does not assert worldwide public-domain status.
+
+**Reason:** Direct configured Gutenberg URLs and alternate official URL forms returned HTTP 503 with a `Retry-After` header. The official Standard Ebooks readers were verified to provide the selected titles and full reader content. Their retrieval routes and policy findings are recorded in `docs/m6_research_notes.md`.
+
+**Sources:** [Standard Ebooks help](https://standardebooks.org/help); [public-domain statement](https://standardebooks.org/about/standard-ebooks-and-the-public-domain); [collections policy](https://standardebooks.org/contribute/collections-policy); source reader and canonical links in `configs/m6_gpt2.yaml`.

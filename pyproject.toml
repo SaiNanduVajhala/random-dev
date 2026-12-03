@@ -31,6 +31,18 @@ quality = [
   "pre-commit>=3.8,<5",
   "types-PyYAML>=6,<7",
 ]
+gpt2 = [
+  "torch==2.7.0",
+  "transformers==4.47.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

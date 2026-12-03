@@ -1,0 +1,51 @@
+profile: full
+model_id: openai-community/gpt2
+tokenizer_id: openai-community/gpt2
+model_revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
+context_limit: 1024
+minimum_tokens: 700
+request_delay_seconds: 2.1
+user_agent: "KanervaSDM-M6/0.1 (local research reproduction)"
+comparator_dimension: 64
+comparator_radius: 5
+texts:
+  - identifier: "frankenstein"
+    title: "Frankenstein"
+    category: "Gothic fiction and horror"
+    source_url: "https://standardebooks.org/ebooks/mary-shelley/frankenstein"
+    download_url: "https://standardebooks.org/ebooks/mary-shelley/frankenstein/text/single-page"
+  - identifier: "pride-and-prejudice"
+    title: "Pride and Prejudice"
+    category: "Social novel and romance"
+    source_url: "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice"
+    download_url: "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/text/single-page"
+  - identifier: "adventures-sherlock-holmes"
+    title: "The Adventures of Sherlock Holmes"
+    category: "Detective fiction"
+    source_url: "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes"
+    download_url: "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes/text/single-page"
+  - identifier: "a-christmas-carol"
+    title: "A Christmas Carol"
+    category: "Seasonal supernatural novella"
+    source_url: "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol"
+    download_url: "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol/text/single-page"
+  - identifier: "adventures-tom-sawyer"
+    title: "The Adventures of Tom Sawyer"
+    category: "Adventure fiction"
+    source_url: "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer"
+    download_url: "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer/text/single-page"
+  - identifier: "leaves-of-grass"
+    title: "Leaves of Grass"
+    category: "Nineteenth-century poetry"
+    source_url: "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass"
+    download_url: "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass/text/single-page"
+  - identifier: "plato-republic"
+    title: "Republic"
+    category: "Classical philosophy"
+    source_url: "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett"
+    download_url: "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett/text/republic"
+  - identifier: "divine-comedy"
+    title: "The Divine Comedy"
+    category: "Medieval epic poetry"
+    source_url: "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow"
+    download_url: "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow/text/single-page"

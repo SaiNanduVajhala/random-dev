@@ -76,6 +76,56 @@ def _render_tables(results_directory: Path) -> str:
         _continuous_table(continuous),
         "The M3 beta-anchor discrepancy is documented in `docs/decisions.md`.",
     ]
+    m6_path = results_directory / "m6_gpt2_beta.json"
+    if m6_path.is_file():
+        m6 = _load_json(m6_path)
+        summaries = m6["summaries"]
+        rows = [
+            ("Primary max, full window", summaries["effective_beta"]),
+            ("Mean-norm, full window", summaries["mean_norm_product_sensitivity"]),
+            (
+                "Leave-one-text-out range width",
+                summaries["leave_one_text_out_range_width"],
+            ),
+            ("Primary max, 256 tokens", summaries["token_length_sensitivity"]["256"]),
+            ("Primary max, 512 tokens", summaries["token_length_sensitivity"]["512"]),
+            (
+                "Mean-norm, 256 tokens",
+                summaries["mean_norm_token_length_sensitivity"]["256"],
+            ),
+            (
+                "Mean-norm, 512 tokens",
+                summaries["mean_norm_token_length_sensitivity"]["512"],
+            ),
+        ]
+        table = [
+            "| Statistic | Mean across heads | Median | Minimum | Maximum |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for label, summary in rows:
+            table.append(
+                f"| {label} | {summary['mean']:.6g} | {summary['median']:.6g} "
+                f"| {summary['minimum']:.6g} | {summary['maximum']:.6g} |"
+            )
+        beta = m6["comparison"]["sdm_beta"]
+        table.extend(
+            [
+                "",
+                f"Untuned Eq. 10 comparator `n=64, d*_Mem=5`: beta={beta:.6g}.",
+                "M6 is deterministic: descriptive summaries have no seed CIs; "
+                "leave-one-text-out values are ranges, not confidence intervals.",
+            ]
+        )
+        sections.extend(
+            [
+                "#### GPT-2 small effective-beta analysis",
+                "The primary statistic is an empirical lower-bound estimate "
+                "conditioned on the selected public texts; per-head values and "
+                "provenance are in "
+                "`results/m6_gpt2_beta.json`.",
+                "\n".join(table),
+            ]
+        )
     return "\n\n".join(sections)
 
 

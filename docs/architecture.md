@@ -6,9 +6,11 @@ This is an independent implementation of Bricken and Pehlevan, *Attention Approx
 
 ## Data flow
 
-A CLI command loads validated YAML into typed config objects, derives deterministic child RNGs from explicit seeds, and calls a named experiment. Experiments call stable public numerical APIs and write JSON plus a provenance manifest. Reporting reads those saved outputs and regenerates tables and figures; it does not manually enter empirical values.
+A CLI command loads validated YAML into typed config objects, derives deterministic child RNGs from explicit seeds when appropriate, and calls a named experiment. Experiments call stable public numerical APIs and write JSON plus a provenance manifest. Reporting reads those saved outputs and regenerates tables and figures; it does not manually enter empirical values. The M6 branch sequentially retrieves the fixed public text corpus, records source/hash/tokenizer metadata, and passes immutable token IDs through the pinned CPU GPT-2 evaluation and activation-hook analysis.
 
-The pipeline generates patterns/neurons, applies SDM write and read, optionally computes attention over the same query/key/value data, measures configured retrieval/approximation metrics, writes results and manifests, then renders figures and reports from those outputs.
+The main benchmark pipeline generates patterns/neurons, applies SDM write and read, optionally computes attention over the same query/key/value data, measures configured retrieval/approximation metrics, writes results and manifests, then renders figures and reports from those outputs. M6 instead downloads and parses each configured Standard Ebooks HTML reader, hashes the raw bytes, loads the pinned GPT-2 small checkpoint in CPU float32 `eval()` mode, hooks each layer's packed Q/K/V projection before softmax, computes causal Eq. 4 scores, repeats every text/window evaluation for determinism, then writes the JSON manifest and renders the PNG and README table from that JSON. D-011 records the source substitution and Standard Ebooks' jurisdiction-specific public-domain caveat.
+
+## Proposed package layout
 
 ## Proposed package layout
 
@@ -28,6 +30,7 @@ src/sdm_attn/
     capacity.py        accuracy-by-pattern-count benchmark
     runner.py          pilot/full execution, diagnostics, and provenance
     gpt2_beta.py       GPT-2 small effective beta using Appendix A.2 primary statistic and sensitivity
+    gpt2_pipeline.py   M6 corpus retrieval, pinned-model orchestration, sensitivities, and artifacts
   utils/
     seeding.py         deterministic generator construction
     config.py          YAML loading and validation into dataclasses
@@ -73,11 +76,11 @@ A sourced golden check uses `n=1000, r=1,000,000, d=451, dv=0` and expects appro
 
 `experiments/retrieval.py` defines pattern generation, paired query corruption, convergence policy and metrics. It records data distribution and whether address equals pointer. `capacity.py` evaluates configured grid points and reports the largest point meeting the success criterion without interpolation.
 
-`gpt2_beta.py` is isolated from core modules and loads GPT-2 small only by default. Its primary per-head effective beta is the maximum softmax-input magnitude over the input texts, using the paper’s Appendix A.2 maximum-query/key-norm inference. Use at least eight diverse public texts longer than 700 tokens each. Record source/title, URL, access date, token count, tokenizer, model revision, activation hook, aggregation, formula and stable content hash (or text where permissible). Mean `||q||*||k||`-based beta is sensitivity analysis only. Compare GPT-2 effective beta solely to SDM-optimal beta. Do not include Query-Key-Normalized learned beta values: these were provided to the authors privately and are not reproducible. GPT-2 large remains optional, outside the default plan.
+`gpt2_beta.py` extracts pre-softmax Q/K from each GPT-2 `c_attn` projection and computes the positive signed, Eq. 4-scaled maximum over causal pairs; it does not take an absolute score. `gpt2_pipeline.py` validates and sequentially retrieves at least eight diverse public texts, records provenance and hashes, and orchestrates the pinned GPT-2 small CPU run. The primary per-head maximum and sensitivity-only causal-pair mean `||q_i||_2 * ||k_j||_2 / sqrt(d_head)` are both recomputed for the 256-token, 512-token, and full-context prefixes. Leave-one-text-out results are descriptive min/max ranges, not confidence intervals. The only comparison is the untuned Eq. 10 default-fit beta at `n=64`, `d*_Mem=5`; private Query-Key-Normalized values are not included. GPT-2 large remains outside the approved milestone.
 
 ### Reporting and provenance
 
-JSON is the source of truth for empirical docs, tables and figures. Report seed-level metrics and means with 95% confidence intervals; the estimator and sampling unit are configuration/documentation choices fixed before the corresponding experiment. Manifests contain source revision if available, normalized config hash, seed, Python/dependency versions, selected model revision and elapsed time. Missing provenance is marked missing, never fabricated. Cache keys include configuration and model identity.
+JSON is the source of truth for empirical docs, tables and figures. Stochastic headline metrics use seed-level means and 95% confidence intervals, with the estimator and sampling unit fixed before the experiment. M6 is the D-010 fixed-input exception and reports per-head values plus descriptive summaries without seed CIs; its text-omission sensitivity is explicitly a range. Its two-pass check requires exact equality or the declared tolerance and records PyTorch/Transformers versions, model revision, CPU float32 `eval()` mode, thread count, and text hashes. Manifests contain source revision if available, normalized config hash, seed when applicable, Python/dependency versions, selected model revision and elapsed time. Missing provenance is marked missing, never fabricated. Cache keys include configuration and model identity.
 
 ## Configuration and reproducibility
 

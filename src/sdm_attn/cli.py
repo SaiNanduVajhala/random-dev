@@ -8,6 +8,7 @@ from pathlib import Path
 import typer
 import yaml
 
+from sdm_attn.experiments.gpt2_pipeline import generate_m6_artifacts
 from sdm_attn.experiments.runner import (
     estimate_run_resources,
     plot_full_result,
@@ -90,3 +91,25 @@ def full(
     plot_full_result(result, figure)
     typer.echo(f"Full JSON: {output}")
     typer.echo(f"Full figure: {figure}")
+
+
+@app.command("gpt2-beta")
+def gpt2_beta(
+    config: Path = typer.Option(  # noqa: B008
+        Path("configs/m6_gpt2.yaml"), "--config", exists=True, dir_okay=False
+    ),
+    output: Path = typer.Option(  # noqa: B008
+        Path("results/m6_gpt2_beta.json"), "--output"
+    ),
+    figure: Path = typer.Option(  # noqa: B008
+        Path("results/m6_gpt2_beta.png"), "--figure"
+    ),
+) -> None:
+    """Run the approved GPT-2 effective-beta analysis and save JSON/PNG outputs."""
+    try:
+        result_path, figure_path = generate_m6_artifacts(config, output, figure)
+    except (OSError, ValueError, RuntimeError) as error:
+        typer.echo(f"M6 failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"M6 JSON: {result_path}")
+    typer.echo(f"M6 figure: {figure_path}")

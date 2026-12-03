@@ -1,8 +1,8 @@
 # Attention Approximates Sparse Distributed Memory
 
-An independent, CPU-first reimplementation of the mathematical relationship in Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*. This repository implements the binary sparse distributed memory (SDM), its analytic pattern-view weights, softmax attention, beta fitting, and continuous hyperspherical-cap intersection. The authors’ repository is not used or copied.
+An independent, CPU-first reimplementation of the mathematical relationship in Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*. This repository implements binary sparse distributed memory (SDM), analytic pattern-view weights, softmax attention, beta fitting, continuous hyperspherical-cap intersection, and the approved GPT-2 effective-beta analysis. The authors’ repository is not used or copied.
 
-> **Project status:** M1–M5, including the approved D-008 retrieval/capacity full grid, are complete. Generated pilot and full-grid artifacts are linked in Reproducibility and scope. GPT-2 analysis and the approved extension remain later milestones; wait for separate approval before starting another milestone.
+> **Project status:** M1–M6, including the approved D-008 retrieval/capacity full grid and the deterministic GPT-2 small effective-beta analysis, are complete and validated. Do not start M7 or the separate overview deliverables before the M6 approval gate.
 
 ## What is implemented
 
@@ -24,9 +24,13 @@ An independent, CPU-first reimplementation of the mathematical relationship in B
 
 `src/sdm_attn/sdm/continuous.py` implements the equal-radius hyperspherical-cap surface intersection from Appendix B.3, Eq. 22. It validates unit-L2 vectors without silently normalizing them, keeps center cosine continuous, handles coincident and large-cap limits, and documents the circle-arc limit for the two-dimensional case. The quadrature uses stable angular-offset and incomplete-beta calculations near tangency. Continuous overlap may remain positive beyond the binary Hamming-ball cutoff; sufficiently small absolute areas can underflow in float64. Further conventions and limits are documented in [the mathematical notes](docs/math.md) and [decision D-007](docs/decisions.md).
 
+### GPT-2 effective-beta analysis (M6)
+
+`src/sdm_attn/experiments/gpt2_beta.py` and `gpt2_pipeline.py` implement the fixed GPT-2 small analysis. The pipeline retrieves the configured Standard Ebooks readers, extracts main-reader text, validates token counts, and records byte hashes and source provenance. It hooks packed Q/K/V at each `c_attn` projection and reports the per-head maximum positive signed, Eq. 4-scaled QK input across texts. The causal-pair mean `||q||·||k||/sqrt(d_head)` is sensitivity-only. Both measures are evaluated at the approved token-window lengths, with leave-one-text-out ranges and an untuned Eq. 10 comparator. M6 is a deterministic fixed-input analysis without seed confidence intervals; source-choice and jurisdiction limitations are in [D-011](docs/decisions.md) and the [reproduction guide](docs/m6_reproduction.md).
+
 ## Generated diagnostics
 
-The figures below are generated from saved JSON by the M3 and M4 scripts. The result tables in this section are generated from `results/m3_beta_fit.json` and `results/m4_continuous.json`; do not edit the table values by hand.
+The figures below are generated from saved JSON by the M3, M4, and M6 pipelines. The result tables in this section are generated from their JSON files; do not edit the table values by hand.
 
 <!-- BEGIN GENERATED RESULT TABLES -->
 
@@ -51,11 +55,30 @@ These representative rows are selected from the saved M4 samples.
 
 The M3 beta-anchor discrepancy is documented in `docs/decisions.md`.
 
+#### GPT-2 small effective-beta analysis
+
+The primary statistic is an empirical lower-bound estimate conditioned on the selected public texts; per-head values and provenance are in `results/m6_gpt2_beta.json`.
+
+| Statistic | Mean across heads | Median | Minimum | Maximum |
+|---|---:|---:|---:|---:|
+| Primary max, full window | 13.3066 | 10.4451 | 2.99047 | 109.191 |
+| Mean-norm, full window | 28.4318 | 18.2509 | 4.92132 | 255.916 |
+| Leave-one-text-out range width | 0.591351 | 0.251188 | 0.00102664 | 6.18059 |
+| Primary max, 256 tokens | 6.32421 | 5.67623 | 0.482348 | 57.227 |
+| Primary max, 512 tokens | 9.07391 | 7.77621 | 2.27836 | 75.0886 |
+| Mean-norm, 256 tokens | 24.8996 | 17.3375 | 5.41708 | 215.481 |
+| Mean-norm, 512 tokens | 25.9253 | 17.3923 | 5.28545 | 228.077 |
+
+Untuned Eq. 10 comparator `n=64, d*_Mem=5`: beta=28.3878.
+M6 is deterministic: descriptive summaries have no seed CIs; leave-one-text-out values are ranges, not confidence intervals.
+
 <!-- END GENERATED RESULT TABLES -->
 
 ![M3 exact Hamming-ball intersections and Eq. 10 beta fits](results/m3_beta_fit.png)
 
 ![M4 continuous cap surface and binary intersection diagnostics](results/m4_continuous_intersection.png)
+
+![M6 GPT-2 small effective-beta head statistics and comparator](results/m6_gpt2_beta.png)
 
 The continuous and binary overlap fractions in the M4 plot are normalized in different ambient spaces. They are shown as separate diagnostics, not as equal quantities. M3 and M4 JSON manifests contain the configuration hash, source revision when available, dependency versions, runtime, and the deterministic/randomness description.
 
@@ -72,6 +95,14 @@ Regenerate the analytic diagnostics and the README result tables:
 ```bash
 uv run python scripts/run_m3_beta_fit.py
 uv run python scripts/run_m4_continuous.py
+uv run python scripts/render_readme.py
+```
+
+Run M6 with its optional GPT-2 dependencies and regenerate its JSON-sourced README table:
+
+```bash
+uv sync --locked --extra test --extra quality --extra gpt2
+uv run sdm-attn gpt2-beta --config configs/m6_gpt2.yaml
 uv run python scripts/render_readme.py
 ```
 
@@ -102,17 +133,19 @@ src/sdm_attn/
   experiments/retrieval.py      M5 paired pattern/noise generation and reads
   experiments/capacity.py       M5 capacity thresholds and seed intervals
   experiments/runner.py         M5 pilot/full runner and provenance
+  experiments/gpt2_beta.py      M6 Q/K statistics and text provenance
+  experiments/gpt2_pipeline.py  M6 corpus retrieval, analysis, and artifacts
   utils/config.py               validated YAML profile loader
-  cli.py                        M5 Typer commands
+  cli.py                        M5/M6 Typer commands
 scripts/
   run_m3_beta_fit.py            generate M3 JSON and figure
   run_m4_continuous.py          generate M4 JSON and figure
   run_m5.py                     M5 benchmark commands
   render_readme.py              render result tables from JSON
-configs/                        smoke, pilot, and full YAML profiles
+configs/                        smoke, pilot, full, and M6 YAML profiles
 results/                        generated JSON and PNG artifacts
 tests/unit/                     unit and regression tests
-docs/                            requirements, architecture, math, decisions, plans
+docs/                            requirements, architecture, math, decisions, M6, plans
 .github/workflows/ci.yml         continuous-integration checks
 pyproject.toml                   package and tool configuration
 uv.lock                           locked dependency resolution
@@ -120,9 +153,9 @@ uv.lock                           locked dependency resolution
 
 ## Reproducibility and scope
 
-The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The M5 pilot and approved full-grid outputs are available as [pilot JSON](results/m5_pilot.json), [pilot figure](results/m5_pilot.png), [full-grid JSON](results/m5_full.json), and [full-grid figure](results/m5_full.png). The full JSON contains accuracy curves, seed-level records, means and 95% Student-t intervals, capacity threshold/censoring outcomes, runtime, and provenance.
+The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The M5 pilot and approved full-grid outputs are available as [pilot JSON](results/m5_pilot.json), [pilot figure](results/m5_pilot.png), [full-grid JSON](results/m5_full.json), and [full-grid figure](results/m5_full.png). The full JSON contains accuracy curves, seed-level records, means and 95% Student-t intervals, capacity threshold/censoring outcomes, runtime, and provenance. M6 outputs are available as [GPT-2 analysis JSON](results/m6_gpt2_beta.json) and [M6 figure](results/m6_gpt2_beta.png); the JSON records deterministic inference, fixed-text provenance, per-head values, and descriptive sensitivities without seed CIs.
 
-The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and full-grid tooling are implemented. The approved FR11 optimal-radius analysis is not implemented or assigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and generated outputs are documented in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). No GPT-2, QK-Norm, correlated-pattern, or M7 extension result is claimed here.
+The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and full-grid tooling are implemented. The M6 GPT-2 small analysis and its generated outputs are documented in [the M6 reproduction guide](docs/m6_reproduction.md); its discrepancy from the paper's reported range is stated there without tuning. The approved FR11 optimal-radius analysis remains unimplemented and unassigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and outputs are documented in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). QK-Norm, correlated-pattern, and M7 extension results are not claimed here.
 
 ## GitHub and distribution readiness
 
