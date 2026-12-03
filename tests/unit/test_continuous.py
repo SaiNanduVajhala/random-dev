@@ -6,8 +6,12 @@ import math
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 
-from sdm_attn.sdm.continuous import continuous_intersection
+from sdm_attn.sdm.continuous import (
+    _small_cap_intersection,
+    continuous_intersection,
+)
 from sdm_attn.sdm.pattern_view import hamming_ball_intersection_count
 
 
@@ -19,6 +23,40 @@ def _unit_pair(cosine: float, dimension: int) -> tuple[np.ndarray, np.ndarray]:
     second[0] = cosine
     second[1] = math.sqrt(max(0.0, 1.0 - cosine * cosine))
     return first, second
+
+
+def _s2_spherical_coordinate_reference(radius: float, center_angle: float) -> float:
+    """Compute two S² cap overlap by an independent azimuth-width integral."""
+    theta = math.acos(1.0 - 2.0 * radius / 3.0)
+    cosine_theta = math.cos(theta)
+    cosine_delta = math.cos(center_angle)
+    sine_delta = math.sin(center_angle)
+
+    def ring_area(phi: float) -> float:
+        sine_phi = math.sin(phi)
+        if sine_phi == 0.0:
+            return 0.0
+        cutoff = (cosine_theta - math.cos(phi) * cosine_delta) / (sine_phi * sine_delta)
+        if cutoff <= -1.0:
+            azimuth_width = 2.0 * math.pi
+        elif cutoff >= 1.0:
+            azimuth_width = 0.0
+        else:
+            azimuth_width = 2.0 * math.acos(cutoff)
+        return sine_phi * azimuth_width
+
+    lower = max(0.0, center_angle - theta)
+    breakpoint = abs(theta - center_angle)
+    points = [breakpoint] if lower < breakpoint < theta else None
+    area, _ = quad(
+        ring_area,
+        lower,
+        theta,
+        points=points,
+        epsabs=1e-13,
+        epsrel=1e-12,
+    )
+    return float(area)
 
 
 def test_identical_centers_match_spherical_cap_area() -> None:
@@ -73,6 +111,36 @@ def test_tangent_boundary_is_zero_and_nearby_overlap_stays_nonnegative() -> None
 
     assert math.isfinite(inside_area) and inside_area > 0.0
     assert outside_area == 0.0
+
+
+@pytest.mark.parametrize(
+    ("radius", "center_angle"),
+    [(1.0, 0.7), (1.0, 1.0), (1.0, 2.0), (2.0, 1.2), (2.0, 2.5)],
+)
+def test_eq22_matches_independent_spherical_coordinate_reference(
+    radius: float,
+    center_angle: float,
+) -> None:
+    query = np.array([1.0, 0.0, 0.0])
+    pattern = np.array([math.cos(center_angle), math.sin(center_angle), 0.0])
+
+    result = continuous_intersection(query, pattern, radius)
+    expected = _s2_spherical_coordinate_reference(radius, center_angle)
+
+    assert result == pytest.approx(expected, rel=1e-10, abs=1e-13)
+
+
+def test_exact_tangency_and_eight_ulp_band_use_zero_limit() -> None:
+    cap_angle = math.acos(1.0 - 2.0 / 3.0)
+    boundary = 2.0 * cap_angle
+    tolerance = math.ulp(boundary)
+
+    for gap_ulps in (-8.0, 0.0, 8.0):
+        center_angle = boundary - gap_ulps * tolerance
+        assert _small_cap_intersection(center_angle, cap_angle, 3) == 0.0
+
+    just_inside = _small_cap_intersection(boundary - 32.0 * tolerance, cap_angle, 3)
+    assert math.isfinite(just_inside) and just_inside > 0.0
 
 
 def test_continuous_overlap_can_persist_beyond_binary_two_radius_cutoff() -> None:

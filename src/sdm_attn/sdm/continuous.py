@@ -102,21 +102,33 @@ def _eq22_j(theta_a: float, theta_b: float, dimension: int) -> float:
         ((dimension - 1) / 2.0) * math.log(math.pi)
         - float(gammaln((dimension - 1) / 2.0))
     )
-    tan_a = math.tan(theta_a)
     beta_a = (dimension - 2) / 2.0
+    sine_a = math.sin(theta_a)
+    cosine_a = math.cos(theta_a)
+    cosine_a_squared = cosine_a**2
 
-    def integrand(phi: float) -> float:
-        sin_phi = math.sin(phi)
+    def integrand(delta: float) -> float:
+        sine_delta = math.sin(delta)
+        sin_phi = sine_a * math.cos(delta) + cosine_a * sine_delta
         if sin_phi <= 0.0:
             return 0.0
         scaled_power = math.exp((dimension - 2) * (math.log(sin_phi) - math.log(sin_b)))
-        tangent = math.tan(phi)
-        if tangent == 0.0:
-            return 0.0
-        beta_x = min(1.0, max(0.0, 1.0 - (tan_a / tangent) ** 2))
+        beta_x = (
+            math.sin(2.0 * theta_a + delta)
+            * sine_delta
+            / (cosine_a_squared * sin_phi**2)
+        )
+        beta_x = min(1.0, max(0.0, beta_x))
         return scaled_power * float(betainc(beta_a, 0.5, beta_x))
 
-    integral, _ = quad(integrand, theta_a, theta_b, epsabs=0.0, epsrel=1e-10)
+    width = theta_b - theta_a
+
+    def transformed_integrand(unit_phi: float) -> float:
+        """Regularize Eq. 22's incomplete-beta endpoint at `theta_a`."""
+        delta = width * unit_phi**2
+        return integrand(delta) * (2.0 * width * unit_phi)
+
+    integral, _ = quad(transformed_integrand, 0.0, 1.0, epsabs=0.0, epsrel=1e-10)
     return float(prefactor * scale * integral)
 
 
