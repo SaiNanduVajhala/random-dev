@@ -1,66 +1,65 @@
 # M5 Implementation Plan: Retrieval and Capacity
 
-**Status:** Draft plan only. M5 experiment code, configs, results, and capacity claims have not been implemented or generated. This document is not approval to begin M5 coding; resolve the approval-gated choices below first.
+**Status:** M5 implementation is approved with the protocol below. The finite/analytic comparison code, pilot, and pilot report are in scope. The full grid is a separate gate: do not run it until the pilot metrics have been sent to the user and the user authorizes proceeding. The MIT license is present with the user-confirmed copyright holder, Nandu Vajhala (2026).
 
-## Scope and objective
+## Core objectives
 
-M5 implements FR7–FR8: a seeded autoassociative retrieval benchmark and a pattern-count capacity benchmark comparing the finite-neuron SDM with softmax attention. It uses the existing M1, M3, and M4 APIs and produces reproducible JSON and figures. It does not include GPT-2 (M6), an original extension (M7), heteroassociation unless separately approved, or claims about correlated patterns.
+M5 implements FR7–FR8: deterministic autoassociative retrieval and capacity curves, comparing finite-neuron SDM, attention, and pattern-view-only analytic SDM as specified below. It uses the current binary, pattern-view, attention, and beta-fit APIs; produces seed-level JSON and figures from scripts; and does not claim that a project-defined success threshold is a paper result.
 
-The principal experiment should answer: under an explicitly defined data and query-noise protocol, how does exact-match retrieval change as the number of stored patterns grows, and what is the largest evaluated pattern count meeting the configured success criterion for each method?
+The primary question is how exact-match retrieval changes with stored-pattern count under the approved query-noise sweep, and where each method first fails the configured success criterion. Report the entire accuracy-versus-pattern-count curve, not only a scalar capacity.
 
-## Proposed experimental protocol
+## Approved data and comparison protocol
 
-- Generate binary autoassociative patterns. Each stored pattern is also its pointer/value. Start with independent uniform bits, record that data distribution, and sample distinct addresses within each memory so repeated patterns do not make retrieval targets ambiguous. Do not add a correlated-data family until its generator and diagnostics are separately specified.
-- Select stored patterns as queries and apply independent bit flips at configured noise rate `eta`. Use deterministic child generators derived from the top-level seed. Reuse the same memories and corrupted queries for both methods so comparisons are paired.
-- For the finite-neuron method, write each binary pattern to a fixed seeded `BinarySDM` and read the corrupted query using the configured shared Hamming radius and neuron count.
-- For attention, map each binary address `x` to bipolar coordinates `2*x - 1`, L2-normalize queries and keys, and retain binary stored patterns as values. This makes Eq. 5 cosine similarity consistent with Hamming distance. Use beta from the existing Eq. 10 default fit for the matching dimension and radius; do not tune beta against the benchmark outcomes. D-005’s difference between the generated fit and the project’s memory-optimal beta anchor remains unresolved, so label the Eq. 10 beta precisely and do not claim it is the anchor.
-- Convert each real-valued attention output bit with the strict threshold `value > 0.5`. This matches the project’s Eq. 1 and finite-read conventions; exact ties map to zero. Compare both methods to the same binary target using whole-vector exact-match success.
-- Evaluate an explicit pattern-count grid that covers a low-load regime, the transition, and a degraded regime. Capacity is the largest evaluated grid point meeting the configured threshold, without interpolation. Keep the grid visible in configuration and report it in JSON.
+- Generate distinct, independent, uniformly random 64-bit binary patterns. Use autoassociative pointers equal to addresses. Defer correlated pattern families and heteroassociation.
+- Use deterministic child RNG streams. For every memory/seed, create four independent bit-flipped queries per stored pattern at each configured `eta` in `{0.1, 0.2, 0.3}`. Reuse the same patterns and corruptions across methods for paired comparison.
+- **Finite-neuron comparison:** use `n=64`, `r=10,000`, and the minimum integer radius `d` satisfying `r * V(n,d) / 2^n >= 50`, where `V(n,d) = sum(comb(n,k), k=0..d)`. Exact calculation selects `d=22`; the pilot JSON must retain the exact ball volume, fraction, and expected active-neuron count. Refit beta for this radius with the M3 Eq. 10 default-fit policy. Compare `BinarySDM` retrieval with Eq. 4 attention at this same radius/configuration.
+- **Pattern-view-only comparison:** retain `d=5` as the primary analytic Eq. 1 versus Eq. 4 comparison, with optional `d=15` sensitivity. Do not instantiate finite neurons for these runs. Use exact `pattern_view_read` weights for the analytic SDM and Eq. 10 default-fit beta for attention at each radius.
+- For attention, map each binary address `x` to bipolar coordinates `2*x - 1` and L2-normalize queries and keys. Keep binary pattern pointers as values. Convert each attention result bit with strict `value > 0.5`; ties map to zero. Compare whole binary vectors with exact-match scoring.
+- Use the approved pattern-count grid `{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024}`. No interpolation. The capacity threshold is exact-match accuracy `>=0.90`; it is a project-defined operating point, not a paper-derived threshold.
 
-## Statistical reporting
+## Capacity curves, censoring, and uncertainty
 
-Use three seeds for CI smoke and ten independent seeds for headline runs, as required by the project. Store each seed’s retrieval accuracy at each configuration, and derive the mean and two-sided 95% confidence interval from those seed-level observations. The independent unit is a complete seeded memory/query experiment, not each correlated query generated from one memory. Compare methods with paired seed-level differences and report their mean and 95% interval.
+Use three seeds for CI smoke and ten independent seeds for headline curves. The independent unit is the full seeded memory/query experiment; individual queries from one memory are not treated as independent seeds. Report mean and two-sided Student-t 95% intervals over seed-level accuracy at every pattern count and eta. Use paired seed-level differences for method comparisons.
 
-For capacity, calculate each seed’s grid-limited capacity from that seed’s accuracy curve and the configured threshold; then report the mean and 95% interval of the seed-level capacities, along with the per-seed values and grid. This makes the unit and threshold-crossing rule auditable. The CI estimator and capacity aggregation rule are proposals and require approval before implementation.
+For each seed/method/eta, capacity is the largest evaluated pattern count whose seed-level accuracy meets the threshold. If the criterion is still met at the top grid point, report `capacity >= 1024` as right-censored, not as a point estimate at the grid ceiling. Preserve per-seed censoring flags. Do not compute a mean or confidence interval from capacity values containing censored observations; report the full curves, censoring count, and explicit lower-bound notation instead. For uncensored capacities only, any aggregate must be labelled as such and must not conceal censored seeds.
 
-A fixed query count per pattern (or an alternative fixed query budget) must be chosen in configuration before the full run. Estimate runtime on the CPU smoke profile first; do not change the statistical unit or query budget after inspecting headline results.
+## Pilot gate before the full grid
+
+Before any full-grid run, execute a bounded pilot on the finite-neuron comparison at pattern counts `1`, `64`, and `1024`, across the approved eta values and the smoke seed count. Save pilot JSON before reporting. Include:
+
+- exact expected active-neuron count from the binomial ball fraction, plus observed active-neuron counts per read (summary statistics and sample count);
+- observed empty-read fraction, with the definition (no active neuron in the query ball) stated explicitly; where available, separately count reads with no stored-pattern contribution;
+- exact-match accuracy by method, eta, and requested pattern count;
+- elapsed time, configuration hash, code revision, dependency versions, and seed/query counts.
+
+Send the pilot metrics to the user and stop. Do not start the full pattern-count grid until the user reviews the pilot and explicitly approves it. The optional neuron-count sweep at fixed radius is not part of the default M5 run; keep it deferred unless separately requested.
 
 ## Configuration, CLI, and resource controls
 
-Use validated YAML `smoke` and `full` profiles with explicit dimension, shared radius, neuron count, memory budget, pattern-count grid, `eta`, query budget, seeds, success threshold, CI method, and output paths. Reject invalid parameters before allocating neurons. Preflight memory and estimate the complete run grid before launching it. Keep the smoke run below the project’s smoke budget and the full benchmark within the laptop runtime target.
+Provide validated YAML `smoke`, `pilot`, and `full` profiles with explicit dimensions, radii/methods, neuron count, memory budget, eta values, pattern grid, queries per pattern, seeds, success threshold, CI method, and output paths. Reject invalid settings before allocation. Estimate run count, peak memory, and runtime before full execution. Stay within the CPU/laptop constraints.
 
-The repository currently has no `configs/` directory, experiment package, typed config loader, Typer CLI, pre-commit configuration, or corresponding YAML/CLI dependencies, although these are in the approved architecture and stack. Proposed M5 enabling work is limited to what is needed to execute and validate this benchmark: add the retrieval/capacity modules, minimal typed YAML validation and CLI entry points, lock any required dependencies, and wire the smoke command into existing CI. Decide separately whether pre-commit setup belongs in M5 or a repository-preparation task. If this enabling scope is not accepted as part of M5, stop and agree on a separate infrastructure milestone rather than silently expanding the work.
+The repository previously lacked YAML profiles, a typed loader, Typer CLI, and pre-commit configuration. M5 includes the minimum validated YAML/Typer/provenance tooling and a pre-commit setup needed to run this benchmark and the agreed quality gates. Add only the experiment modules and helpers needed by M5; do not implement GPT-2, FR11 optimal-radius analysis, or an M7 extension.
 
-## Proposed code and artifact layout
+## Proposed implementation and outputs
 
-- `src/sdm_attn/experiments/retrieval.py`: generate deterministic memories and paired corrupted queries; run the finite SDM and attention retrieval paths.
-- `src/sdm_attn/experiments/capacity.py`: evaluate the configured pattern grid, calculate grid-limited capacity, and preserve per-seed outcomes.
-- Minimal typed configuration, seed derivation, interval/metric, and JSON-manifest helpers under `src/sdm_attn/utils/` only as needed for these runs.
-- `configs/smoke.yaml` and `configs/full.yaml`; `src/sdm_attn/cli.py` and a project entry point if CLI scope is approved.
-- M5 runner scripts or CLI commands that generate `results/m5_retrieval.json`, `results/m5_capacity.json`, and diagnostic PNGs from the saved JSON.
-- Unit, property, and smoke integration tests; generated README result tables extended only after M5 JSON exists.
+- `src/sdm_attn/experiments/retrieval.py`: deterministic pattern/query generation and finite-neuron, attention, and analytic pattern-view retrieval comparisons.
+- `src/sdm_attn/experiments/capacity.py`: accuracy curves, per-seed threshold crossings, and right-censoring logic.
+- Minimal config, seed, confidence-interval, and JSON provenance helpers under `src/sdm_attn/utils/`.
+- `configs/smoke.yaml`, `configs/pilot.yaml`, and `configs/full.yaml`; Typer commands for validation, pilot, and full runs.
+- Script-generated `results/m5_pilot.json`, then (only after pilot approval) full retrieval/capacity JSON and PNGs. README tables may be extended from those saved results; never hand-enter benchmark values.
 
-Every JSON manifest should record the source revision, normalized configuration hash, seed set, dependency versions, model identity if relevant, timing, and the exact statistical unit. No README or documentation metric should be hand-entered; add M5 tables through the JSON-backed renderer.
+The finite radius and beta used in any output must be recorded alongside the exact config. Beta is the M3 Eq. 10 default fit for the same dimension/radius, not a tuned benchmark optimum. D-005 remains an unresolved comparison to the project memory-optimal beta anchor; keep that discrepancy explicit.
 
-## Test-first validation plan
+## Test-first validation
 
-1. Test binary pattern generation, uniqueness, seed repeatability, corruption behavior, and edge values of `eta`.
-2. Test the shared strict `>0.5` decision rule, including ties, and exact-match scoring independently of either memory implementation.
-3. Test pairing: methods receive identical patterns and corrupted queries for each seed/configuration.
-4. Test CI calculations on fixed arrays and confirm the independent unit is the seed-level experiment.
-5. Test capacity at threshold boundaries and verify it never interpolates between grid points; cover no grid point and all grid points meeting threshold.
-6. Test smoke YAML validation, invalid-resource rejection, deterministic output, JSON provenance, and plotting from saved JSON.
-7. Run the three-seed CI smoke, then the ten-seed headline configuration only after its runtime estimate passes. Finish with coverage, Ruff, strict mypy, documentation regeneration, and a commit before stopping for approval of M6.
+1. Test exact binomial-ball radius selection, including the immediately lower radius failing and the chosen radius meeting the expected-active threshold.
+2. Test distinct seeded pattern generation, repeatability, per-pattern query corruption, and eta edge validation.
+3. Test common patterns/noise across methods, strict attention threshold/ties, exact-match scoring, and the analytic-only path’s lack of neuron allocation.
+4. Test beta fitting per radius, finite read active/empty diagnostics, exact pattern-view counts, and configuration validation/resource preflight.
+5. Test full accuracy curves, threshold boundaries, no interpolation, top-grid right censoring, and refusal to produce a point-mean/CI from censored capacities.
+6. Test mean/95% interval calculations with seed as the independent unit and paired method differences.
+7. Run unit/integration tests, smoke profile, lint/format, strict mypy, pre-commit, and coverage before commit. Then run the pilot only, commit its generated JSON with matching provenance, send the pilot report, and stop before the full grid.
 
-## Approval-gated choices before implementation
+## Remaining implementation notes
 
-1. Confirm the proposed independent-uniform, distinct-pattern autoassociative baseline and defer correlated patterns.
-2. Set the shared radius, neuron count, `eta` values, pattern-count grid, and per-pattern query budget for smoke and full profiles.
-3. Choose the exact-match success threshold used to define capacity.
-4. Approve strict `>0.5` binarization for attention outputs.
-5. Approve the seed as the independent unit, paired comparisons, the 95% CI estimator, and capacity aggregation from per-seed curves.
-6. Confirm Eq. 10 default-fit beta as the primary attention setting despite the unresolved D-005 anchor discrepancy; do not tune to observed benchmark capacity.
-7. Assign the approved FR11 optimal-radius analysis to a milestone, or explicitly confirm whether it is a prerequisite to M5; do not silently move it into M5.
-8. Confirm whether the minimal YAML/Typer/provenance infrastructure belongs inside M5, and whether the missing pre-commit configuration should be handled there or as separate setup work.
-
-After these choices are approved, implement only M5, run its gates, commit and report in the project’s milestone format, then stop. Do not start M6 without a separate approval.
+FR11 remains outside M5. The radius-15 analytic pattern-view sensitivity may be disabled if the CPU runtime estimate exceeds the approved budget; report that choice before the full run. M6 cannot start until M5 is complete, reported, and separately approved.

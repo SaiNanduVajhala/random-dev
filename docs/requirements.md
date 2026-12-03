@@ -54,8 +54,8 @@ At each milestone, finish tests, lint/type checks, docs and generated outputs as
 2. Pattern-view Eq. 2 is a combinatorial cardinality; finite expected neuron count requires multiplication by `r/2^n`. Distinguish it from sampled finite-neuron variability.
 3. The M1 finite-neuron read convention and M2 zero-total-pattern-weight behavior are resolved in `docs/decisions.md` (D-002 and D-003 respectively).
 4. Continuous cap formula Eq. 22 has numerical edge cases near coincident or antipodal vectors; document stable evaluation and limiting conventions during M4.
-5. Binary exact-match scoring of real-valued attention outputs requires a stated binarization rule before M5.
-6. Fix pattern-count grid, retrieval threshold and CI estimator/independent unit before M5. Report seed-level aggregates as headline unit.
+5. Resolved for M5 by D-008: binarize attention outputs with strict `> 0.5` before exact-match scoring.
+6. Resolved for M5 by D-008: use the approved pattern-count grid, `0.90` capacity threshold, seed-level independent unit, Student-t 95% intervals, and paired comparisons. A capacity meeting threshold at the top grid point is right-censored.
 7. Correlated-data generation is not unique; define latent projection, binarization/normalization and diagnostics before use.
 8. Specify the critical-distance calculation/search precisely from Appendix B.5 before calling `d*_CD` reproduced.
 9. Select and cite eight or more diverse public text sources for M6. Each must remain >700 tokens with the declared tokenizer; observe source reuse terms and record provenance.

@@ -11,7 +11,12 @@ dependencies = [
   "numpy>=1.26,<3",
   "scipy>=1.11,<2",
   "matplotlib>=3.8,<4",
+  "PyYAML>=6,<7",
+  "typer>=0.12,<1",
 ]
+
+[project.scripts]
+sdm-attn = "sdm_attn.cli:app"
 
 [project.optional-dependencies]
 test = [
@@ -23,6 +28,8 @@ quality = [
   "ruff>=0.8,<1",
   "mypy>=1.13,<2",
   "scipy-stubs>=1.17,<1.18",
+  "pre-commit>=3.8,<5",
+  "types-PyYAML>=6,<7",
 ]
 
 [tool.setuptools.packages.find]

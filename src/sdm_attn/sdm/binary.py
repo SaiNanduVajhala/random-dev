@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Final
 
 import numpy as np
@@ -11,6 +12,17 @@ _POPCOUNT: Final[NDArray[np.uint8]] = np.unpackbits(
     np.arange(256, dtype=np.uint8)[:, np.newaxis], axis=1
 ).sum(axis=1, dtype=np.uint8)
 _DEFAULT_MEMORY_BUDGET: Final[int] = 512 * 1024 * 1024
+
+
+@dataclass(frozen=True, slots=True)
+class BinaryReadDiagnostics:
+    """Finite SDM Eq. 1/Section 1.1 output and read-activity diagnostics."""
+
+    prediction: NDArray[np.uint8]
+    active_neuron_count: int
+    total_contribution_count: int
+    empty_active_read: bool
+    empty_contribution_read: bool
 
 
 def _validate_binary_vector(
@@ -155,6 +167,33 @@ class BinarySDM:
         selected = self._within_radius(query_array)
         total = self._values[selected].sum(axis=0, dtype=np.float32)
         return np.asarray(total, dtype=np.float32)
+
+    def read_with_diagnostics(
+        self, query: NDArray[np.generic]
+    ) -> BinaryReadDiagnostics:
+        """Return the Section 1.1 finite read and Eq. 1 activity diagnostics."""
+        query_array = _validate_binary_vector(query, "query")
+        if query_array.size != self.dimension:
+            raise ValueError("query shape must match configured dimension")
+        selected = self._within_radius(query_array)
+        active_count = int(np.count_nonzero(selected))
+        total_contributions = int(
+            self._contribution_counts[selected].sum(dtype=np.uint64)
+        )
+        if total_contributions == 0:
+            prediction = np.zeros(self.pointer_dimension, dtype=np.uint8)
+        else:
+            pointer_sum = self._values[selected].sum(axis=0, dtype=np.float64)
+            prediction = np.asarray(
+                pointer_sum / total_contributions > 0.5, dtype=np.uint8
+            )
+        return BinaryReadDiagnostics(
+            prediction=prediction,
+            active_neuron_count=active_count,
+            total_contribution_count=total_contributions,
+            empty_active_read=active_count == 0,
+            empty_contribution_read=total_contributions == 0,
+        )
 
     def read(self, query: NDArray[np.generic]) -> NDArray[np.uint8]:
         """Normalize by stored contributions and threshold (Section 1.1 read)."""

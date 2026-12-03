@@ -2,7 +2,7 @@
 
 An independent, CPU-first reimplementation of the mathematical relationship in Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*. This repository implements the binary sparse distributed memory (SDM), its analytic pattern-view weights, softmax attention, beta fitting, and continuous hyperspherical-cap intersection. The authors’ repository is not used or copied.
 
-> **Project status:** M1 through M4 are implemented and committed. M5, retrieval and capacity benchmarking, is planned but not implemented. GPT-2 analysis and the original extension are later milestones and are not part of the current results.
+> **Project status:** M1–M4 are complete. M5 retrieval/capacity code, configs, CLI, and quality tooling are implemented under D-008. The approved bounded pilot is the current gate; the full grid must wait for review and explicit approval. GPT-2 analysis and the original extension remain later milestones.
 
 ## What is implemented
 
@@ -82,10 +82,13 @@ uv run pytest --cov=sdm_attn --cov-report=term-missing
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run mypy src/sdm_attn
+uv run pre-commit run --all-files
 ```
 
-The README renderer replaces only the region between its result markers. It reads the committed JSON artifacts; a repeat run with unchanged inputs is idempotent. The CI workflow is in `.github/workflows/ci.yml` and runs the locked dependency install, tests with coverage, Ruff formatting and lint across source, tests, and scripts, and strict mypy. A pre-commit configuration is not present yet.
+The README renderer replaces only the region between its result markers. It reads the committed JSON artifacts; a repeat run with unchanged inputs is idempotent. The CI workflow in `.github/workflows/ci.yml` runs the locked install, tests with coverage, Ruff formatting/lint, and strict mypy. The local pre-commit hooks run Ruff and mypy as well.
 For the paper-to-code map, test-first workflow, milestone gates, and result-provenance rules, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+The validated M5 profiles are under `configs/`. Use `uv run sdm-attn validate --config configs/pilot.yaml` to inspect a profile and `uv run sdm-attn pilot --config configs/pilot.yaml` to generate the bounded pilot. The full command requires both `--pilot-results` and the explicit `--confirm-full` option; do not use it until the user approves the pilot.
 
 ## Repository layout
 
@@ -96,10 +99,17 @@ src/sdm_attn/
   sdm/binary.py                 finite-neuron SDM, Section 1.1
   sdm/pattern_view.py           pattern-view read, Eqs. 1–2
   sdm/continuous.py             continuous cap surface, Eq. 22
+  experiments/retrieval.py      M5 paired pattern/noise generation and reads
+  experiments/capacity.py       M5 capacity thresholds and seed intervals
+  experiments/runner.py         M5 pilot/full runner and provenance
+  utils/config.py               validated YAML profile loader
+  cli.py                        M5 Typer commands
 scripts/
   run_m3_beta_fit.py            generate M3 JSON and figure
   run_m4_continuous.py          generate M4 JSON and figure
+  run_m5.py                     M5 benchmark commands
   render_readme.py              render result tables from JSON
+configs/                        smoke, pilot, and full YAML profiles
 results/                        generated JSON and PNG artifacts
 tests/unit/                     unit and regression tests
 docs/                            requirements, architecture, math, decisions, plans
@@ -110,9 +120,9 @@ uv.lock                           locked dependency resolution
 
 ## Reproducibility and scope
 
-The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. Stochastic headline retrieval/capacity results, once approved and implemented, must report seed-level data, a mean, and a 95% confidence interval. The full benchmark must remain within the project’s laptop runtime and memory constraints.
+The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The M5 bounded pilot has not yet run, so no M5 benchmark results are claimed. Headline curves will report seed-level data, means, and 95% confidence intervals, subject to the pilot gate. The full benchmark must remain within the project’s laptop runtime and memory constraints.
 
-The current repository does not yet contain the planned YAML experiment profiles, Typer CLI, retrieval/capacity modules, or GPT-2 analysis. The approved FR11 optimal-radius analysis is also not implemented or assigned to a milestone; its beta-reference question is documented in D-005. M5’s proposed boundaries and open decisions are in [the M5 implementation plan](docs/m5_implementation_plan.md). No GPT-2, QK-Norm, correlated-pattern, or M7 extension results are claimed here.
+The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and pilot tooling are implemented; the pilot output is pending. The approved FR11 optimal-radius analysis is not implemented or assigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and pilot gate are in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). No GPT-2, QK-Norm, correlated-pattern, or M7 extension results are claimed here.
 
 ## GitHub and distribution readiness
 
@@ -123,7 +133,7 @@ git remote add origin <repository-url>
 git push -u origin <branch-name>
 ```
 
-There is no `LICENSE` file yet. Choose and add a license before presenting the repository as reusable open-source software; no license choice is inferred here. Review generated results and provenance before publishing. The repository has not been pushed or published by this task.
+The repository includes an MIT license with the copyright holder confirmed by the user. Review generated results and provenance before publishing. The repository has not been pushed or published by this task.
 
 ## Deployment
 

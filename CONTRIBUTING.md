@@ -4,7 +4,7 @@ This guide is for engineers extending the independent reimplementation of Bricke
 
 ## Current state and milestone gate
 
-The finite-neuron SDM, analytic pattern-view read, attention/beta analysis, and continuous cap intersection are implemented through M4. The retrieval/capacity plan is documented in [`docs/m5_implementation_plan.md`](docs/m5_implementation_plan.md), but it is a draft: benchmark code has not started and the protocol choices listed there need explicit approval first. GPT-2 analysis and the original extension are later milestones.
+The finite-neuron SDM, analytic pattern-view read, attention/beta analysis, and continuous cap intersection are implemented through M4. M5 retrieval/capacity implementation is underway under accepted decision D-008. Its pilot must be reviewed before any full-grid run. The current M5 progress and protocol are documented in [`docs/m5_implementation_plan.md`](docs/m5_implementation_plan.md). GPT-2 analysis and the original extension are later milestones.
 
 Work on one milestone at a time. Before implementation, read the relevant requirements, architecture, mathematical notes, and decision records. Write tests first. Complete tests, coverage, lint, type checks, documentation, and generated outputs before committing and reporting the milestone. Stop after the report until the next milestone is approved.
 
@@ -17,15 +17,21 @@ Work on one milestone at a time. Before implementation, read the relevant requir
 | `src/sdm_attn/attention/softmax.py` | Stable row-major softmax attention update | Eq. 4; SDM relations in Eqs. 7 and 9 |
 | `src/sdm_attn/analysis/beta_fit.py` | Bipolar cosine/Hamming mapping and exponential beta fit | Eqs. 5 and 10 |
 | `src/sdm_attn/sdm/continuous.py` | Equal-radius hyperspherical-cap surface intersection | Appendix B.3, Eq. 22 |
+| `src/sdm_attn/experiments/retrieval.py` | Seeded patterns, corruptions, and retrieval comparisons | Eqs. 1, 2, 4, 5 |
+| `src/sdm_attn/experiments/capacity.py` | Accuracy thresholds, censoring, seed intervals | Project-defined M5 protocol |
+| `src/sdm_attn/experiments/runner.py` | Pilot/full benchmark, provenance, generated figures | Eqs. 1, 2, 4, 5, 10 |
+| `src/sdm_attn/utils/config.py` | Strict YAML profile validation | No paper equation applies |
+| `src/sdm_attn/cli.py` | M5 validation, pilot, and approved full commands | No paper equation applies |
 | `scripts/run_m3_beta_fit.py` | Generate the analytic beta-fit JSON and figure | Eqs. 2, 5, and 10 |
 | `scripts/run_m4_continuous.py` | Generate continuous-vs-binary geometry diagnostics | Eqs. 2 and 22 |
+| `scripts/run_m5.py` | Entry point for M5 Typer commands | Eqs. 1, 2, 4, 5, 10 |
 | `scripts/render_readme.py` | Render README result tables from saved M3/M4 JSON | Uses generated result files; no new paper equation |
 | `docs/requirements.md` | Functional, non-functional, and milestone requirements | Approved scope and constraints |
 | `docs/architecture.md` | Intended package boundaries and data flow | Architecture plan; some later modules remain unimplemented |
 | `docs/math.md` | Derivations, conventions, and numerical limits | Paper equations and implementation mathematics |
-| `docs/decisions.md` | Accepted conventions, discrepancies, and test policy | Decision history D-001 through D-007 |
+| `docs/decisions.md` | Accepted conventions, discrepancies, and test policy | Decision history D-001 through D-008 |
 
-The architecture document describes the planned full package. In particular, YAML profiles, Typer CLI, experiment modules, and GPT-2 analysis are not present yet; do not treat a proposed path there as an implemented API.
+The architecture document describes the planned full package. M5 profiles, CLI, and experiment modules are implemented for the approved benchmark; GPT-2 analysis remains later work. Do not treat a planned path as an implemented API until its code and tests are present.
 
 ## Local development
 
@@ -54,7 +60,7 @@ uv run python scripts/run_m4_continuous.py
 uv run python scripts/render_readme.py
 ```
 
-The GitHub Actions workflow is `.github/workflows/ci.yml`. It checks source, tests, and scripts. The approved tool stack also names pre-commit, but no pre-commit configuration is present yet. Before describing CI as passed, run it in the hosted environment or inspect a completed workflow; local tests are not evidence that hosted CI ran.
+The GitHub Actions workflow is `.github/workflows/ci.yml`; it runs tests, coverage, Ruff, and strict mypy. The local `.pre-commit-config.yaml` runs Ruff and strict mypy hooks. Before describing CI as passed, run it in the hosted environment or inspect a completed workflow; local tests are not evidence that hosted CI ran.
 
 ## Test and implementation conventions
 
@@ -77,10 +83,11 @@ M3 is an exact analytic fit diagnostic, not a retrieval-capacity measurement. M4
 
 Read [`docs/decisions.md`](docs/decisions.md) before changing any accepted convention. D-005 records an unresolved difference between the generated Eq. 10 beta fit and the project memory-optimal beta reference anchor; do not tune a fit to that anchor. D-007 records equal-radius Eq. 22 limits and the eight-ULP tangency convention. Golden or generated result updates require an explanation when expected values change.
 
-Before M5 implementation, resolve the choices listed in the M5 plan: data distribution and pattern uniqueness, query noise and budget, capacity grid and success threshold, output threshold, independent statistical unit and CI estimator, beta selection, and whether minimal YAML/Typer infrastructure belongs in M5. Update the decision log only after a choice is accepted.
+The M5 protocol choices are recorded as accepted in D-008. Do not change its data distribution, eta sweep, grid, success threshold, scoring, seed-level unit, beta policy, or pilot-before-full gate without a new decision. Update the decision log before changing an accepted convention.
 
 ## GitHub and deployment
 
-The repository includes a Git ignore file, package metadata, a locked dependency file, generated analytic artifacts, and a GitHub Actions CI workflow. The current local repository has no configured remote. Add the user-selected remote and push only after reviewing the branch and working tree. No `LICENSE` file is present; choose one before claiming that others may reuse the project. Do not add publishing secrets or commit credentials.
+The repository includes a Git ignore file, package metadata, a locked dependency file, generated analytic artifacts, a GitHub Actions CI workflow, and an MIT `LICENSE`. The current local repository has no configured remote. Add the user-selected remote and push only after reviewing the branch and working tree. Do not add publishing secrets or commit credentials.
 
 This is a Python research package, not a web service. There is no app endpoint or deployment configuration to maintain. A package-registry release or hosted documentation site would be a separate, explicitly approved release task.
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It checks source, tests, scripts, and pre-commit hooks. Before describing CI as passed, run it in the hosted environment or inspect a completed workflow; local tests are not evidence that hosted CI ran.

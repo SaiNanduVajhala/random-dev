@@ -26,6 +26,7 @@ src/sdm_attn/
   experiments/
     retrieval.py       seeded autoassociative and optional heteroassociative benchmark
     capacity.py        accuracy-by-pattern-count benchmark
+    runner.py          pilot/full execution, diagnostics, and provenance
     gpt2_beta.py       GPT-2 small effective beta using Appendix A.2 primary statistic and sensitivity
   utils/
     seeding.py         deterministic generator construction
@@ -34,7 +35,7 @@ src/sdm_attn/
     metrics.py         common metric and interval helpers
     logging.py         standard logging setup
   cli.py               Typer commands
-configs/               smoke.yaml, full.yaml
+configs/               smoke.yaml, pilot.yaml, full.yaml
 results/               generated output; large files ignored by Git
 tests/                  unit/, property/, integration/, golden/
 docs/
@@ -84,14 +85,18 @@ YAML smoke/full profiles define dimensions, neuron limits, radii, pattern grids,
 
 ## Testing and quality gates
 
-Unit tests cover public APIs and boundaries, including zero/max radii, one pattern, zero noise and maximum allowed binary noise. Hypothesis properties cover Hamming metric properties, normalization, softmax sum/shift invariance, and weight monotonicity where mathematically valid. Differential tests compare analytic expected counts with finite neuron simulations using sampling-derived tolerances. Golden tests pin numerical JSON for small configurations; updates require a decision note. Smoke integration runs within its budget while avoiding flaky timing assertions. CI runs pytest with the configured source-coverage threshold, Ruff formatting/lint, and strict mypy on `src/`. A pre-commit configuration is not present yet, despite being in the approved tool stack.
+Unit tests cover public APIs and boundaries, including zero/max radii, one pattern, zero noise and maximum allowed binary noise. Hypothesis properties cover Hamming metric properties, normalization, softmax sum/shift invariance, and weight monotonicity where mathematically valid. Differential tests compare analytic expected counts with finite neuron simulations using sampling-derived tolerances. Golden tests pin numerical JSON for small configurations; updates require a decision note. Smoke integration runs within its budget while avoiding flaky timing assertions. Hosted CI runs pytest with the configured source-coverage threshold, Ruff formatting/lint, and strict mypy on `src/`; local pre-commit hooks run Ruff and mypy.
 
 ## Resource limits and milestone gates
 
 The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
 
-Milestones proceed one at a time. M1–M4 are complete; M5 is at the planning stage only, with its draft protocol and unresolved choices recorded in `docs/m5_implementation_plan.md`. The planned YAML profiles, Typer CLI, typed config loader, and experiment package are not yet present; the M5 plan identifies the minimum enabling work and requires scope confirmation before coding. The approved FR11 optimal-radius analysis is also unimplemented and has not been assigned to a milestone. Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then commit and report before starting the next. M7 requires a pre-stated, approved hypothesis and analysis plan.
+Milestones proceed one at a time. M1–M4 are complete and M5 implementation is approved under D-008. The bounded M5 pilot is the current execution gate and must be reviewed before any full-grid run. M5 profiles, the Typer CLI, typed config loader, local pre-commit hooks, and experiment package are implemented for the approved benchmark. The approved FR11 optimal-radius analysis remains unimplemented and unassigned. Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then commit and report before starting the next. M7 requires a pre-stated, approved hypothesis and analysis plan.
 
 ## References
 
 - Bricken, T. and Pehlevan, C. “Attention Approximates Sparse Distributed Memory.” NeurIPS 2021; arXiv:2111.05498v2. [Paper text](https://arxiv.org/html/2111.05498v2); [NeurIPS proceedings](https://proceedings.neurips.cc/paper_files/paper/2021/hash/8171ac2c5544a5cb54ac0f38bf477af4-Abstract.html).
+
+## M5 paper basis
+
+The equation-to-implementation mapping and distinction between paper equations and project protocol choices are summarized in [`m5_paper_basis.md`](m5_paper_basis.md); the accepted benchmark protocol is recorded in D-008.

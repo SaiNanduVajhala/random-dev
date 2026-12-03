@@ -76,3 +76,18 @@
 **Numerical scope:** Inputs are unit-L2 centers and a shared radius in `[0,n]`; the function returns absolute surface area on the unit sphere. Gamma factors are evaluated in log space and the quadrature integrand is scaled. Absolute areas below float64’s representable range may underflow at sufficiently high dimensions; this is a limitation of the chosen absolute-area float API, not a paper result.
 
 **Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Appendix B.3, Eq. 22, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+
+## D-008 — M5 retrieval and capacity protocol
+
+**Status:** Accepted by the user for M5 on 2026-12-03.
+
+**Decision:** Use distinct independent-uniform 64-bit binary patterns for autoassociative memory, with each pattern also its pointer. Compare the finite-neuron path at `n=64`, `r=10,000` using the minimum radius satisfying `r * V(n,d) / 2^n >= 50`; the exact binomial calculation selects `d=22`. Keep `d=5` as pattern-view-only Eq. 1 versus attention comparison, and include `d=15` only as a runtime-permitting analytic sensitivity; neither analytic case allocates neurons. For finite and analytic comparisons use the eta sweep `{0.1, 0.2, 0.3}`, four independently corrupted queries per stored pattern, and paired patterns/noise across methods. Use the powers-of-two pattern-count grid from `1` through `1,024`.
+
+**Scoring and capacity:** Binarize attention outputs with strict `> 0.5`. Report full accuracy-versus-pattern-count curves. The project-defined success point is exact-match accuracy `>= 0.90`; capacity is the largest evaluated grid point meeting it, without interpolation. A run still meeting the criterion at the top grid point is right-censored and reported as `capacity >= 1,024`, not as a point estimate or a confidence interval for the grid ceiling.
+
+**Uncertainty and pilot gate:** Use three seeds for smoke and ten independent seeds for headline curves, with seed-level two-sided Student-t 95% intervals and paired method differences. Before any full grid, run the bounded pilot at `P={1,64,1,024}` and report active neurons per read, empty-read fraction, accuracy, and runtime. Stop after sending the pilot summary; the full grid requires the user’s explicit approval. The optional neuron-count sweep is deferred.
+
+**Attention beta:** Use the Eq. 10 default fit for the matching dimension/radius; do not tune beta to benchmark outcomes or equate it with the unresolved D-005 memory-optimal anchor. The `0.90` threshold and active-neuron target are project protocol choices, not numerical claims from the paper.
+
+**Source:** Project FR7–FR8 and the user-approved M5 protocol; Bricken and Pehlevan, Eqs. 1, 4, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
