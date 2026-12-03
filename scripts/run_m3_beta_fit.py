@@ -42,17 +42,14 @@ def _configuration() -> dict[str, object]:
 
 
 def _source_revision() -> str | None:
-    """Return the latest commit containing this generator, when available."""
+    """Return the current committed source revision, when available."""
     completed = subprocess.run(
         [
             "git",
             "-c",
             f"safe.directory={_ROOT.as_posix()}",
-            "log",
-            "-1",
-            "--format=%H",
-            "--",
-            "scripts/run_m3_beta_fit.py",
+            "rev-parse",
+            "HEAD",
         ],
         cwd=_ROOT,
         check=False,
