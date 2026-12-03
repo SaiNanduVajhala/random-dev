@@ -1,0 +1,97 @@
+# Architecture
+
+## Scope and paper conventions
+
+This is an independent implementation of Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory* (NeurIPS 2021; arXiv:2111.05498v2). It follows three distinct formulations: finite-neuron read/write in Section 1.1; pattern-view read in Eq. 1, whose weights are Hamming-ball intersections from Eq. 2; and continuous hyperspherical-cap intersection in Appendix B.3, Eq. 22. The attention update is Eq. 4, with its SDM relationships in Eqs. 7 and 9. This project does not read or copy the authors’ repository. [Paper](https://arxiv.org/html/2111.05498v2)
+
+## Data flow
+
+A CLI command loads validated YAML into typed config objects, derives deterministic child RNGs from explicit seeds, and calls a named experiment. Experiments call stable public numerical APIs and write JSON plus a provenance manifest. Reporting reads those saved outputs and regenerates tables and figures; it does not manually enter empirical values.
+
+The pipeline generates patterns/neurons, applies SDM write and read, optionally computes attention over the same query/key/value data, measures configured retrieval/approximation metrics, writes results and manifests, then renders figures and reports from those outputs.
+
+## Proposed package layout
+
+```text
+src/sdm_attn/
+  sdm/
+    binary.py          finite-neuron SDM (Section 1.1; no Eq. 1 label)
+    pattern_view.py    Hamming-ball intersection weights (Eqs. 1–2)
+    continuous.py      hyperspherical-cap surface intersection (Appendix B.3, Eq. 22)
+  attention/
+    softmax.py         softmax attention update (Eq. 4; SDM mappings Eqs. 7 and 9)
+  analysis/
+    beta_fit.py        Hamming/cosine mapping and log-linear beta fit (Eqs. 5 and 10)
+    optimal_d.py       SNR Eq. 25, capacity Eqs. 26–27, optimal radii and beta references
+  experiments/
+    retrieval.py       seeded autoassociative and optional heteroassociative benchmark
+    capacity.py        accuracy-by-pattern-count benchmark
+    gpt2_beta.py       GPT-2 small effective beta using Appendix A.2 primary statistic and sensitivity
+  utils/
+    seeding.py         deterministic generator construction
+    config.py          YAML loading and validation into dataclasses
+    io.py              JSON, manifests, cache and output-path helpers
+    metrics.py         common metric and interval helpers
+    logging.py         standard logging setup
+  cli.py               Typer commands
+configs/               smoke.yaml, full.yaml
+results/               generated output; large files ignored by Git
+tests/                  unit/, property/, integration/, golden/
+docs/
+```
+
+Engineering functions for configuration, I/O and bookkeeping document that they have no corresponding paper equation. Every mathematical public function names the equation/section it implements.
+
+## Module responsibilities
+
+### Finite binary neuron memory
+
+`sdm/binary.py` stores packed addresses and pointer sums for a practical finite neuron count `r`. Neuron addresses are sampled once at construction using an explicit seeded generator and remain fixed. Writes accumulate pointers at neurons within the write radius; reads collect/sum from neurons within the query’s read radius. This is Section 1.1, distinct from pattern-view Eq. 1. Apply an allocation preflight accounting for packed addresses and pointer storage. Pointers are binary vectors; a separate write/read radius is not in the M1 API.
+
+The M1 API returns raw sums through `read_sum`. `read` averages over read-active neurons and thresholds elementwise strictly above one half. It returns an all-zero vector when no neurons are active. This deterministic finite-sample convention is recorded as D-002; it remains distinct from the pattern-view normalization in Eq. 1.
+
+### Binary pattern view
+
+`sdm/pattern_view.py` computes Eq. 2’s exact cardinality of the intersection of radius-`d` Hamming balls. Eq. 1 weights each stored pointer by this intersection, normalizes by total weight, and applies elementwise strict majority `g(e)=1` if `e>1/2`, else zero. For `r` uniformly sampled neuron addresses, the expected finite-neuron intersection count is `(r/2^n) * cardinality`; normalized weights cancel this common factor. The API should distinguish raw cardinality, expected count and normalized weight, and return zero for disjoint balls. Use stable combinatorial arithmetic.
+
+A sourced golden check uses `n=1000, r=1,000,000, d=451, dv=0` and expects approximately 1071 neurons. Treat this as a paper-derived test fixture with a justified tolerance, not as an empirical project result. Differential simulation uses `n=100, r=10,000, m=100, d=35` for 20 independent runs. The paper used 200 simulation runs for its variance/SNR validation; the 20-run setting is a lower-budget replication and must expose its uncertainty. Differential tolerances derive from sampling error.
+
+### Continuous memory
+
+`sdm/continuous.py` implements Appendix B.3 Eq. 22: surface area shared by two hyperspherical caps for unit-L2 vectors. It does not use volume intersection. The paper notes that curvature allows this continuous intersection to remain nonzero at separations where binary ball intersection is zero (`dv > 2d`). Include a test of this distinction. Document stable evaluation and limiting behavior for coincident/antipodal vectors. The alternative cosine-to-discrete-Hamming route is a distinct labeled calculation.
+
+### Attention and beta analysis
+
+`attention/softmax.py` computes the attention update `V softmax(beta K^T Q)` (Eq. 4). The SDM mapping in Eqs. 7 and 9 assumes normalized address/query vectors and approximates SDM intersection weights. Expose normalization policy; do not silently normalize. Use stable softmax and identical inputs for SDM/attention comparisons.
+
+`analysis/beta_fit.py` implements the bipolar Hamming/cosine relation in Eq. 5 and log-linear beta regression in Eq. 10. The default fit includes pattern distances `dv < d`; it extrapolates beyond the fit interval. Record this choice and allow alternative ranges as sensitivity analysis. Report fit range, excluded zero weights, intercept convention, slope, R-squared and residual diagnostics.
+
+`analysis/optimal_d.py` implements paper Eq. 25 SNR; Eqs. 26–27 memory capacity and full-pattern success z-score; objective-specific `d*_SNR`, `d*_Mem`, and `d*_CD`; and beta conversion through Eq. 10. It records assumptions and searches an explicit integer-radius domain. Sanity anchors are `n=64, r=2^n, m<=1024`, with radii 11, 5, 15 respectively, and memory-optimal beta about 35.5. These are literature-derived acceptance checks. Critical-distance details must be cross-checked against Appendix B.5 before claiming exact reproduction.
+
+### Experiments and GPT-2
+
+`experiments/retrieval.py` defines pattern generation, paired query corruption, convergence policy and metrics. It records data distribution and whether address equals pointer. `capacity.py` evaluates configured grid points and reports the largest point meeting the success criterion without interpolation.
+
+`gpt2_beta.py` is isolated from core modules and loads GPT-2 small only by default. Its primary per-head effective beta is the maximum softmax-input magnitude over the input texts, using the paper’s Appendix A.2 maximum-query/key-norm inference. Use at least eight diverse public texts longer than 700 tokens each. Record source/title, URL, access date, token count, tokenizer, model revision, activation hook, aggregation, formula and stable content hash (or text where permissible). Mean `||q||*||k||`-based beta is sensitivity analysis only. Compare GPT-2 effective beta solely to SDM-optimal beta. Do not include Query-Key-Normalized learned beta values: these were provided to the authors privately and are not reproducible. GPT-2 large remains optional, outside the default plan.
+
+### Reporting and provenance
+
+JSON is the source of truth for empirical docs, tables and figures. Report seed-level metrics and means with 95% confidence intervals; the estimator and sampling unit are configuration/documentation choices fixed before the corresponding experiment. Manifests contain source revision if available, normalized config hash, seed, Python/dependency versions, selected model revision and elapsed time. Missing provenance is marked missing, never fabricated. Cache keys include configuration and model identity.
+
+## Configuration and reproducibility
+
+YAML smoke/full profiles define dimensions, neuron limits, radii, pattern grids, noise, data models, seeds, thresholds, CI method, runtime/resource budgets and output paths. Typed validation rejects impossible values before execution. Randomness is explicit, without module-level mutable RNGs. Child seeds derive reproducibly. Pin dependencies and model revision in the appropriate lock/config metadata.
+
+## Testing and quality gates
+
+Unit tests cover public APIs and boundaries, including zero/max radii, one pattern, zero noise and maximum allowed binary noise. Hypothesis properties cover Hamming metric properties, normalization, softmax sum/shift invariance, and weight monotonicity where mathematically valid. Differential tests compare analytic expected counts with finite neuron simulations using sampling-derived tolerances. Golden tests pin numerical JSON for small configurations; updates require a decision note. Smoke integration runs within its budget while avoiding flaky timing assertions. CI runs pytest with at least 90% source coverage, ruff, strict mypy on `src/`, and pre-commit checks.
+
+## Resource limits and milestone gates
+
+The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
+
+Only the approved M0 documents are updated at this point. No M1 implementation begins until the user approves it. Each milestone proceeds independently through tests, lint/type checks, documentation and regenerated results as applicable, then commit and report, followed by a pause for approval. M7 also requires an approved pre-stated hypothesis and plan.
+
+## References
+
+- Bricken, T. and Pehlevan, C. “Attention Approximates Sparse Distributed Memory.” NeurIPS 2021; arXiv:2111.05498v2. [Paper text](https://arxiv.org/html/2111.05498v2); [NeurIPS proceedings](https://proceedings.neurips.cc/paper_files/paper/2021/hash/8171ac2c5544a5cb54ac0f38bf477af4-Abstract.html).
