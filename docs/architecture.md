@@ -84,13 +84,13 @@ YAML smoke/full profiles define dimensions, neuron limits, radii, pattern grids,
 
 ## Testing and quality gates
 
-Unit tests cover public APIs and boundaries, including zero/max radii, one pattern, zero noise and maximum allowed binary noise. Hypothesis properties cover Hamming metric properties, normalization, softmax sum/shift invariance, and weight monotonicity where mathematically valid. Differential tests compare analytic expected counts with finite neuron simulations using sampling-derived tolerances. Golden tests pin numerical JSON for small configurations; updates require a decision note. Smoke integration runs within its budget while avoiding flaky timing assertions. CI runs pytest with at least 90% source coverage, ruff, strict mypy on `src/`, and pre-commit checks.
+Unit tests cover public APIs and boundaries, including zero/max radii, one pattern, zero noise and maximum allowed binary noise. Hypothesis properties cover Hamming metric properties, normalization, softmax sum/shift invariance, and weight monotonicity where mathematically valid. Differential tests compare analytic expected counts with finite neuron simulations using sampling-derived tolerances. Golden tests pin numerical JSON for small configurations; updates require a decision note. Smoke integration runs within its budget while avoiding flaky timing assertions. CI runs pytest with the configured source-coverage threshold, Ruff formatting/lint, and strict mypy on `src/`. A pre-commit configuration is not present yet, despite being in the approved tool stack.
 
 ## Resource limits and milestone gates
 
 The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
 
-Milestones proceed one at a time. M1 and M2 are complete; M3 covers Eq. 4 attention and Eq. 5/Eq. 10 mapping. Finish tests, lint/type checks, documentation, and generated outputs, then commit and report before starting M4. M7 also requires an approved pre-stated hypothesis and plan.
+Milestones proceed one at a time. M1–M4 are complete; M5 is at the planning stage only, with its draft protocol and unresolved choices recorded in `docs/m5_implementation_plan.md`. The planned YAML profiles, Typer CLI, typed config loader, and experiment package are not yet present; the M5 plan identifies the minimum enabling work and requires scope confirmation before coding. The approved FR11 optimal-radius analysis is also unimplemented and has not been assigned to a milestone. Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then commit and report before starting the next. M7 requires a pre-stated, approved hypothesis and analysis plan.
 
 ## References
 
