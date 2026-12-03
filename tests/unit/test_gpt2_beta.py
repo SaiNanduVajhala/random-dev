@@ -38,6 +38,9 @@ def _record(identifier: str, *, token_count: int = 800) -> TextProvenance:
         model_token_count=min(token_count, 1024),
         tokenizer="openai-community/gpt2",
         model_revision="607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        standard_ebooks_revision="1" * 40,
+        standard_ebooks_revision_kind="latest_linked_repository_commit",
+        revision_evidence_url=f"https://standardebooks.org/ebooks/example/{identifier}",
     )
 
 
@@ -184,6 +187,12 @@ def test_gpt2_hooks_extract_per_layer_causal_statistics_on_cpu() -> None:
     assert set(statistics) == {0, 1}
     assert all(
         item.max_positive_softmax_input.shape == (4,) for item in statistics.values()
+    )
+    assert all(item.argmax_query_position is not None for item in statistics.values())
+    assert all(item.argmax_key_position is not None for item in statistics.values())
+    assert all(
+        item.max_positive_softmax_input_excluding_position_zero is not None
+        for item in statistics.values()
     )
     assert all(item.pair_count == 10 for item in statistics.values())
     assert all(parameter.device.type == "cpu" for parameter in model.parameters())

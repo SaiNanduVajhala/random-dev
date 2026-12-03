@@ -85,6 +85,8 @@ The official single-page readers for the candidate corpus were successfully fetc
 
 The corrected Republic route, `https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett/text/republic`, was fetched successfully and serves the Republic text within Standard Ebooks' Dialogues collection. The separate backup reader for The Prince, `https://standardebooks.org/ebooks/niccolo-machiavelli/the-prince/w-k-marriott/text/single-page`, was also fetched successfully; it identifies Niccolò Machiavelli and translator W. K. Marriott. Both pages include the same United States-only public-domain qualification and CC0 dedication for Standard Ebooks contributions. These page checks establish route availability, not token sufficiency; the M6 source loader remains responsible for extracting reader text, enforcing the minimum-token rule, and producing byte and content hashes.
 
+Verified current page-history commit IDs and the distinction between source revisions and formal release tags are recorded in [M6 Standard Ebooks source-revision provenance](m6_standard_ebooks_revisions.md).
+
 
 ## Paper-reported GPT-2 effective-beta comparison
 

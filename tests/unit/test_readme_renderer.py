@@ -97,11 +97,41 @@ def test_render_readme_includes_m6_json_summaries(tmp_path: Path) -> None:
         "summaries": {
             "effective_beta": summary,
             "mean_norm_product_sensitivity": summary,
+            "position_zero_exclusion_sensitivity": summary,
             "leave_one_text_out_range_width": summary,
             "token_length_sensitivity": {"256": summary, "512": summary},
             "mean_norm_token_length_sensitivity": {"256": summary, "512": summary},
         },
-        "comparison": {"sdm_beta": 35.5},
+        "comparison": {
+            "sdm_beta": 35.5,
+            "fit_range_sensitivity": [
+                {
+                    "fit_range": "0 <= d_v < d",
+                    "beta": 28.3878,
+                    "r_squared": 0.88,
+                    "residual_rmse": 0.44,
+                },
+                {
+                    "fit_range": "0 <= d_v <= d",
+                    "beta": 28.0,
+                    "r_squared": 0.9,
+                    "residual_rmse": 0.4,
+                },
+                {
+                    "fit_range": "0 <= d_v <= 2d",
+                    "beta": 27.0,
+                    "r_squared": 0.95,
+                    "residual_rmse": 0.3,
+                },
+            ],
+            "fit_range_anchor_comparison": {
+                "reference_beta_approx": 35.5,
+                "any_fit_rounds_to_reference": False,
+                "closest_fit_range": "0 <= d_v < d",
+                "closest_beta": 28.3878,
+                "closest_absolute_difference": 7.1122,
+            },
+        },
     }
     (results / "m6_gpt2_beta.json").write_text(json.dumps(m6), encoding="utf-8")
 
@@ -112,5 +142,7 @@ def test_render_readme_includes_m6_json_summaries(tmp_path: Path) -> None:
     assert "| Primary max, full window | 8.25 |" in rendered
     assert "| Mean-norm, 512 tokens | 8.25 |" in rendered
     assert "beta=35.5" in rendered
+    assert "0 <= d_v <= 2d" in rendered
+    assert "rounds to the project ~35.5 anchor" in rendered
     assert "empirical lower-bound estimate conditioned" in rendered
     assert "ranges, not confidence intervals" in rendered

@@ -48,6 +48,10 @@ class TextSource:
     category: str
     source_url: str
     download_url: str
+    standard_ebooks_revision: str
+    standard_ebooks_revision_kind: str
+    revision_evidence_url: str
+    expected_sha256: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,7 +109,17 @@ def _number(value: object, field: str) -> float:
 def _source_from_mapping(value: object, index: int) -> TextSource:
     """Parse one source record; this is project engineering, not a paper equation."""
     raw = _as_mapping(value, f"texts[{index}]")
-    expected = {"identifier", "title", "category", "source_url", "download_url"}
+    expected = {
+        "identifier",
+        "title",
+        "category",
+        "source_url",
+        "download_url",
+        "standard_ebooks_revision",
+        "standard_ebooks_revision_kind",
+        "revision_evidence_url",
+        "expected_sha256",
+    }
     if raw.keys() != expected:
         raise ValueError(f"texts[{index}] keys must be {sorted(expected)}")
     return TextSource(**{key: _string(raw[key], key) for key in expected})
@@ -116,6 +130,22 @@ def _parse_sources(value: object) -> tuple[TextSource, ...]:
     if not isinstance(value, list):
         raise ValueError("texts must be a YAML list")
     return tuple(_source_from_mapping(item, index) for index, item in enumerate(value))
+
+
+def _validate_source_pins(source: TextSource) -> None:
+    """Validate revision SHA, evidence URL, and response hash pins; engineering."""
+    if len(source.standard_ebooks_revision) != 40 or any(
+        ch not in "0123456789abcdef" for ch in source.standard_ebooks_revision.lower()
+    ):
+        raise ValueError("Standard Ebooks revision must be a 40-character commit SHA")
+    if not source.standard_ebooks_revision_kind.strip():
+        raise ValueError("Standard Ebooks revision kind must be non-empty")
+    if not source.revision_evidence_url.startswith("https://"):
+        raise ValueError("revision evidence URLs must use HTTPS")
+    if len(source.expected_sha256) != 64 or any(
+        ch not in "0123456789abcdef" for ch in source.expected_sha256.lower()
+    ):
+        raise ValueError("expected_sha256 must be a 64-character SHA-256 digest")
 
 
 def _validate_m6_config(config: M6Config) -> None:
@@ -153,6 +183,8 @@ def _validate_m6_config(config: M6Config) -> None:
         raise ValueError("canonical source URLs must use HTTPS")
     if any(not source.download_url.startswith("https://") for source in config.texts):
         raise ValueError("download URLs must use HTTPS")
+    for source in config.texts:
+        _validate_source_pins(source)
 
 
 def load_m6_config_from_mapping(values: Mapping[str, Any]) -> M6Config:
@@ -217,8 +249,38 @@ def download_source(source: TextSource, user_agent: str) -> tuple[bytes, str]:
     return raw, resolved_url
 
 
+def _source_bytes(
+    source: TextSource, user_agent: str, cache_dir: Path | None
+) -> tuple[bytes, str]:
+    """Load the pinned reader bytes from cache or HTTPS and verify their SHA-256."""
+    cache_path = cache_dir / f"{source.identifier}.html" if cache_dir else None
+    if cache_path is not None and cache_path.is_file():
+        cached = True
+        raw = cache_path.read_bytes()
+        resolved_url = source.download_url
+    else:
+        cached = False
+        raw, resolved_url = download_source(source, user_agent)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != source.expected_sha256:
+        raise ValueError(
+            f"M6 source hash mismatch for {source.identifier}: expected "
+            f"{source.expected_sha256}, got {digest}. Use --cache-dir PATH with "
+            f"the verified local {source.identifier}.html bytes, or deliberately "
+            "review and update expected_sha256. Cache files are not committed."
+        )
+    if cache_path is not None and not cached:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_bytes(raw)
+    return raw, resolved_url
+
+
 def prepare_corpus(
-    config: M6Config, tokenizer: Any, *, access_date: date | None = None
+    config: M6Config,
+    tokenizer: Any,
+    *,
+    access_date: date | None = None,
+    cache_dir: Path | None = None,
 ) -> tuple[tuple[TextProvenance, ...], tuple[tuple[int, ...], ...]]:
     """Fetch and count public texts; engineering-only."""
     _validate_m6_config(config)
@@ -226,9 +288,10 @@ def prepare_corpus(
     provenance: list[TextProvenance] = []
     token_sequences: list[tuple[int, ...]] = []
     for index, source in enumerate(config.texts):
-        if index:
+        cache_path = cache_dir / f"{source.identifier}.html" if cache_dir else None
+        if index and (cache_path is None or not cache_path.is_file()):
             sleep(config.request_delay_seconds)
-        raw, resolved_url = download_source(source, config.user_agent)
+        raw, resolved_url = _source_bytes(source, config.user_agent, cache_dir)
         body = extract_standard_ebooks_main_text(raw.decode("utf-8-sig"))
         token_ids = tuple(
             int(token) for token in tokenizer.encode(body, add_special_tokens=False)
@@ -251,6 +314,9 @@ def prepare_corpus(
                 body_character_count=len(body),
                 token_count=len(token_ids),
                 model_token_count=len(prefix),
+                standard_ebooks_revision=source.standard_ebooks_revision,
+                standard_ebooks_revision_kind=source.standard_ebooks_revision_kind,
+                revision_evidence_url=source.revision_evidence_url,
                 tokenizer=config.tokenizer_id,
                 model_revision=config.model_revision,
             )
@@ -361,6 +427,42 @@ def leave_one_text_out_ranges(
     return rows
 
 
+def _compare_float_arrays(
+    left: np.ndarray[Any, Any] | None,
+    right: np.ndarray[Any, Any] | None,
+    *,
+    rtol: float,
+    atol: float,
+) -> tuple[bool, bool, float, int]:
+    """Compare optional float arrays across determinism passes; engineering-only."""
+    if left is None or right is None:
+        if left is not right:
+            raise ValueError("determinism passes must provide matching diagnostics")
+        return True, True, 0.0, 0
+    if left.shape != right.shape:
+        raise ValueError("determinism pass head shapes must match")
+    return (
+        bool(np.array_equal(left, right)),
+        bool(np.allclose(left, right, rtol=rtol, atol=atol)),
+        float(np.max(np.abs(left - right))),
+        1,
+    )
+
+
+def _compare_position_arrays(
+    left: np.ndarray[Any, Any] | None,
+    right: np.ndarray[Any, Any] | None,
+) -> tuple[bool, int]:
+    """Compare optional integer argmax arrays for exact equality; engineering-only."""
+    if left is None or right is None:
+        if left is not right:
+            raise ValueError("determinism passes must provide matching argmax arrays")
+        return True, 0
+    if left.shape != right.shape:
+        raise ValueError("determinism pass argmax shapes must match")
+    return bool(np.array_equal(left, right)), 1
+
+
 def _compare_layer_pair(
     left: LayerStatistics,
     right: LayerStatistics,
@@ -374,19 +476,28 @@ def _compare_layer_pair(
     exact, within, max_diff, count = True, True, 0.0, 0
     for layer in left:
         a, b = left[layer], right[layer]
-        pairs = (
+        float_pairs = (
             (a.max_positive_softmax_input, b.max_positive_softmax_input),
             (a.mean_norm_product, b.mean_norm_product),
+            (
+                a.max_positive_softmax_input_excluding_position_zero,
+                b.max_positive_softmax_input_excluding_position_zero,
+            ),
         )
-        for left_values, right_values in pairs:
-            if left_values.shape != right_values.shape:
-                raise ValueError("determinism pass head shapes must match")
-            exact = exact and bool(np.array_equal(left_values, right_values))
-            within = within and bool(
-                np.allclose(left_values, right_values, rtol=rtol, atol=atol)
+        for left_values, right_values in float_pairs:
+            eq, ok, diff, seen = _compare_float_arrays(
+                left_values, right_values, rtol=rtol, atol=atol
             )
-            max_diff = max(max_diff, float(np.max(np.abs(left_values - right_values))))
-            count += 1
+            exact, within = exact and eq, within and ok
+            max_diff = max(max_diff, diff)
+            count += seen
+        for left_positions, right_positions in (
+            (a.argmax_query_position, b.argmax_query_position),
+            (a.argmax_key_position, b.argmax_key_position),
+        ):
+            equal, seen = _compare_position_arrays(left_positions, right_positions)
+            exact, within = exact and equal, within and equal
+            count += seen
         if a.pair_count != b.pair_count:
             raise ValueError("determinism pass causal-pair counts must match")
     return exact, within, max_diff, count
@@ -462,6 +573,9 @@ def _head_rows(
                     "mean_norm_product_sensitivity": float(
                         statistic.mean_norm_product[head]
                     ),
+                    "position_zero_exclusion_sensitivity": _position_zero_value(
+                        statistic, head
+                    ),
                     "leave_one_text_out_range": leave,
                     "leave_one_text_out_range_width": leave["range_width"],
                     "token_length_sensitivity": {
@@ -479,6 +593,59 @@ def _head_rows(
     return rows
 
 
+def _position_zero_value(statistic: HeadStatistics, head: int) -> float:
+    """Return the Appendix A.2 diagnostic with any position-zero pair removed."""
+    values = statistic.max_positive_softmax_input_excluding_position_zero
+    if values is None:
+        raise ValueError("position-zero diagnostic is required for every head")
+    return float(values[head])
+
+
+def _top10_argmax_positions(
+    per_text: Sequence[LayerStatistics], records: Sequence[TextProvenance]
+) -> list[Top10ArgmaxPosition]:
+    """Record winning causal token positions for the ten largest Eq. 4 heads."""
+    if len(per_text) != len(records) or not per_text:
+        raise ValueError("argmax extraction requires matching non-empty text records")
+    candidates: list[Top10ArgmaxPosition] = []
+    for layer in sorted(per_text[0]):
+        head_count = per_text[0][layer].max_positive_softmax_input.size
+        for head in range(head_count):
+            values = np.asarray(
+                [text[layer].max_positive_softmax_input[head] for text in per_text]
+            )
+            winner = int(np.argmax(values))
+            statistic = per_text[winner][layer]
+            if (
+                statistic.argmax_query_position is None
+                or statistic.argmax_key_position is None
+            ):
+                raise ValueError("argmax token positions are required for every head")
+            candidates.append(
+                {
+                    "layer": layer,
+                    "head": head,
+                    "effective_beta": float(values[winner]),
+                    "text_id": records[winner].identifier,
+                    "text_title": records[winner].title,
+                    "query_token_position_0based": int(
+                        statistic.argmax_query_position[head]
+                    ),
+                    "key_token_position_0based": int(
+                        statistic.argmax_key_position[head]
+                    ),
+                }
+            )
+    return sorted(
+        candidates,
+        key=lambda row: (
+            -row["effective_beta"],
+            row["layer"],
+            row["head"],
+        ),
+    )[:10]
+
+
 def _descriptive_summaries(
     heads: Sequence[M6HeadResult],
 ) -> dict[str, object]:
@@ -487,6 +654,9 @@ def _descriptive_summaries(
         "effective_beta": _summary([float(row["effective_beta"]) for row in heads]),
         "mean_norm_product_sensitivity": _summary(
             [float(row["mean_norm_product_sensitivity"]) for row in heads]
+        ),
+        "position_zero_exclusion_sensitivity": _summary(
+            [float(row["position_zero_exclusion_sensitivity"]) for row in heads]
         ),
         "token_length_sensitivity": {
             label: _summary(
@@ -507,6 +677,47 @@ def _descriptive_summaries(
             [float(row["leave_one_text_out_range_width"]) for row in heads]
         ),
         "sampling_rule": "deterministic fixed-corpus exception; no seed CI",
+    }
+
+
+def _fit_range_sensitivity(dimension: int, radius: int) -> list[FitRangeSensitivityRow]:
+    """Fit Eq. 10 over requested alternatives without changing its headline range."""
+    ranges = (
+        ("0 <= d_v < d", radius),
+        ("0 <= d_v <= d", radius + 1),
+        ("0 <= d_v <= 2d", 2 * radius + 1),
+    )
+    rows: list[FitRangeSensitivityRow] = []
+    for label, upper in ranges:
+        fit = fit_beta(dimension, radius, fit_max_distance_exclusive=upper)
+        rows.append(
+            {
+                "fit_range": label,
+                "beta": fit.beta,
+                "r_squared": fit.r_squared,
+                "residual_rmse": fit.residual_rmse,
+                "fit": asdict(fit),
+            }
+        )
+    return rows
+
+
+def _fit_anchor_comparison(
+    fits: Sequence[FitRangeSensitivityRow],
+) -> dict[str, object]:
+    """Compare fit sensitivities with the approximate project D-005 anchor."""
+    reference = 35.5
+    closest = min(fits, key=lambda row: abs(row["beta"] - reference))
+    return {
+        "reference_beta_approx": reference,
+        "reference_source": "project D-005 / FR11 acceptance anchor; not a paper value",
+        "rounding_precision_decimal_places": 1,
+        "any_fit_rounds_to_reference": any(
+            round(row["beta"], 1) == reference for row in fits
+        ),
+        "closest_fit_range": closest["fit_range"],
+        "closest_beta": closest["beta"],
+        "closest_absolute_difference": abs(closest["beta"] - reference),
     }
 
 
@@ -531,9 +742,39 @@ def _analysis_metadata() -> dict[str, object]:
         "sensitivity_statistic": (
             "mean causal-pair ||q_i||_2 * ||k_j||_2 / sqrt(d_head)"
         ),
+        "position_zero_exclusion_diagnostic": {
+            "definition": (
+                "primary max after excluding causal pairs involving position 0"
+            ),
+            "interpretation": (
+                "diagnostic sensitivity only; primary statistic unchanged"
+            ),
+            "position_indexing": "zero-based token positions in each analyzed prefix",
+        },
+        "top10_argmax_positions": (
+            "winning query/key token positions for the ten largest full-window heads"
+        ),
         "leave_one_text_out": "min/max over omission of each text; range, not CI",
         "token_windows": ["256", "512", "full_window"],
         "uncertainty": "deterministic fixed-corpus exception; no seed CI",
+    }
+
+
+def _comparison_payload(config: M6Config) -> dict[str, object]:
+    """Build the untuned Eq. 10 headline comparator and fit-range sensitivity table."""
+    fit = fit_beta(config.comparator_dimension, config.comparator_radius)
+    fit_sensitivity = _fit_range_sensitivity(
+        config.comparator_dimension, config.comparator_radius
+    )
+    return {
+        "sdm_beta": fit.beta,
+        "dimension": config.comparator_dimension,
+        "memory_optimal_radius": config.comparator_radius,
+        "fit_policy": "Eq. 10 default fit: 0 <= d_v < d",
+        "tuned": False,
+        "fit": asdict(fit),
+        "fit_range_sensitivity": fit_sensitivity,
+        "fit_range_anchor_comparison": _fit_anchor_comparison(fit_sensitivity),
     }
 
 
@@ -557,8 +798,11 @@ def build_result_payload(
         per_length["full_window"], [record.identifier for record in records]
     )
     heads = _head_rows(aggregates, loo)
-    fit = fit_beta(config.comparator_dimension, config.comparator_radius)
-    completed_manifest = {**manifest, "determinism": determinism}
+    completed_manifest = {
+        **manifest,
+        "standard_ebooks_revisions": _standard_ebooks_revision_manifest(records),
+        "determinism": determinism,
+    }
     return {
         "paper": {
             "title": "Attention Approximates Sparse Distributed Memory",
@@ -568,19 +812,29 @@ def build_result_payload(
             "appendix": "A.2",
         },
         "analysis": _analysis_metadata(),
-        "comparison": {
-            "sdm_beta": fit.beta,
-            "dimension": config.comparator_dimension,
-            "memory_optimal_radius": config.comparator_radius,
-            "fit_policy": "Eq. 10 default fit: 0 <= d_v < d",
-            "tuned": False,
-            "fit": asdict(fit),
-        },
+        "comparison": _comparison_payload(config),
         "texts": [asdict(record) for record in records],
         "heads": heads,
+        "top10_argmax_positions": _top10_argmax_positions(
+            per_length["full_window"], records
+        ),
         "summaries": _descriptive_summaries(heads),
         "leave_one_text_out_ranges": loo,
         "manifest": completed_manifest,
+    }
+
+
+def _standard_ebooks_revision_manifest(
+    records: Sequence[TextProvenance],
+) -> dict[str, dict[str, str]]:
+    """Serialize the exact official source revisions and evidence links."""
+    return {
+        record.identifier: {
+            "revision": record.standard_ebooks_revision,
+            "kind": record.standard_ebooks_revision_kind,
+            "evidence_url": record.revision_evidence_url,
+        }
+        for record in records
     }
 
 
@@ -628,6 +882,7 @@ def _build_manifest(
         "model_id": config.model_id,
         "model_revision": config.model_revision,
         "tokenizer_id": config.tokenizer_id,
+        "standard_ebooks_revisions": _standard_ebooks_revision_manifest(records),
         "text_hashes": {record.identifier: record.raw_sha256 for record in records},
         "runtime": {
             "dtype": "float32",
@@ -645,13 +900,17 @@ def _build_manifest(
 
 
 def generate_m6_artifacts(
-    config_path: Path, output_path: Path, figure_path: Path
+    config_path: Path,
+    output_path: Path,
+    figure_path: Path,
+    *,
+    cache_dir: Path | None = None,
 ) -> tuple[Path, Path]:
     """Run two-pass M6 inference and save JSON plus a figure rendered from that JSON."""
     started = time.perf_counter()
     config = load_m6_config(config_path)
     tokenizer, model = load_gpt2_runtime(config)
-    records, token_sequences = prepare_corpus(config, tokenizer)
+    records, token_sequences = prepare_corpus(config, tokenizer, cache_dir=cache_dir)
     first = evaluate_token_windows(
         model, token_sequences, context_limit=config.context_limit
     )
@@ -708,12 +967,22 @@ def _plot_head_heatmap(axis: Any, heads: list[dict[str, Any]], figure: Any) -> N
 def _plot_head_scatter(
     axis: Any, heads: list[dict[str, Any]], comparator: float
 ) -> None:
-    """Plot primary and mean-norm values against the untuned comparator."""
+    """Plot the primary, sensitivity-only, and position-zero diagnostic values."""
     positions = np.arange(len(heads))
     primary = [float(item["effective_beta"]) for item in heads]
     sensitivity = [float(item["mean_norm_product_sensitivity"]) for item in heads]
+    without_zero = [
+        float(item["position_zero_exclusion_sensitivity"]) for item in heads
+    ]
     axis.scatter(positions, primary, s=16, label="Primary max over texts")
     axis.scatter(positions, sensitivity, s=16, label="Mean-norm sensitivity")
+    axis.scatter(
+        positions,
+        without_zero,
+        s=16,
+        marker="x",
+        label="Diagnostic: exclude pairs involving position 0",
+    )
     axis.axhline(comparator, color="black", linestyle="--", label="Eq. 10 d=5")
     axis.set(
         xlabel="Layer/head index",
@@ -744,10 +1013,33 @@ class M6HeadResult(TypedDict):
     head: int
     effective_beta: float
     mean_norm_product_sensitivity: float
+    position_zero_exclusion_sensitivity: float
     leave_one_text_out_range: LeaveOneTextOutRange
     leave_one_text_out_range_width: float
     token_length_sensitivity: dict[str, float]
     mean_norm_token_length_sensitivity: dict[str, float]
+
+
+class Top10ArgmaxPosition(TypedDict):
+    """Typed winning causal token coordinates for a top-10 full-window head."""
+
+    layer: int
+    head: int
+    effective_beta: float
+    text_id: str
+    text_title: str
+    query_token_position_0based: int
+    key_token_position_0based: int
+
+
+class FitRangeSensitivityRow(TypedDict):
+    """Typed untuned Eq. 10 fit-range sensitivity entry."""
+
+    fit_range: str
+    beta: float
+    r_squared: float
+    residual_rmse: float
+    fit: dict[str, Any]
 
 
 def _computation_source_sha256() -> str:

@@ -63,6 +63,96 @@ def _continuous_table(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _m6_summary_rows(summaries: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Select generated M6 descriptive summaries for the README table."""
+    return [
+        ("Primary max, full window", summaries["effective_beta"]),
+        ("Mean-norm, full window", summaries["mean_norm_product_sensitivity"]),
+        (
+            "Position-zero-excluded diagnostic (full window)",
+            summaries["position_zero_exclusion_sensitivity"],
+        ),
+        ("Leave-one-text-out range width", summaries["leave_one_text_out_range_width"]),
+        ("Primary max, 256 tokens", summaries["token_length_sensitivity"]["256"]),
+        ("Primary max, 512 tokens", summaries["token_length_sensitivity"]["512"]),
+        (
+            "Mean-norm, 256 tokens",
+            summaries["mean_norm_token_length_sensitivity"]["256"],
+        ),
+        (
+            "Mean-norm, 512 tokens",
+            summaries["mean_norm_token_length_sensitivity"]["512"],
+        ),
+    ]
+
+
+def _summary_table(rows: list[tuple[str, dict[str, Any]]]) -> str:
+    """Render fixed-head summaries without seed confidence intervals."""
+    table = [
+        "| Statistic | Mean across heads | Median | Minimum | Maximum |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for label, summary in rows:
+        table.append(
+            f"| {label} | {summary['mean']:.6g} | {summary['median']:.6g} "
+            f"| {summary['minimum']:.6g} | {summary['maximum']:.6g} |"
+        )
+    return "\n".join(table)
+
+
+def _fit_range_table(comparison: dict[str, Any]) -> str:
+    """Render the requested untuned Eq. 10 fit-range alternatives from JSON."""
+    rows = [
+        "#### Eq. 10 comparator fit-range sensitivity",
+        "| Fit range | Beta | R-squared | Residual RMSE |",
+        "|---|---:|---:|---:|",
+    ]
+    for fit in comparison["fit_range_sensitivity"]:
+        rows.append(
+            f"| {fit['fit_range']} | {fit['beta']:.6g} | "
+            f"{fit['r_squared']:.6g} | {fit['residual_rmse']:.6g} |"
+        )
+    anchor = comparison["fit_range_anchor_comparison"]
+    if anchor["any_fit_rounds_to_reference"]:
+        note = (
+            "At least one tested fit rounds to the project ~35.5 anchor "
+            "at one decimal place."
+        )
+    else:
+        note = (
+            "None of the tested fit ranges rounds to the project ~35.5 anchor "
+            "at one decimal place; "
+            f"the closest is {anchor['closest_fit_range']} at beta="
+            f"{anchor['closest_beta']:.6g} (absolute difference "
+            f"{anchor['closest_absolute_difference']:.6g})."
+        )
+    rows.append(note)
+    rows.append("The headline comparator remains the untuned default `d_v < d` fit.")
+    return "\n".join(rows)
+
+
+def _render_m6_section(m6: dict[str, Any]) -> str:
+    """Build README M6 tables and qualifications exclusively from its result JSON."""
+    summaries = m6["summaries"]
+    comparison = m6["comparison"]
+    return "\n\n".join(
+        [
+            "#### GPT-2 small effective-beta analysis",
+            "The primary statistic is an empirical lower-bound estimate conditioned "
+            "on the selected public texts; per-head values, source revisions, and "
+            "argmax positions are in `results/m6_gpt2_beta.json`.",
+            _summary_table(_m6_summary_rows(summaries)),
+            f"Untuned Eq. 10 comparator `n=64, d*_Mem=5`: "
+            f"beta={comparison['sdm_beta']:.6g}.",
+            _fit_range_table(comparison),
+            "Top-10 argmax positions are zero-based token indices. Excluding pairs "
+            "involving position 0 is a diagnostic only, not a replacement statistic.",
+            "M6 is deterministic: descriptive summaries have no seed CIs; "
+            "leave-one-text-out values are ranges, not confidence intervals.",
+        ]
+    )
+
+
 def _render_tables(results_directory: Path) -> str:
     """Build README result tables exclusively from generated JSON artifacts."""
     beta = _load_json(results_directory / "m3_beta_fit.json")
@@ -78,54 +168,7 @@ def _render_tables(results_directory: Path) -> str:
     ]
     m6_path = results_directory / "m6_gpt2_beta.json"
     if m6_path.is_file():
-        m6 = _load_json(m6_path)
-        summaries = m6["summaries"]
-        rows = [
-            ("Primary max, full window", summaries["effective_beta"]),
-            ("Mean-norm, full window", summaries["mean_norm_product_sensitivity"]),
-            (
-                "Leave-one-text-out range width",
-                summaries["leave_one_text_out_range_width"],
-            ),
-            ("Primary max, 256 tokens", summaries["token_length_sensitivity"]["256"]),
-            ("Primary max, 512 tokens", summaries["token_length_sensitivity"]["512"]),
-            (
-                "Mean-norm, 256 tokens",
-                summaries["mean_norm_token_length_sensitivity"]["256"],
-            ),
-            (
-                "Mean-norm, 512 tokens",
-                summaries["mean_norm_token_length_sensitivity"]["512"],
-            ),
-        ]
-        table = [
-            "| Statistic | Mean across heads | Median | Minimum | Maximum |",
-            "|---|---:|---:|---:|---:|",
-        ]
-        for label, summary in rows:
-            table.append(
-                f"| {label} | {summary['mean']:.6g} | {summary['median']:.6g} "
-                f"| {summary['minimum']:.6g} | {summary['maximum']:.6g} |"
-            )
-        beta = m6["comparison"]["sdm_beta"]
-        table.extend(
-            [
-                "",
-                f"Untuned Eq. 10 comparator `n=64, d*_Mem=5`: beta={beta:.6g}.",
-                "M6 is deterministic: descriptive summaries have no seed CIs; "
-                "leave-one-text-out values are ranges, not confidence intervals.",
-            ]
-        )
-        sections.extend(
-            [
-                "#### GPT-2 small effective-beta analysis",
-                "The primary statistic is an empirical lower-bound estimate "
-                "conditioned on the selected public texts; per-head values and "
-                "provenance are in "
-                "`results/m6_gpt2_beta.json`.",
-                "\n".join(table),
-            ]
-        )
+        sections.append(_render_m6_section(_load_json(m6_path)))
     return "\n\n".join(sections)
 
 

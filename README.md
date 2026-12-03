@@ -2,7 +2,7 @@
 
 An independent, CPU-first reimplementation of the mathematical relationship in Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*. This repository implements binary sparse distributed memory (SDM), analytic pattern-view weights, softmax attention, beta fitting, continuous hyperspherical-cap intersection, and the approved GPT-2 effective-beta analysis. The authors’ repository is not used or copied.
 
-> **Project status:** M1–M6, including the approved D-008 retrieval/capacity full grid and the deterministic GPT-2 small effective-beta analysis, are complete and validated. Do not start M7 or the separate overview deliverables before the M6 approval gate.
+> **Project status:** M1–M5 (including the approved D-008 retrieval/capacity full grid) are complete and validated. M6 conditional diagnostics, pinned source-revision/cache provenance, and regenerated artifacts are complete on `m6-gpt2-effective-beta` and ready for final review before FR11, M7, and the separate overview deliverables.
 
 ## What is implemented
 
@@ -26,7 +26,7 @@ An independent, CPU-first reimplementation of the mathematical relationship in B
 
 ### GPT-2 effective-beta analysis (M6)
 
-`src/sdm_attn/experiments/gpt2_beta.py` and `gpt2_pipeline.py` implement the fixed GPT-2 small analysis. The pipeline retrieves the configured Standard Ebooks readers, extracts main-reader text, validates token counts, and records byte hashes and source provenance. It hooks packed Q/K/V at each `c_attn` projection and reports the per-head maximum positive signed, Eq. 4-scaled QK input across texts. The causal-pair mean `||q||·||k||/sqrt(d_head)` is sensitivity-only. Both measures are evaluated at the approved token-window lengths, with leave-one-text-out ranges and an untuned Eq. 10 comparator. M6 is a deterministic fixed-input analysis without seed confidence intervals; source-choice and jurisdiction limitations are in [D-011](docs/decisions.md) and the [reproduction guide](docs/m6_reproduction.md).
+`src/sdm_attn/experiments/gpt2_beta.py` and `gpt2_pipeline.py` implement the fixed GPT-2 small analysis. The pipeline verifies each Standard Ebooks reader against a pinned response SHA-256 and records the latest linked official repository commit as a source revision, not a formal ebook release. The optional `--cache-dir` stores verified local response bytes and is not committed. The primary statistic remains the per-head maximum positive signed, Eq. 4-scaled QK input across texts; the causal-pair mean `||q||·||k||/sqrt(d_head)` is sensitivity-only. M6 also reports the top-ten full-window argmax token positions, a diagnostic excluding causal pairs involving position 0, leave-one-text-out ranges, and alternative untuned Eq. 10 fit ranges without changing the headline fit. It is deterministic and has no seed confidence intervals. The source-revision evidence and protocol are in [the provenance note](docs/m6_standard_ebooks_revisions.md), [D-009–D-011](docs/decisions.md), and the [reproduction guide](docs/m6_reproduction.md).
 
 ## Generated diagnostics
 
@@ -57,12 +57,13 @@ The M3 beta-anchor discrepancy is documented in `docs/decisions.md`.
 
 #### GPT-2 small effective-beta analysis
 
-The primary statistic is an empirical lower-bound estimate conditioned on the selected public texts; per-head values and provenance are in `results/m6_gpt2_beta.json`.
+The primary statistic is an empirical lower-bound estimate conditioned on the selected public texts; per-head values, source revisions, and argmax positions are in `results/m6_gpt2_beta.json`.
 
 | Statistic | Mean across heads | Median | Minimum | Maximum |
 |---|---:|---:|---:|---:|
 | Primary max, full window | 13.3066 | 10.4451 | 2.99047 | 109.191 |
 | Mean-norm, full window | 28.4318 | 18.2509 | 4.92132 | 255.916 |
+| Position-zero-excluded diagnostic (full window) | 13.2478 | 10.3999 | 1.81579 | 109.191 |
 | Leave-one-text-out range width | 0.591351 | 0.251188 | 0.00102664 | 6.18059 |
 | Primary max, 256 tokens | 6.32421 | 5.67623 | 0.482348 | 57.227 |
 | Primary max, 512 tokens | 9.07391 | 7.77621 | 2.27836 | 75.0886 |
@@ -70,6 +71,18 @@ The primary statistic is an empirical lower-bound estimate conditioned on the se
 | Mean-norm, 512 tokens | 25.9253 | 17.3923 | 5.28545 | 228.077 |
 
 Untuned Eq. 10 comparator `n=64, d*_Mem=5`: beta=28.3878.
+
+#### Eq. 10 comparator fit-range sensitivity
+| Fit range | Beta | R-squared | Residual RMSE |
+|---|---:|---:|---:|
+| 0 <= d_v < d | 28.3878 | 0.887309 | 0.447098 |
+| 0 <= d_v <= d | 31.1156 | 0.934009 | 0.441407 |
+| 0 <= d_v <= 2d | 32.9506 | 0.969785 | 0.574764 |
+None of the tested fit ranges rounds to the project ~35.5 anchor at one decimal place; the closest is 0 <= d_v <= 2d at beta=32.9506 (absolute difference 2.54941).
+The headline comparator remains the untuned default `d_v < d` fit.
+
+Top-10 argmax positions are zero-based token indices. Excluding pairs involving position 0 is a diagnostic only, not a replacement statistic.
+
 M6 is deterministic: descriptive summaries have no seed CIs; leave-one-text-out values are ranges, not confidence intervals.
 
 <!-- END GENERATED RESULT TABLES -->
@@ -102,9 +115,11 @@ Run M6 with its optional GPT-2 dependencies and regenerate its JSON-sourced READ
 
 ```bash
 uv sync --locked --extra test --extra quality --extra gpt2
-uv run sdm-attn gpt2-beta --config configs/m6_gpt2.yaml
+uv run sdm-attn gpt2-beta --config configs/m6_gpt2.yaml --cache-dir .m6-cache
 uv run python scripts/render_readme.py
 ```
+
+The `.m6-cache/` directory contains local HTML response bytes and is ignored by Git. A hash mismatch fails closed and directs you to supply a verified local cache or deliberately review and update the configured SHA-256 pin.
 
 Run the tests and local quality checks:
 
@@ -146,6 +161,7 @@ configs/                        smoke, pilot, full, and M6 YAML profiles
 results/                        generated JSON and PNG artifacts
 tests/unit/                     unit and regression tests
 docs/                            requirements, architecture, math, decisions, M6, plans
+  m6_standard_ebooks_revisions.md exact source-revision evidence and reader URLs
 .github/workflows/ci.yml         continuous-integration checks
 pyproject.toml                   package and tool configuration
 uv.lock                           locked dependency resolution
@@ -155,7 +171,7 @@ uv.lock                           locked dependency resolution
 
 The implementation is intended for deterministic CPU experiments. The existing analytic M3/M4 generators do not use random seeds; their manifests explicitly record that they are deterministic analytic calculations. The M5 pilot and approved full-grid outputs are available as [pilot JSON](results/m5_pilot.json), [pilot figure](results/m5_pilot.png), [full-grid JSON](results/m5_full.json), and [full-grid figure](results/m5_full.png). The full JSON contains accuracy curves, seed-level records, means and 95% Student-t intervals, capacity threshold/censoring outcomes, runtime, and provenance. M6 outputs are available as [GPT-2 analysis JSON](results/m6_gpt2_beta.json) and [M6 figure](results/m6_gpt2_beta.png); the JSON records deterministic inference, fixed-text provenance, per-head values, and descriptive sensitivities without seed CIs.
 
-The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and full-grid tooling are implemented. The M6 GPT-2 small analysis and its generated outputs are documented in [the M6 reproduction guide](docs/m6_reproduction.md); its discrepancy from the paper's reported range is stated there without tuning. The approved FR11 optimal-radius analysis remains unimplemented and unassigned to a milestone; its beta-reference question is documented in D-005. The approved M5 protocol and outputs are documented in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). QK-Norm, correlated-pattern, and M7 extension results are not claimed here.
+The M5 YAML profiles, Typer CLI, retrieval/capacity modules, and full-grid tooling are implemented. The conditional M6 diagnostics, source-revision provenance, local-cache workflow, and regenerated JSON/PNG artifacts are implemented; see [the M6 reproduction guide](docs/m6_reproduction.md) and [D-005](docs/decisions.md). FR11 is the next technical milestone after M6; no GPT-2-versus-optimal-beta direction is claimed until FR11 produces `beta_SNR` and `beta_CD`. The approved M5 protocol and outputs are documented in [the M5 implementation plan](docs/m5_implementation_plan.md), with equation distinctions summarized in [the M5 paper basis](docs/m5_paper_basis.md). QK-Norm, correlated-pattern, and M7 extension results are not claimed here.
 
 ## GitHub and distribution readiness
 

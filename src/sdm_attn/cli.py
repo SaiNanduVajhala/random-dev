@@ -104,10 +104,13 @@ def gpt2_beta(
     figure: Path = typer.Option(  # noqa: B008
         Path("results/m6_gpt2_beta.png"), "--figure"
     ),
+    cache_dir: Path | None = typer.Option(None, "--cache-dir", file_okay=False),  # noqa: B008
 ) -> None:
     """Run the approved GPT-2 effective-beta analysis and save JSON/PNG outputs."""
     try:
-        result_path, figure_path = generate_m6_artifacts(config, output, figure)
+        result_path, figure_path = generate_m6_artifacts(
+            config, output, figure, cache_dir=cache_dir
+        )
     except (OSError, ValueError, RuntimeError) as error:
         typer.echo(f"M6 failed: {error}", err=True)
         raise typer.Exit(code=1) from error

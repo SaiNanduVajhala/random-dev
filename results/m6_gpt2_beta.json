@@ -4,6 +4,11 @@
     "hook_point": "GPT-2 block attn.c_attn forward-hook output (packed Q/K/V), before attention softmax",
     "leave_one_text_out": "min/max over omission of each text; range, not CI",
     "lower_bound_qualification": "empirical lower-bound estimate conditioned on the chosen public texts",
+    "position_zero_exclusion_diagnostic": {
+      "definition": "primary max after excluding causal pairs involving position 0",
+      "interpretation": "diagnostic sensitivity only; primary statistic unchanged",
+      "position_indexing": "zero-based token positions in each analyzed prefix"
+    },
     "primary_formula": "max_text max(0, max_causal_pair ((q_i dot k_j) / sqrt(d_head)))",
     "primary_statistic": "per-head maximum positive scaled QK input across texts",
     "sensitivity_statistic": "mean causal-pair ||q_i||_2 * ||k_j||_2 / sqrt(d_head)",
@@ -12,6 +17,7 @@
       "512",
       "full_window"
     ],
+    "top10_argmax_positions": "winning query/key token positions for the ten largest full-window heads",
     "uncertainty": "deterministic fixed-corpus exception; no seed CI"
   },
   "comparison": {
@@ -34,6 +40,93 @@
       "residual_rmse": 0.44709834684920435
     },
     "fit_policy": "Eq. 10 default fit: 0 <= d_v < d",
+    "fit_range_anchor_comparison": {
+      "any_fit_rounds_to_reference": false,
+      "closest_absolute_difference": 2.549410969840828,
+      "closest_beta": 32.95058903015917,
+      "closest_fit_range": "0 <= d_v <= 2d",
+      "reference_beta_approx": 35.5,
+      "reference_source": "project D-005 / FR11 acceptance anchor; not a paper value",
+      "rounding_precision_decimal_places": 1
+    },
+    "fit_range_sensitivity": [
+      {
+        "beta": 28.387809394774536,
+        "fit": {
+          "beta": 28.387809394774536,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "fit_max_distance_exclusive": 5,
+          "fit_min_distance": 0,
+          "log_c3": -12.863614242403356,
+          "max_abs_residual": 0.5787872294343028,
+          "r_squared": 0.8873094646668969,
+          "residual_rmse": 0.44709834684920435
+        },
+        "fit_range": "0 <= d_v < d",
+        "r_squared": 0.8873094646668969,
+        "residual_rmse": 0.44709834684920435
+      },
+      {
+        "beta": 31.115648446388963,
+        "fit": {
+          "beta": 31.115648446388963,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fit_max_distance_exclusive": 6,
+          "fit_min_distance": 0,
+          "log_c3": -15.47779333353385,
+          "max_abs_residual": 0.6072022195552869,
+          "r_squared": 0.9340089531209361,
+          "residual_rmse": 0.44140705101741307
+        },
+        "fit_range": "0 <= d_v <= d",
+        "r_squared": 0.9340089531209361,
+        "residual_rmse": 0.44140705101741307
+      },
+      {
+        "beta": 32.95058903015917,
+        "fit": {
+          "beta": 32.95058903015917,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "fit_max_distance_exclusive": 11,
+          "fit_min_distance": 0,
+          "log_c3": -17.126525524917678,
+          "max_abs_residual": 1.0272812529978035,
+          "r_squared": 0.9697846460901962,
+          "residual_rmse": 0.5747637835050151
+        },
+        "fit_range": "0 <= d_v <= 2d",
+        "r_squared": 0.9697846460901962,
+        "residual_rmse": 0.5747637835050151
+      }
+    ],
     "memory_optimal_radius": 5,
     "sdm_beta": 28.387809394774536,
     "tuned": false
@@ -60,6 +153,7 @@
         "512": 9.131100343239275,
         "full_window": 9.65946023635119
       },
+      "position_zero_exclusion_sensitivity": 13.489691835869253,
       "token_length_sensitivity": {
         "256": 2.59236404669233,
         "512": 5.94395635674107,
@@ -87,6 +181,7 @@
         "512": 16.00366102523557,
         "full_window": 16.938592973398404
       },
+      "position_zero_exclusion_sensitivity": 32.31395890047648,
       "token_length_sensitivity": {
         "256": 15.907801585346064,
         "512": 19.64919323269624,
@@ -114,6 +209,7 @@
         "512": 7.478954882327231,
         "full_window": 7.849942941399514
       },
+      "position_zero_exclusion_sensitivity": 14.110098022596794,
       "token_length_sensitivity": {
         "256": 3.0197445872137147,
         "512": 5.576791586078999,
@@ -141,6 +237,7 @@
         "512": 51.87217063195917,
         "full_window": 59.19899877242168
       },
+      "position_zero_exclusion_sensitivity": 65.87514658592004,
       "token_length_sensitivity": {
         "256": 23.44108179008773,
         "512": 35.049035248447545,
@@ -168,6 +265,7 @@
         "512": 30.692195787246693,
         "full_window": 36.313107708287895
       },
+      "position_zero_exclusion_sensitivity": 39.31806333335746,
       "token_length_sensitivity": {
         "256": 16.946498096381553,
         "512": 23.355078550303794,
@@ -195,6 +293,7 @@
         "512": 14.453312139768808,
         "full_window": 15.924843356800924
       },
+      "position_zero_exclusion_sensitivity": 25.71652362176052,
       "token_length_sensitivity": {
         "256": 19.778463137103387,
         "512": 22.586076938939676,
@@ -222,6 +321,7 @@
         "512": 9.466934869094965,
         "full_window": 9.87090204583798
       },
+      "position_zero_exclusion_sensitivity": 15.886180542127583,
       "token_length_sensitivity": {
         "256": 2.9811106558369493,
         "512": 5.817633388591054,
@@ -249,6 +349,7 @@
         "512": 33.953222319059364,
         "full_window": 41.4043162439942
       },
+      "position_zero_exclusion_sensitivity": 45.728773552288,
       "token_length_sensitivity": {
         "256": 12.5126106673751,
         "512": 22.36711669839429,
@@ -276,6 +377,7 @@
         "512": 9.043753770786552,
         "full_window": 9.481385759600881
       },
+      "position_zero_exclusion_sensitivity": 15.512170592894199,
       "token_length_sensitivity": {
         "256": 2.888268917047409,
         "512": 6.158843389140616,
@@ -303,6 +405,7 @@
         "512": 5.697323431452324,
         "full_window": 6.107284654197482
       },
+      "position_zero_exclusion_sensitivity": 11.475494151134598,
       "token_length_sensitivity": {
         "256": 0.560052872534846,
         "512": 3.067611196998727,
@@ -330,6 +433,7 @@
         "512": 6.349083630249937,
         "full_window": 7.017205380905675
       },
+      "position_zero_exclusion_sensitivity": 10.497877107664381,
       "token_length_sensitivity": {
         "256": 4.395994664697015,
         "512": 5.574259253821941,
@@ -357,6 +461,7 @@
         "512": 5.285445688807329,
         "full_window": 4.921319202627493
       },
+      "position_zero_exclusion_sensitivity": 4.881270026495526,
       "token_length_sensitivity": {
         "256": 0.8501258171178449,
         "512": 2.278357512396985,
@@ -384,6 +489,7 @@
         "512": 27.44836176212143,
         "full_window": 30.263679281994204
       },
+      "position_zero_exclusion_sensitivity": 22.78090373655374,
       "token_length_sensitivity": {
         "256": 8.82670133717501,
         "512": 17.55904572404119,
@@ -411,6 +517,7 @@
         "512": 21.833706484493813,
         "full_window": 23.968758565482617
       },
+      "position_zero_exclusion_sensitivity": 15.353289137780607,
       "token_length_sensitivity": {
         "256": 6.517450180047926,
         "512": 10.674316451254438,
@@ -438,6 +545,7 @@
         "512": 8.532871322407479,
         "full_window": 8.421885406345913
       },
+      "position_zero_exclusion_sensitivity": 4.2617608498509565,
       "token_length_sensitivity": {
         "256": 0.4823480769423739,
         "512": 2.6628626457301916,
@@ -465,6 +573,7 @@
         "512": 6.960434795853736,
         "full_window": 8.330229793075977
       },
+      "position_zero_exclusion_sensitivity": 5.9808338931211855,
       "token_length_sensitivity": {
         "256": 2.431647482713325,
         "512": 4.379532979405217,
@@ -492,6 +601,7 @@
         "512": 9.272953787591621,
         "full_window": 10.10507263279516
       },
+      "position_zero_exclusion_sensitivity": 8.32012105956426,
       "token_length_sensitivity": {
         "256": 2.4895205428715856,
         "512": 4.457238803963182,
@@ -519,6 +629,7 @@
         "512": 9.785018592556725,
         "full_window": 9.886880411408516
       },
+      "position_zero_exclusion_sensitivity": 10.488672461455568,
       "token_length_sensitivity": {
         "256": 7.154722366766933,
         "512": 8.004682708019168,
@@ -546,6 +657,7 @@
         "512": 10.696671438159022,
         "full_window": 10.473440165760863
       },
+      "position_zero_exclusion_sensitivity": 15.704693621759276,
       "token_length_sensitivity": {
         "256": 6.727192437320644,
         "512": 10.220812685335842,
@@ -573,6 +685,7 @@
         "512": 8.49383083224596,
         "full_window": 8.319184125971198
       },
+      "position_zero_exclusion_sensitivity": 5.012553911890327,
       "token_length_sensitivity": {
         "256": 2.9131330750539277,
         "512": 2.9131330750539277,
@@ -600,6 +713,7 @@
         "512": 5.412069494129117,
         "full_window": 6.045794448418793
       },
+      "position_zero_exclusion_sensitivity": 4.8727575559958165,
       "token_length_sensitivity": {
         "256": 2.6984330722587613,
         "512": 3.649103326035434,
@@ -627,6 +741,7 @@
         "512": 7.689491568690631,
         "full_window": 6.985843399452553
       },
+      "position_zero_exclusion_sensitivity": 4.42655356952039,
       "token_length_sensitivity": {
         "256": 2.621288211233354,
         "512": 2.621288211233354,
@@ -654,6 +769,7 @@
         "512": 8.040357229927764,
         "full_window": 8.571579587710474
       },
+      "position_zero_exclusion_sensitivity": 8.044634241126914,
       "token_length_sensitivity": {
         "256": 1.0377920464712416,
         "512": 4.912354798713995,
@@ -681,6 +797,7 @@
         "512": 13.704348901996868,
         "full_window": 13.94704713259527
       },
+      "position_zero_exclusion_sensitivity": 15.711581018633186,
       "token_length_sensitivity": {
         "256": 8.171124143362343,
         "512": 10.849067528827884,
@@ -708,6 +825,7 @@
         "512": 29.22381875002918,
         "full_window": 36.44394878800388
       },
+      "position_zero_exclusion_sensitivity": 16.852442934160063,
       "token_length_sensitivity": {
         "256": 6.211238666649607,
         "512": 9.885189526890684,
@@ -735,6 +853,7 @@
         "512": 9.574317869535239,
         "full_window": 10.738953691823722
       },
+      "position_zero_exclusion_sensitivity": 4.21786581700404,
       "token_length_sensitivity": {
         "256": 3.7119981963476425,
         "512": 3.9407368824643014,
@@ -762,6 +881,7 @@
         "512": 105.68413283225061,
         "full_window": 121.22958650741346
       },
+      "position_zero_exclusion_sensitivity": 56.08632602437778,
       "token_length_sensitivity": {
         "256": 18.950854591963143,
         "512": 29.331360393657924,
@@ -789,6 +909,7 @@
         "512": 53.99495756121134,
         "full_window": 61.74289712106461
       },
+      "position_zero_exclusion_sensitivity": 29.09193402872659,
       "token_length_sensitivity": {
         "256": 10.106922178813816,
         "512": 15.447880426193802,
@@ -816,6 +937,7 @@
         "512": 57.04709838716604,
         "full_window": 67.75773308746312
       },
+      "position_zero_exclusion_sensitivity": 28.93023199463788,
       "token_length_sensitivity": {
         "256": 10.804881465227433,
         "512": 19.010834696977224,
@@ -843,6 +965,7 @@
         "512": 61.14972412932075,
         "full_window": 70.34887313823187
       },
+      "position_zero_exclusion_sensitivity": 32.14864879563193,
       "token_length_sensitivity": {
         "256": 11.200208647608706,
         "512": 17.01584082110356,
@@ -870,6 +993,7 @@
         "512": 17.89791135660157,
         "full_window": 21.12100624022601
       },
+      "position_zero_exclusion_sensitivity": 11.32019205604502,
       "token_length_sensitivity": {
         "256": 4.711987928074673,
         "512": 6.746256785077877,
@@ -897,6 +1021,7 @@
         "512": 20.27088213654453,
         "full_window": 20.639187128712276
       },
+      "position_zero_exclusion_sensitivity": 2.223035322372926,
       "token_length_sensitivity": {
         "256": 1.138587293349527,
         "512": 3.890014832713832,
@@ -924,6 +1049,7 @@
         "512": 54.14044221290533,
         "full_window": 63.47799906200762
       },
+      "position_zero_exclusion_sensitivity": 28.330290051081697,
       "token_length_sensitivity": {
         "256": 10.541440071195792,
         "512": 16.21285427143754,
@@ -951,6 +1077,7 @@
         "512": 62.485771028219965,
         "full_window": 68.54197944694783
       },
+      "position_zero_exclusion_sensitivity": 30.93027220625969,
       "token_length_sensitivity": {
         "256": 10.641254267652645,
         "512": 16.60971819524083,
@@ -978,6 +1105,7 @@
         "512": 16.825723943592973,
         "full_window": 19.53896807825146
       },
+      "position_zero_exclusion_sensitivity": 8.449301472155735,
       "token_length_sensitivity": {
         "256": 3.244908947847692,
         "512": 5.627881915766352,
@@ -1005,6 +1133,7 @@
         "512": 17.99695737801846,
         "full_window": 22.381355192777114
       },
+      "position_zero_exclusion_sensitivity": 20.62609679281261,
       "token_length_sensitivity": {
         "256": 2.5917359408413994,
         "512": 9.753745774962379,
@@ -1032,6 +1161,7 @@
         "512": 15.714435718748186,
         "full_window": 16.05094525987544
       },
+      "position_zero_exclusion_sensitivity": 11.233951339868103,
       "token_length_sensitivity": {
         "256": 7.8254814499803995,
         "512": 9.251006815578691,
@@ -1059,6 +1189,7 @@
         "512": 45.47469953983785,
         "full_window": 50.1337328093183
       },
+      "position_zero_exclusion_sensitivity": 12.585804219451902,
       "token_length_sensitivity": {
         "256": 2.9066765592259753,
         "512": 6.533811311883446,
@@ -1086,6 +1217,7 @@
         "512": 83.79255837058585,
         "full_window": 92.29434566533816
       },
+      "position_zero_exclusion_sensitivity": 23.76253220630301,
       "token_length_sensitivity": {
         "256": 7.393690002285966,
         "512": 13.335827948349188,
@@ -1113,6 +1245,7 @@
         "512": 87.657417618056,
         "full_window": 97.06121758416677
       },
+      "position_zero_exclusion_sensitivity": 24.584030694158308,
       "token_length_sensitivity": {
         "256": 6.53909661075652,
         "512": 12.781185226013736,
@@ -1140,6 +1273,7 @@
         "512": 10.232840064933965,
         "full_window": 10.39516238473442
       },
+      "position_zero_exclusion_sensitivity": 5.355561519328188,
       "token_length_sensitivity": {
         "256": 2.585696269280654,
         "512": 3.592157921008945,
@@ -1167,6 +1301,7 @@
         "512": 18.814580249832282,
         "full_window": 20.25221966950329
       },
+      "position_zero_exclusion_sensitivity": 6.326794298481033,
       "token_length_sensitivity": {
         "256": 2.5927183609271136,
         "512": 4.915869728546042,
@@ -1194,6 +1329,7 @@
         "512": 62.5772719817535,
         "full_window": 68.5518953031842
       },
+      "position_zero_exclusion_sensitivity": 17.008297384773165,
       "token_length_sensitivity": {
         "256": 6.9656847844518825,
         "512": 10.54841261101746,
@@ -1221,6 +1357,7 @@
         "512": 84.61966434006344,
         "full_window": 93.27286143680647
       },
+      "position_zero_exclusion_sensitivity": 24.349393918318547,
       "token_length_sensitivity": {
         "256": 5.567063335816441,
         "512": 12.905090177396463,
@@ -1248,6 +1385,7 @@
         "512": 72.83432207744352,
         "full_window": 80.45539652465541
       },
+      "position_zero_exclusion_sensitivity": 19.529382090938565,
       "token_length_sensitivity": {
         "256": 5.226425236931549,
         "512": 10.949745281614597,
@@ -1275,6 +1413,7 @@
         "512": 48.977606206342,
         "full_window": 54.212179905499546
       },
+      "position_zero_exclusion_sensitivity": 15.478168875929466,
       "token_length_sensitivity": {
         "256": 5.669619662513176,
         "512": 10.812365354343953,
@@ -1302,6 +1441,7 @@
         "512": 26.70514549837875,
         "full_window": 29.19792605506743
       },
+      "position_zero_exclusion_sensitivity": 7.06100434986075,
       "token_length_sensitivity": {
         "256": 2.0835021885996268,
         "512": 4.09670156962848,
@@ -1329,6 +1469,7 @@
         "512": 54.25628100777579,
         "full_window": 59.87485946586664
       },
+      "position_zero_exclusion_sensitivity": 16.440640494194064,
       "token_length_sensitivity": {
         "256": 4.987420435519983,
         "512": 9.483171369734766,
@@ -1356,6 +1497,7 @@
         "512": 57.59805053124186,
         "full_window": 64.60916946746072
       },
+      "position_zero_exclusion_sensitivity": 18.432377007964984,
       "token_length_sensitivity": {
         "256": 7.11358261145043,
         "512": 11.618194258674475,
@@ -1383,6 +1525,7 @@
         "512": 50.11106972635585,
         "full_window": 55.981293587925464
       },
+      "position_zero_exclusion_sensitivity": 16.5170405982916,
       "token_length_sensitivity": {
         "256": 6.364457603311675,
         "512": 9.155501867330358,
@@ -1410,6 +1553,7 @@
         "512": 18.280838232460177,
         "full_window": 18.95419005242945
       },
+      "position_zero_exclusion_sensitivity": 5.7522503670493155,
       "token_length_sensitivity": {
         "256": 3.745485219343564,
         "512": 4.1153606772053,
@@ -1437,6 +1581,7 @@
         "512": 43.44140916696162,
         "full_window": 48.64973963707728
       },
+      "position_zero_exclusion_sensitivity": 15.514614957960683,
       "token_length_sensitivity": {
         "256": 7.020011905667021,
         "512": 11.617284302216355,
@@ -1464,6 +1609,7 @@
         "512": 11.863116119619406,
         "full_window": 12.678554564085108
       },
+      "position_zero_exclusion_sensitivity": 5.199492118478671,
       "token_length_sensitivity": {
         "256": 2.8535076855794452,
         "512": 3.712436083338101,
@@ -1491,6 +1637,7 @@
         "512": 46.63458372176627,
         "full_window": 52.469348741214546
       },
+      "position_zero_exclusion_sensitivity": 12.999979892794745,
       "token_length_sensitivity": {
         "256": 4.712544493986017,
         "512": 8.499292855544995,
@@ -1518,6 +1665,7 @@
         "512": 32.22322581873365,
         "full_window": 35.58192245040636
       },
+      "position_zero_exclusion_sensitivity": 8.304698419377079,
       "token_length_sensitivity": {
         "256": 1.3292753148789942,
         "512": 4.717021189376714,
@@ -1545,6 +1693,7 @@
         "512": 25.46358849929382,
         "full_window": 28.176976590723374
       },
+      "position_zero_exclusion_sensitivity": 10.149440759180584,
       "token_length_sensitivity": {
         "256": 5.682838821454382,
         "512": 8.989895581457084,
@@ -1572,6 +1721,7 @@
         "512": 11.37464501492024,
         "full_window": 12.03602361699395
       },
+      "position_zero_exclusion_sensitivity": 6.7380005287614555,
       "token_length_sensitivity": {
         "256": 3.1276817370226024,
         "512": 6.1851398817127095,
@@ -1599,6 +1749,7 @@
         "512": 33.29695050966909,
         "full_window": 36.6344311436586
       },
+      "position_zero_exclusion_sensitivity": 11.05889948093304,
       "token_length_sensitivity": {
         "256": 3.9008794860513882,
         "512": 7.295345654274208,
@@ -1626,6 +1777,7 @@
         "512": 11.151384792777185,
         "full_window": 11.888976769734558
       },
+      "position_zero_exclusion_sensitivity": 3.44951022470442,
       "token_length_sensitivity": {
         "256": 2.489446375529659,
         "512": 2.8806374019893473,
@@ -1653,6 +1805,7 @@
         "512": 228.0767748620862,
         "full_window": 255.9162273704498
       },
+      "position_zero_exclusion_sensitivity": 109.19085001997459,
       "token_length_sensitivity": {
         "256": 57.22704223544949,
         "512": 75.08858146255749,
@@ -1680,6 +1833,7 @@
         "512": 18.146917867194812,
         "full_window": 18.533119397604576
       },
+      "position_zero_exclusion_sensitivity": 7.597471204784609,
       "token_length_sensitivity": {
         "256": 5.595885341695044,
         "512": 7.597471204784609,
@@ -1707,6 +1861,7 @@
         "512": 31.11006171234688,
         "full_window": 30.860690432006027
       },
+      "position_zero_exclusion_sensitivity": 9.122590359240188,
       "token_length_sensitivity": {
         "256": 7.45960226169227,
         "512": 8.52834456308586,
@@ -1734,6 +1889,7 @@
         "512": 37.6160853766092,
         "full_window": 43.039152843058204
       },
+      "position_zero_exclusion_sensitivity": 12.299618439324467,
       "token_length_sensitivity": {
         "256": 6.357466834998379,
         "512": 10.642821719576512,
@@ -1761,6 +1917,7 @@
         "512": 31.54421738520895,
         "full_window": 35.32512051920444
       },
+      "position_zero_exclusion_sensitivity": 8.526633744174895,
       "token_length_sensitivity": {
         "256": 4.177645580483323,
         "512": 6.093054689512002,
@@ -1788,6 +1945,7 @@
         "512": 40.996977190543284,
         "full_window": 47.43632948177351
       },
+      "position_zero_exclusion_sensitivity": 11.349746875802264,
       "token_length_sensitivity": {
         "256": 5.1540675809524865,
         "512": 7.6142348610230295,
@@ -1815,6 +1973,7 @@
         "512": 19.6577987082091,
         "full_window": 19.77080083021481
       },
+      "position_zero_exclusion_sensitivity": 9.936359721287145,
       "token_length_sensitivity": {
         "256": 7.158864833133164,
         "512": 9.831846169924395,
@@ -1842,6 +2001,7 @@
         "512": 34.84688654902743,
         "full_window": 39.94883138793117
       },
+      "position_zero_exclusion_sensitivity": 10.062614299897778,
       "token_length_sensitivity": {
         "256": 5.875371044141384,
         "512": 7.859270094936264,
@@ -1869,6 +2029,7 @@
         "512": 32.61274187345386,
         "full_window": 37.81591073384831
       },
+      "position_zero_exclusion_sensitivity": 11.163207771358527,
       "token_length_sensitivity": {
         "256": 6.28265689222379,
         "512": 9.696459459204782,
@@ -1896,6 +2057,7 @@
         "512": 30.513762351731597,
         "full_window": 34.071776308595176
       },
+      "position_zero_exclusion_sensitivity": 8.434863827024806,
       "token_length_sensitivity": {
         "256": 4.6139225090131735,
         "512": 6.142681301141348,
@@ -1923,6 +2085,7 @@
         "512": 11.545873201387565,
         "full_window": 12.094905996416903
       },
+      "position_zero_exclusion_sensitivity": 2.9145556501958776,
       "token_length_sensitivity": {
         "256": 2.175604180780757,
         "512": 2.6528184554445424,
@@ -1950,6 +2113,7 @@
         "512": 13.462495568613992,
         "full_window": 14.068154541352634
       },
+      "position_zero_exclusion_sensitivity": 10.777710165663613,
       "token_length_sensitivity": {
         "256": 6.486178557863724,
         "512": 9.028245024728404,
@@ -1977,6 +2141,7 @@
         "512": 14.33888836053661,
         "full_window": 15.67167417206584
       },
+      "position_zero_exclusion_sensitivity": 4.545003572767721,
       "token_length_sensitivity": {
         "256": 2.3936171933289687,
         "512": 4.132163181378313,
@@ -2004,6 +2169,7 @@
         "512": 33.69641446473504,
         "full_window": 37.79127285736892
       },
+      "position_zero_exclusion_sensitivity": 12.18391191555973,
       "token_length_sensitivity": {
         "256": 6.865214913242549,
         "512": 7.597942018273769,
@@ -2031,6 +2197,7 @@
         "512": 33.50694378735394,
         "full_window": 37.483795597253966
       },
+      "position_zero_exclusion_sensitivity": 12.471650571446485,
       "token_length_sensitivity": {
         "256": 5.914951498811306,
         "512": 9.352528498771175,
@@ -2058,6 +2225,7 @@
         "512": 12.331250952360307,
         "full_window": 12.076057131283614
       },
+      "position_zero_exclusion_sensitivity": 1.8157873864613956,
       "token_length_sensitivity": {
         "256": 1.7410705592105127,
         "512": 2.302427785590794,
@@ -2085,6 +2253,7 @@
         "512": 20.666915986416154,
         "full_window": 22.85953349477988
       },
+      "position_zero_exclusion_sensitivity": 7.956608420800589,
       "token_length_sensitivity": {
         "256": 3.511971489558107,
         "512": 6.083626979096326,
@@ -2112,6 +2281,7 @@
         "512": 13.10568614230815,
         "full_window": 13.459922900352073
       },
+      "position_zero_exclusion_sensitivity": 5.658726783851764,
       "token_length_sensitivity": {
         "256": 3.6376106883497767,
         "512": 5.525278066013128,
@@ -2139,6 +2309,7 @@
         "512": 25.860741237599115,
         "full_window": 28.015631703229708
       },
+      "position_zero_exclusion_sensitivity": 6.587741755454673,
       "token_length_sensitivity": {
         "256": 2.4402547350339336,
         "512": 3.913190649839547,
@@ -2166,6 +2337,7 @@
         "512": 11.507588699538665,
         "full_window": 12.225043559614573
       },
+      "position_zero_exclusion_sensitivity": 4.850806935850956,
       "token_length_sensitivity": {
         "256": 3.148164826713528,
         "512": 4.133378781102737,
@@ -2193,6 +2365,7 @@
         "512": 23.511260549034315,
         "full_window": 25.288298783148775
       },
+      "position_zero_exclusion_sensitivity": 8.014143519513791,
       "token_length_sensitivity": {
         "256": 2.9804705455443603,
         "512": 5.362716027688704,
@@ -2220,6 +2393,7 @@
         "512": 38.73813761458513,
         "full_window": 43.10119361420183
       },
+      "position_zero_exclusion_sensitivity": 14.246934828955919,
       "token_length_sensitivity": {
         "256": 6.484462821682565,
         "512": 8.65809910700412,
@@ -2247,6 +2421,7 @@
         "512": 22.502605766257986,
         "full_window": 22.280161545009435
       },
+      "position_zero_exclusion_sensitivity": 12.762410772551476,
       "token_length_sensitivity": {
         "256": 9.39993767940798,
         "512": 10.425208520191385,
@@ -2274,6 +2449,7 @@
         "512": 11.210627741376962,
         "full_window": 11.522924504128206
       },
+      "position_zero_exclusion_sensitivity": 5.722814119228304,
       "token_length_sensitivity": {
         "256": 4.337105295003583,
         "512": 5.722814119228304,
@@ -2301,6 +2477,7 @@
         "512": 36.74357019570179,
         "full_window": 41.6700330669565
       },
+      "position_zero_exclusion_sensitivity": 12.694190010678094,
       "token_length_sensitivity": {
         "256": 4.87303626898907,
         "512": 7.900330197883879,
@@ -2328,6 +2505,7 @@
         "512": 43.62528326200866,
         "full_window": 49.424986524384344
       },
+      "position_zero_exclusion_sensitivity": 12.148900167747154,
       "token_length_sensitivity": {
         "256": 7.853915288673117,
         "512": 8.643688296586678,
@@ -2355,6 +2533,7 @@
         "512": 16.142774846249566,
         "full_window": 16.190898974072343
       },
+      "position_zero_exclusion_sensitivity": 12.020599408488112,
       "token_length_sensitivity": {
         "256": 6.2076781308464595,
         "512": 9.4824667714544,
@@ -2382,6 +2561,7 @@
         "512": 23.083879469562266,
         "full_window": 23.179478075997846
       },
+      "position_zero_exclusion_sensitivity": 11.57140514746393,
       "token_length_sensitivity": {
         "256": 7.658225352492025,
         "512": 8.225516005793631,
@@ -2409,6 +2589,7 @@
         "512": 26.48234239382498,
         "full_window": 29.73908806363438
       },
+      "position_zero_exclusion_sensitivity": 6.467388754915927,
       "token_length_sensitivity": {
         "256": 2.995330067238612,
         "512": 4.693371101697043,
@@ -2436,6 +2617,7 @@
         "512": 31.04489432011083,
         "full_window": 34.20852314233291
       },
+      "position_zero_exclusion_sensitivity": 11.105327030845125,
       "token_length_sensitivity": {
         "256": 4.27766350883379,
         "512": 7.8577150343528634,
@@ -2463,6 +2645,7 @@
         "512": 17.752057987530844,
         "full_window": 19.14149347164246
       },
+      "position_zero_exclusion_sensitivity": 10.311153529600222,
       "token_length_sensitivity": {
         "256": 3.852852224164943,
         "512": 6.04332667478906,
@@ -2490,6 +2673,7 @@
         "512": 11.736829164279682,
         "full_window": 11.911965722208807
       },
+      "position_zero_exclusion_sensitivity": 3.160500093547595,
       "token_length_sensitivity": {
         "256": 2.575418170425633,
         "512": 2.857533017442827,
@@ -2517,6 +2701,7 @@
         "512": 17.94920818973003,
         "full_window": 18.215607839031808
       },
+      "position_zero_exclusion_sensitivity": 11.758420650871694,
       "token_length_sensitivity": {
         "256": 6.469547175123461,
         "512": 8.037612660461969,
@@ -2544,6 +2729,7 @@
         "512": 35.64984697104859,
         "full_window": 38.71195149709464
       },
+      "position_zero_exclusion_sensitivity": 12.245844835804245,
       "token_length_sensitivity": {
         "256": 5.5014489909068915,
         "512": 7.692139078903944,
@@ -2571,6 +2757,7 @@
         "512": 32.379791067741095,
         "full_window": 35.968921499287205
       },
+      "position_zero_exclusion_sensitivity": 8.677901902440048,
       "token_length_sensitivity": {
         "256": 4.737262845551109,
         "512": 7.585147641123321,
@@ -2598,6 +2785,7 @@
         "512": 21.19005376477244,
         "full_window": 21.308463221821416
       },
+      "position_zero_exclusion_sensitivity": 16.705732806398306,
       "token_length_sensitivity": {
         "256": 10.679254705910818,
         "512": 14.56347946327579,
@@ -2625,6 +2813,7 @@
         "512": 15.220804658669266,
         "full_window": 15.3917411601
       },
+      "position_zero_exclusion_sensitivity": 9.309793653870543,
       "token_length_sensitivity": {
         "256": 5.502895643596992,
         "512": 7.990493459423965,
@@ -2652,6 +2841,7 @@
         "512": 12.49465410218065,
         "full_window": 13.437532507647967
       },
+      "position_zero_exclusion_sensitivity": 4.544738550874869,
       "token_length_sensitivity": {
         "256": 2.629558251561183,
         "512": 4.242332104435763,
@@ -2679,6 +2869,7 @@
         "512": 19.126457478116738,
         "full_window": 19.435410686469314
       },
+      "position_zero_exclusion_sensitivity": 16.454336891909218,
       "token_length_sensitivity": {
         "256": 7.357517718620406,
         "512": 10.478942611833633,
@@ -2706,6 +2897,7 @@
         "512": 11.164033270038491,
         "full_window": 11.57814850220797
       },
+      "position_zero_exclusion_sensitivity": 7.028154452900789,
       "token_length_sensitivity": {
         "256": 4.31764601697279,
         "512": 5.172428397714781,
@@ -2733,6 +2925,7 @@
         "512": 16.805223201099054,
         "full_window": 17.464986588525434
       },
+      "position_zero_exclusion_sensitivity": 8.207059335686886,
       "token_length_sensitivity": {
         "256": 5.527004934791771,
         "512": 8.044704598876123,
@@ -2760,6 +2953,7 @@
         "512": 33.59915172558771,
         "full_window": 36.61467261575988
       },
+      "position_zero_exclusion_sensitivity": 12.618700345267275,
       "token_length_sensitivity": {
         "256": 7.413869205020486,
         "512": 8.503730543300573,
@@ -2787,6 +2981,7 @@
         "512": 30.208897715861788,
         "full_window": 32.81501052924092
       },
+      "position_zero_exclusion_sensitivity": 11.80120638169025,
       "token_length_sensitivity": {
         "256": 5.145819451224537,
         "512": 6.337638378825321,
@@ -2814,6 +3009,7 @@
         "512": 17.58466024635936,
         "full_window": 17.69253949559262
       },
+      "position_zero_exclusion_sensitivity": 14.01596861502416,
       "token_length_sensitivity": {
         "256": 6.442215814025546,
         "512": 12.974409872271949,
@@ -2841,6 +3037,7 @@
         "512": 40.2818223948322,
         "full_window": 44.51970445902809
       },
+      "position_zero_exclusion_sensitivity": 15.745967414557793,
       "token_length_sensitivity": {
         "256": 6.8442181745991215,
         "512": 9.485640495529772,
@@ -2868,6 +3065,7 @@
         "512": 19.683710050591003,
         "full_window": 21.378695285531023
       },
+      "position_zero_exclusion_sensitivity": 12.684436973865493,
       "token_length_sensitivity": {
         "256": 6.8496180889007245,
         "512": 12.511003955323469,
@@ -2895,6 +3093,7 @@
         "512": 15.197636009985125,
         "full_window": 16.203001860422564
       },
+      "position_zero_exclusion_sensitivity": 7.204733387995934,
       "token_length_sensitivity": {
         "256": 3.250759703013259,
         "512": 5.213419996598556,
@@ -2922,6 +3121,7 @@
         "512": 17.19996726701221,
         "full_window": 18.286251213327294
       },
+      "position_zero_exclusion_sensitivity": 5.795250685193709,
       "token_length_sensitivity": {
         "256": 3.094972238043356,
         "512": 4.046781344251819,
@@ -2949,6 +3149,7 @@
         "512": 19.890238486824316,
         "full_window": 20.924713047515503
       },
+      "position_zero_exclusion_sensitivity": 11.52960218546879,
       "token_length_sensitivity": {
         "256": 3.583405081957796,
         "512": 5.151127740579785,
@@ -2976,6 +3177,7 @@
         "512": 15.540548851256373,
         "full_window": 16.15224795346017
       },
+      "position_zero_exclusion_sensitivity": 9.475695426175083,
       "token_length_sensitivity": {
         "256": 6.139241404343743,
         "512": 8.231200283926116,
@@ -3003,6 +3205,7 @@
         "512": 13.817695785563854,
         "full_window": 14.304164620695484
       },
+      "position_zero_exclusion_sensitivity": 15.098309792110623,
       "token_length_sensitivity": {
         "256": 6.763869933635564,
         "512": 6.799204930927113,
@@ -3030,6 +3233,7 @@
         "512": 15.618512706335258,
         "full_window": 15.8190704890202
       },
+      "position_zero_exclusion_sensitivity": 8.692105356329368,
       "token_length_sensitivity": {
         "256": 5.113246508184276,
         "512": 7.915084611921538,
@@ -3057,6 +3261,7 @@
         "512": 34.6604042762231,
         "full_window": 38.2415857959684
       },
+      "position_zero_exclusion_sensitivity": 12.809277872820246,
       "token_length_sensitivity": {
         "256": 4.844614589161201,
         "512": 7.125486343289779,
@@ -3084,6 +3289,7 @@
         "512": 15.447927670963475,
         "full_window": 15.416005329721111
       },
+      "position_zero_exclusion_sensitivity": 5.728738219773585,
       "token_length_sensitivity": {
         "256": 4.718388347606085,
         "512": 5.2021750801556585,
@@ -3111,6 +3317,7 @@
         "512": 12.69670001639762,
         "full_window": 13.609260828778448
       },
+      "position_zero_exclusion_sensitivity": 4.436148553168033,
       "token_length_sensitivity": {
         "256": 3.2227012773401875,
         "512": 3.6439582075079957,
@@ -3138,6 +3345,7 @@
         "512": 15.011562139260176,
         "full_window": 15.205302443945369
       },
+      "position_zero_exclusion_sensitivity": 9.271886285367732,
       "token_length_sensitivity": {
         "256": 5.865714252558303,
         "512": 7.428665306538198,
@@ -3165,6 +3373,7 @@
         "512": 20.429675255176868,
         "full_window": 20.89742589930014
       },
+      "position_zero_exclusion_sensitivity": 8.877383384290722,
       "token_length_sensitivity": {
         "256": 3.9050729277095986,
         "512": 8.877383384290722,
@@ -3192,6 +3401,7 @@
         "512": 14.241180792142995,
         "full_window": 14.233515073417458
       },
+      "position_zero_exclusion_sensitivity": 7.413048750220746,
       "token_length_sensitivity": {
         "256": 5.445703074384808,
         "512": 5.73304255961841,
@@ -3219,6 +3429,7 @@
         "512": 15.704730151384634,
         "full_window": 15.844983599759573
       },
+      "position_zero_exclusion_sensitivity": 9.625551348149788,
       "token_length_sensitivity": {
         "256": 7.04904915041988,
         "512": 8.15979998026923,
@@ -3246,6 +3457,7 @@
         "512": 32.15965816165565,
         "full_window": 35.797523080183964
       },
+      "position_zero_exclusion_sensitivity": 12.167003959342493,
       "token_length_sensitivity": {
         "256": 8.054597828642196,
         "512": 10.310473396488367,
@@ -3273,6 +3485,7 @@
         "512": 12.915319262278224,
         "full_window": 12.911227525134507
       },
+      "position_zero_exclusion_sensitivity": 9.660507052879854,
       "token_length_sensitivity": {
         "256": 9.66050994843558,
         "512": 9.660507052879854,
@@ -3300,6 +3513,7 @@
         "512": 13.90162093828662,
         "full_window": 14.011032267960381
       },
+      "position_zero_exclusion_sensitivity": 7.694700674171235,
       "token_length_sensitivity": {
         "256": 5.607835108186157,
         "512": 7.694700674171235,
@@ -3327,6 +3541,7 @@
         "512": 14.412431980599536,
         "full_window": 14.637053614027737
       },
+      "position_zero_exclusion_sensitivity": 10.22417434664692,
       "token_length_sensitivity": {
         "256": 7.439512624064638,
         "512": 8.718267109148151,
@@ -3354,6 +3569,7 @@
         "512": 13.00165532384978,
         "full_window": 13.294909167469575
       },
+      "position_zero_exclusion_sensitivity": 9.27767840922909,
       "token_length_sensitivity": {
         "256": 6.08272117590961,
         "512": 7.156593561540349,
@@ -3381,6 +3597,7 @@
         "512": 13.140192630942074,
         "full_window": 13.849011148891153
       },
+      "position_zero_exclusion_sensitivity": 12.078626026983246,
       "token_length_sensitivity": {
         "256": 8.17062919737582,
         "512": 8.907456940913915,
@@ -3408,6 +3625,7 @@
         "512": 14.112335796080297,
         "full_window": 14.977533630075083
       },
+      "position_zero_exclusion_sensitivity": 9.529970405323574,
       "token_length_sensitivity": {
         "256": 6.693510027877803,
         "512": 7.265666485397926,
@@ -3435,6 +3653,7 @@
         "512": 25.955645438488812,
         "full_window": 29.870641936037362
       },
+      "position_zero_exclusion_sensitivity": 10.08272667965155,
       "token_length_sensitivity": {
         "256": 8.087842323195606,
         "512": 8.087843109762751,
@@ -3462,6 +3681,7 @@
         "512": 13.362970749776935,
         "full_window": 13.56705310682502
       },
+      "position_zero_exclusion_sensitivity": 8.956274456977429,
       "token_length_sensitivity": {
         "256": 6.262078330187371,
         "512": 7.512111937683727,
@@ -3489,6 +3709,7 @@
         "512": 13.387470687299018,
         "full_window": 13.788195262697542
       },
+      "position_zero_exclusion_sensitivity": 9.899430374786887,
       "token_length_sensitivity": {
         "256": 6.035549005408866,
         "512": 9.695216516480569,
@@ -3516,6 +3737,7 @@
         "512": 13.00584188447801,
         "full_window": 13.338862486336392
       },
+      "position_zero_exclusion_sensitivity": 7.171684383623942,
       "token_length_sensitivity": {
         "256": 5.6918016392571955,
         "512": 5.691802724168738,
@@ -3543,6 +3765,7 @@
         "512": 30.67380708467536,
         "full_window": 34.753356240349326
       },
+      "position_zero_exclusion_sensitivity": 14.635665035480336,
       "token_length_sensitivity": {
         "256": 8.171868963788796,
         "512": 10.31119102115196,
@@ -3570,6 +3793,7 @@
         "512": 13.173320881447896,
         "full_window": 13.475166896807737
       },
+      "position_zero_exclusion_sensitivity": 8.622377664563297,
       "token_length_sensitivity": {
         "256": 5.797348817103734,
         "512": 7.287654154826392,
@@ -3597,6 +3821,7 @@
         "512": 16.38289281610217,
         "full_window": 16.76058812345975
       },
+      "position_zero_exclusion_sensitivity": 12.723630849989366,
       "token_length_sensitivity": {
         "256": 8.890742695400695,
         "512": 11.259626003580088,
@@ -3624,6 +3849,7 @@
         "512": 9.25568538707902,
         "full_window": 10.185231276382636
       },
+      "position_zero_exclusion_sensitivity": 7.016763165690355,
       "token_length_sensitivity": {
         "256": 5.076906559410775,
         "512": 5.97740150086367,
@@ -3651,6 +3877,7 @@
         "512": 11.4251000477876,
         "full_window": 11.865819059618174
       },
+      "position_zero_exclusion_sensitivity": 8.531012085380052,
       "token_length_sensitivity": {
         "256": 6.245310270315116,
         "512": 7.394320251060863,
@@ -3678,6 +3905,7 @@
         "512": 11.509460213610865,
         "full_window": 11.755512925556152
       },
+      "position_zero_exclusion_sensitivity": 7.272765564555602,
       "token_length_sensitivity": {
         "256": 6.144410007042733,
         "512": 7.6036807133031505,
@@ -3705,6 +3933,7 @@
         "512": 16.560203297419307,
         "full_window": 17.478328608817833
       },
+      "position_zero_exclusion_sensitivity": 7.974374567382332,
       "token_length_sensitivity": {
         "256": 5.1264601754097345,
         "512": 6.952939568248059,
@@ -3732,6 +3961,7 @@
         "512": 10.2456859222792,
         "full_window": 10.733980590648258
       },
+      "position_zero_exclusion_sensitivity": 6.530868840527303,
       "token_length_sensitivity": {
         "256": 4.436845971020581,
         "512": 5.483719845635624,
@@ -3759,6 +3989,7 @@
         "512": 11.719737766059904,
         "full_window": 12.37052216537751
       },
+      "position_zero_exclusion_sensitivity": 9.705221345726372,
       "token_length_sensitivity": {
         "256": 6.402093463182698,
         "512": 8.738795199893282,
@@ -3786,6 +4017,7 @@
         "512": 11.172836026170964,
         "full_window": 11.433679877691437
       },
+      "position_zero_exclusion_sensitivity": 7.443931938685095,
       "token_length_sensitivity": {
         "256": 5.721416336678459,
         "512": 6.91873144274421,
@@ -3813,6 +4045,7 @@
         "512": 11.837080923134275,
         "full_window": 12.573180104737343
       },
+      "position_zero_exclusion_sensitivity": 8.53776783834731,
       "token_length_sensitivity": {
         "256": 6.502112267795014,
         "512": 7.868911962093222,
@@ -3840,6 +4073,7 @@
         "512": 15.15018819545635,
         "full_window": 16.58673237606599
       },
+      "position_zero_exclusion_sensitivity": 19.871683656336042,
       "token_length_sensitivity": {
         "256": 19.871683656336042,
         "512": 19.871683656336042,
@@ -3867,6 +4101,7 @@
         "512": 12.948069121596118,
         "full_window": 13.26725532444781
       },
+      "position_zero_exclusion_sensitivity": 8.032654418900208,
       "token_length_sensitivity": {
         "256": 6.956426599922146,
         "512": 7.6296603621962635,
@@ -3894,6 +4129,7 @@
         "512": 13.890530406533003,
         "full_window": 15.18508651771861
       },
+      "position_zero_exclusion_sensitivity": 11.659608879152602,
       "token_length_sensitivity": {
         "256": 7.474581842117074,
         "512": 9.871605969755322,
@@ -3921,6 +4157,7 @@
         "512": 14.741316527569795,
         "full_window": 16.539894504566163
       },
+      "position_zero_exclusion_sensitivity": 14.144803729562463,
       "token_length_sensitivity": {
         "256": 9.46915810039659,
         "512": 14.144803729562463,
@@ -5371,8 +5608,8 @@
     }
   ],
   "manifest": {
-    "computation_source_sha256": "3c8b3a397f5b32b827aff285a573b41ff9009f10d3da3c991d2d74a0514c8e04",
-    "configuration_sha256": "b5a62f8080927e9422fd434331dd10c76e658511b06632e09f028af822da951b",
+    "computation_source_sha256": "08494442935434d7a3571f1aba82e7af33da39e57f7e5d0f1838f377ca9cb1ce",
+    "configuration_sha256": "f64d8fb0127061b3007f8da7ffaf9bd6d471278900a46f6da356b36993354ac6",
     "dependency_versions": {
       "matplotlib": "3.11.2",
       "numpy": "2.4.6",
@@ -5382,7 +5619,7 @@
     },
     "determinism": {
       "absolute_tolerance": 1e-07,
-      "compared_array_count": 576,
+      "compared_array_count": 1440,
       "exact_match": true,
       "matches_within_tolerance": true,
       "max_absolute_difference": 0.0,
@@ -5402,7 +5639,49 @@
       "model_mode": "eval",
       "torch_thread_count": 1
     },
-    "source_revision": "f18419ea7825ccca0439be94f50529816b5ab6fb",
+    "source_revision": "223af28a217f4234c547c6343892caa4bdfdbfa7",
+    "standard_ebooks_revisions": {
+      "a-christmas-carol": {
+        "evidence_url": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "9fb240235d3dabebd7e8658c9b3e801c51dd1aae"
+      },
+      "adventures-sherlock-holmes": {
+        "evidence_url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "dff50e0e659e6bf997857627cfa01b49a4efcb91"
+      },
+      "adventures-tom-sawyer": {
+        "evidence_url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "3daf72f4d3c3dd7d68476dc77235be6ffcf20621"
+      },
+      "divine-comedy": {
+        "evidence_url": "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "44145f1165d9d6258ce6bee4723ac17475845ab5"
+      },
+      "frankenstein": {
+        "evidence_url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "52a3e09c21b3cebcb8eec129d274b8801a229147"
+      },
+      "leaves-of-grass": {
+        "evidence_url": "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "9d028a2eaaac508f78d0cbf8bf6bd45c76fd253f"
+      },
+      "plato-republic": {
+        "evidence_url": "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "da662ea580021700e6083f36604da5131fc53d9e"
+      },
+      "pride-and-prejudice": {
+        "evidence_url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+        "kind": "latest_linked_repository_commit_not_formal_release",
+        "revision": "a77a2dbbc0d11a17d6c68c581f17e26a65bd8168"
+      }
+    },
     "text_hashes": {
       "a-christmas-carol": "76c6772ce935f3c476189c5cd8f42eb7e4d11688b3e003ceeb69377a3f41ec42",
       "adventures-sherlock-holmes": "8872b81a803581159b2609b70638b7680d436907390ba561ca5ffed77bba2066",
@@ -5414,7 +5693,7 @@
       "pride-and-prejudice": "03e71e71ebd66ec7d7beba4670f49c32989c6b30b92897811edae45e9a837675"
     },
     "tokenizer_id": "openai-community/gpt2",
-    "wall_time_seconds": 599.794939
+    "wall_time_seconds": 835.071445
   },
   "paper": {
     "appendix": "A.2",
@@ -5483,6 +5762,15 @@
         "minimum": 4.921319202627493
       }
     },
+    "position_zero_exclusion_sensitivity": {
+      "confidence_interval": null,
+      "count": 144,
+      "interpretation": "descriptive across fixed heads; no confidence interval",
+      "maximum": 109.19085001997459,
+      "mean": 13.247751623505438,
+      "median": 10.399912995527895,
+      "minimum": 1.8157873864613956
+    },
     "sampling_rule": "deterministic fixed-corpus exception; no seed CI",
     "token_length_sensitivity": {
       "256": {
@@ -5525,7 +5813,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 542568,
       "raw_sha256": "f1c8c41bdb2707370ac1b2980db67c64809b594f485cb4678ebfa937ef63f762",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
       "source_url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+      "standard_ebooks_revision": "52a3e09c21b3cebcb8eec129d274b8801a229147",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "Frankenstein",
       "token_count": 98421,
       "tokenizer": "openai-community/gpt2"
@@ -5540,7 +5831,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 861844,
       "raw_sha256": "03e71e71ebd66ec7d7beba4670f49c32989c6b30b92897811edae45e9a837675",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
       "source_url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+      "standard_ebooks_revision": "a77a2dbbc0d11a17d6c68c581f17e26a65bd8168",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "Pride and Prejudice",
       "token_count": 159469,
       "tokenizer": "openai-community/gpt2"
@@ -5555,7 +5849,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 708015,
       "raw_sha256": "8872b81a803581159b2609b70638b7680d436907390ba561ca5ffed77bba2066",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
       "source_url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+      "standard_ebooks_revision": "dff50e0e659e6bf997857627cfa01b49a4efcb91",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "The Adventures of Sherlock Holmes",
       "token_count": 142067,
       "tokenizer": "openai-community/gpt2"
@@ -5570,7 +5867,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 252293,
       "raw_sha256": "76c6772ce935f3c476189c5cd8f42eb7e4d11688b3e003ceeb69377a3f41ec42",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
       "source_url": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+      "standard_ebooks_revision": "9fb240235d3dabebd7e8658c9b3e801c51dd1aae",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "A Christmas Carol",
       "token_count": 41856,
       "tokenizer": "openai-community/gpt2"
@@ -5585,7 +5885,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 518098,
       "raw_sha256": "22aa490c9ef0718875b5509a3e64fa01969c27a7cf97e7883eed380f9811bfc1",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer",
       "source_url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer",
+      "standard_ebooks_revision": "3daf72f4d3c3dd7d68476dc77235be6ffcf20621",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "The Adventures of Tom Sawyer",
       "token_count": 104243,
       "tokenizer": "openai-community/gpt2"
@@ -5600,7 +5903,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 1343671,
       "raw_sha256": "b61faa1bb7634b20460bce38cc2a0600d8eff5ce7f42eb01d25f0e6eab826cf0",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass",
       "source_url": "https://standardebooks.org/ebooks/walt-whitman/leaves-of-grass",
+      "standard_ebooks_revision": "9d028a2eaaac508f78d0cbf8bf6bd45c76fd253f",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "Leaves of Grass",
       "token_count": 187548,
       "tokenizer": "openai-community/gpt2"
@@ -5615,7 +5921,10 @@
       "model_token_count": 1024,
       "raw_byte_count": 1315045,
       "raw_sha256": "6c5817ee6ca6b42410f2574c9c3d7c28871a5724c9b78b465eccd81576a4d79d",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett",
       "source_url": "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett",
+      "standard_ebooks_revision": "da662ea580021700e6083f36604da5131fc53d9e",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "Republic",
       "token_count": 265183,
       "tokenizer": "openai-community/gpt2"
@@ -5630,10 +5939,105 @@
       "model_token_count": 1024,
       "raw_byte_count": 3180000,
       "raw_sha256": "701398259481206265fd02bb6b0ecd98f9ea0092de3c4a698835bd1b82bc1ff2",
+      "revision_evidence_url": "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow",
       "source_url": "https://standardebooks.org/ebooks/dante-alighieri/the-divine-comedy/henry-wadsworth-longfellow",
+      "standard_ebooks_revision": "44145f1165d9d6258ce6bee4723ac17475845ab5",
+      "standard_ebooks_revision_kind": "latest_linked_repository_commit_not_formal_release",
       "title": "The Divine Comedy",
       "token_count": 444960,
       "tokenizer": "openai-community/gpt2"
+    }
+  ],
+  "top10_argmax_positions": [
+    {
+      "effective_beta": 109.19085001997459,
+      "head": 11,
+      "key_token_position_0based": 826,
+      "layer": 4,
+      "query_token_position_0based": 827,
+      "text_id": "divine-comedy",
+      "text_title": "The Divine Comedy"
+    },
+    {
+      "effective_beta": 65.87514658592004,
+      "head": 3,
+      "key_token_position_0based": 1021,
+      "layer": 0,
+      "query_token_position_0based": 1021,
+      "text_id": "a-christmas-carol",
+      "text_title": "A Christmas Carol"
+    },
+    {
+      "effective_beta": 56.08632602437778,
+      "head": 2,
+      "key_token_position_0based": 935,
+      "layer": 2,
+      "query_token_position_0based": 936,
+      "text_id": "adventures-tom-sawyer",
+      "text_title": "The Adventures of Tom Sawyer"
+    },
+    {
+      "effective_beta": 45.728773552288,
+      "head": 7,
+      "key_token_position_0based": 1021,
+      "layer": 0,
+      "query_token_position_0based": 1021,
+      "text_id": "adventures-tom-sawyer",
+      "text_title": "The Adventures of Tom Sawyer"
+    },
+    {
+      "effective_beta": 39.31806333335746,
+      "head": 4,
+      "key_token_position_0based": 1021,
+      "layer": 0,
+      "query_token_position_0based": 1021,
+      "text_id": "adventures-tom-sawyer",
+      "text_title": "The Adventures of Tom Sawyer"
+    },
+    {
+      "effective_beta": 32.31395890047648,
+      "head": 1,
+      "key_token_position_0based": 1004,
+      "layer": 0,
+      "query_token_position_0based": 1023,
+      "text_id": "frankenstein",
+      "text_title": "Frankenstein"
+    },
+    {
+      "effective_beta": 32.14864879563193,
+      "head": 5,
+      "key_token_position_0based": 1022,
+      "layer": 2,
+      "query_token_position_0based": 1023,
+      "text_id": "leaves-of-grass",
+      "text_title": "Leaves of Grass"
+    },
+    {
+      "effective_beta": 30.93027220625969,
+      "head": 9,
+      "key_token_position_0based": 952,
+      "layer": 2,
+      "query_token_position_0based": 953,
+      "text_id": "adventures-sherlock-holmes",
+      "text_title": "The Adventures of Sherlock Holmes"
+    },
+    {
+      "effective_beta": 29.09193402872659,
+      "head": 3,
+      "key_token_position_0based": 971,
+      "layer": 2,
+      "query_token_position_0based": 972,
+      "text_id": "divine-comedy",
+      "text_title": "The Divine Comedy"
+    },
+    {
+      "effective_beta": 28.93023199463788,
+      "head": 4,
+      "key_token_position_0based": 909,
+      "layer": 2,
+      "query_token_position_0based": 910,
+      "text_id": "a-christmas-carol",
+      "text_title": "A Christmas Carol"
     }
   ]
 }

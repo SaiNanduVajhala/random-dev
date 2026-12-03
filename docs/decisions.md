@@ -44,13 +44,15 @@
 
 ## D-005 — Eq. 10 beta versus the FR11 reference anchor
 
-**Status:** Reviewed during M4; the FR11 beta derivation remains unresolved, and no fit change was made.
+**Status:** Reviewed during M4 and corrected during the M6 conditional follow-up; the FR11 beta derivation remains unresolved, and no headline fit change was made.
 
-**Observation:** The approved FR11 acceptance anchor gives a memory-optimal beta of about 35.5, but Appendix B.5 itself reports the memory-optimal radius `d*_Mem=5` and does not state that numerical beta. The script-generated `n=64, d=5` fit using the paper-specified default interval `0 <= d_v < d` differs from the project anchor. Treat this as an unresolved project-anchor discrepancy, not a direct contradiction of a numeric beta reported by the paper; the M3 JSON stores the fitted value and diagnostics.
+**Observation:** The project FR11 acceptance anchor is a memory-optimal beta of about 35.5. Appendix B.5 reports the memory-optimal radius `d*_Mem=5` but does not state that numerical beta. The generated default `n=64, d=5` Eq. 10 comparator is about 28.39; its exact value and diagnostics are in `results/m6_gpt2_beta.json` and `results/m3_beta_fit.json`. This is an unresolved project-anchor discrepancy, not a contradiction of a numerical beta reported by the paper.
 
-**Investigation:** An independently evaluated double sum for Eq. 2 agrees with the exact intersection counts used by M2 for distances `d_v=0..5`. An independent least-squares calculation agrees with the M3 Eq. 10 regression. The wider sensitivity range changes beta but does not match the reference exactly. Therefore, retain the paper's explicit default fit convention; do not tune the regression to the anchor. Clarify the FR11 beta derivation before using that value as an acceptance test.
+**Root cause and investigation:** The approximately 28.39-versus-35.5 comparator gap comes from the SDM Eq. 10 fit and the unresolved FR11/D-005 anchor derivation, not from the public-text corpus. The corpus affects the GPT-2 per-head measurements only; it cannot change the fixed analytic comparator. Independent Eq. 2 intersection counts and least-squares regression agree with the generated M3 fit. M6 records untuned alternative ranges `d_v < d`, `d_v <= d`, and `d_v <= 2d` as sensitivity diagnostics, while preserving `d_v < d` as the headline fit. Their generated values and the explicit comparison with the approximate project anchor are in the M6 JSON. No claim that GPT-2 effective beta is above or below an SDM-optimal beta is made until FR11 computes `beta_SNR` and `beta_CD`.
 
-**Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json`.
+**Decision:** Retain the paper's explicit default fit convention; do not tune the regression to the project anchor. Resolve the FR11 Eq. 25–27 derivation and beta conversions before making optimal-beta comparisons.
+
+**Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json` and `results/m6_gpt2_beta.json`.
 
 ## D-006 — Eq. 5 canonical cosine round-trip
 
@@ -94,6 +96,8 @@
 
 **Decision:** For each GPT-2 head and input text, compute the maximum positive signed, scaled pre-softmax query-key score over causal-valid token pairs using the Eq. 4 scale `1/sqrt(d_head)`. The primary cross-text statistic is the maximum of those per-text values, lower-bounded by zero; do not replace it with a maximum absolute score. Capture the packed Q/K/V output of each GPT-2 `c_attn` projection before attention softmax, respecting the model’s causal mask and standard scaling. The mean `||q_i|| * ||k_j|| / sqrt(d_head)` over causal pairs is reported only as a sensitivity check, never as the primary beta estimate. Compare the primary GPT-2 statistic only with the existing Eq. 10 default-fit SDM beta at `d*_Mem=5`; do not use private QK-Norm values or tune either quantity to force agreement.
 
+**Conditional diagnostics:** Record zero-based query/key token positions for the ten heads with the largest full-window primary maxima. Also compute a position-zero-exclusion diagnostic that omits every causal pair where either token position is zero. Label it sensitivity-only; it does not replace the Appendix A.2 primary statistic.
+
 **Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 4, Appendix A.2, and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). GPT-2 hook order and attention scaling are checked against the pinned Transformers v4.47.0 implementation; source URLs and revision metadata are in `docs/m6_research_notes.md`.
 
 ## D-010 — Deterministic M6 reporting and sensitivity protocol
@@ -106,6 +110,8 @@
 
 **Comparator and determinism:** Compare only with the existing, untuned Eq. 10 default-fit beta for `n=64`, `d*_Mem=5`. Run each length/text evaluation twice using the same pinned checkpoint and immutable token IDs. Record PyTorch/Transformers versions, model revision, float32, evaluation mode, CPU device, thread count, and all text hashes. Require exact equality or the declared `rtol=1e-6`, `atol=1e-7` tolerance; a failed check prevents result publication.
 
+**Fit-range sensitivity:** Generate a separate untuned Eq. 10 table for `d_v < d`, `d_v <= d`, and `d_v <= 2d`. The strict `d_v < d` fit remains the headline comparator. The table's comparison to the approximate project FR11 anchor is a fit diagnostic; it is not a claim that GPT-2 effective beta is above or below an SDM-optimal beta. Defer that direction-of-comparison until FR11 computes `beta_SNR` and `beta_CD`.
+
 **Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 4, Appendix A.2 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). The deterministic exception and sensitivity ranges are project reporting choices; they are not paper-reported confidence intervals.
 
 
@@ -114,6 +120,8 @@
 **Status:** Adopted for the M6 implementation after the configured Project Gutenberg sources became unavailable.
 
 **Decision:** Do not retry Gutenberg while its HTTP 503 `Retry-After` response remains in effect, and do not use mirrors or alternate URL forms to bypass that response. Use the verified Standard Ebooks reader pages listed in `configs/m6_gpt2.yaml` instead. Treat each Standard Ebooks landing page as the canonical `source_url` and its online reader as the `download_url`; parse text inside `<main>` while excluding `nav`, `script`, and `style`. Keep retrieval sequential with the configured delay, hash the fetched HTML bytes, and preserve the strict per-text GPT-2 token-count gate. The approved statistic, model revision, Eq. 10 comparator, and deterministic reporting protocol are unchanged.
+
+**Revision and cache provenance:** The checked Standard Ebooks title pages expose latest linked repository commit SHAs rather than semantic ebook release numbers. Store each exact commit, its identifier kind, and the official evidence URL; label the commit as a source revision, not a formal release. Pin the expected HTML response SHA-256 in the M6 config and generated manifest. An optional CLI `--cache-dir` uses local verified response bytes; `.m6-cache/` and ACL snapshots are ignored by Git. Hash-mismatch errors point to `--cache-dir` and do not silently accept changed inputs. See [`docs/m6_standard_ebooks_revisions.md`](m6_standard_ebooks_revisions.md).
 
 **Rights and scope:** Standard Ebooks describes the source texts as believed public domain in the United States, warns that status may differ elsewhere, and dedicates Standard Ebooks contributions under CC0. The project retains text hashes and metadata rather than republishing the fetched text. This record does not assert worldwide public-domain status.
 

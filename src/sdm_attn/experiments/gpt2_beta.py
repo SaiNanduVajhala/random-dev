@@ -97,17 +97,23 @@ class TextProvenance:
     body_character_count: int
     token_count: int
     model_token_count: int
+    standard_ebooks_revision: str
+    standard_ebooks_revision_kind: str
+    revision_evidence_url: str
     tokenizer: str
     model_revision: str
 
 
 @dataclass(frozen=True, slots=True)
 class HeadStatistics:
-    """Per-head maximum score and norm-product sum over causal token pairs."""
+    """Per-head Appendix A.2 score, argmax pair, and position-zero diagnostic."""
 
     max_positive_softmax_input: FloatArray
     norm_product_sum: FloatArray
     pair_count: int
+    argmax_query_position: NDArray[np.int64] | None = None
+    argmax_key_position: NDArray[np.int64] | None = None
+    max_positive_softmax_input_excluding_position_zero: FloatArray | None = None
 
     @property
     def mean_norm_product(self) -> FloatArray:
@@ -132,11 +138,22 @@ def compute_head_statistics(query: FloatArray, key: FloatArray) -> HeadStatistic
     causal = np.tril(np.ones((sequence_length, sequence_length), dtype=bool))
     scores[:, ~causal] = -np.inf
     maximum = np.maximum(0.0, scores.max(axis=(1, 2)))
+    flattened_argmax = scores.reshape(head_count, -1).argmax(axis=1)
+    argmax_query = (flattened_argmax // sequence_length).astype(np.int64)
+    argmax_key = (flattened_argmax % sequence_length).astype(np.int64)
+    scores[:, :, 0] = -np.inf
+    scores[:, 0, :] = -np.inf
+    zero_excluded_maximum = np.maximum(0.0, scores.max(axis=(1, 2)))
     query_norms = np.linalg.norm(query_array, axis=-1)
     key_prefix_norms = np.cumsum(np.linalg.norm(key_array, axis=-1), axis=0)
     norm_sums = np.sum(query_norms * key_prefix_norms, axis=0) / scale
     return HeadStatistics(
-        maximum, norm_sums, sequence_length * (sequence_length + 1) // 2
+        maximum,
+        norm_sums,
+        sequence_length * (sequence_length + 1) // 2,
+        argmax_query,
+        argmax_key,
+        zero_excluded_maximum,
     )
 
 
@@ -153,11 +170,62 @@ def aggregate_head_statistics(records: Sequence[HeadStatistics]) -> HeadStatisti
             raise ValueError("all text statistics must have a matching head count")
         if record.pair_count < 1:
             raise ValueError("each text statistic must contain a causal pair")
-    maxima = np.maximum.reduce(
-        [record.max_positive_softmax_input for record in records]
-    )
+    maximum_matrix = np.stack([record.max_positive_softmax_input for record in records])
+    selected_text = np.argmax(maximum_matrix, axis=0)
+    maxima = maximum_matrix.max(axis=0)
     sums = np.sum([record.norm_product_sum for record in records], axis=0)
-    return HeadStatistics(maxima, sums, sum(record.pair_count for record in records))
+    query_positions, key_positions = _aggregate_argmax_positions(records, selected_text)
+    diagnostic = _aggregate_position_zero_diagnostic(records, expected_shape)
+    return HeadStatistics(
+        maxima,
+        sums,
+        sum(record.pair_count for record in records),
+        query_positions,
+        key_positions,
+        diagnostic,
+    )
+
+
+def _aggregate_argmax_positions(
+    records: Sequence[HeadStatistics], selected_text: NDArray[np.int64]
+) -> tuple[NDArray[np.int64] | None, NDArray[np.int64] | None]:
+    """Carry Eq. 4 causal argmax coordinates from each maximizing text."""
+    queries = [record.argmax_query_position for record in records]
+    keys = [record.argmax_key_position for record in records]
+    values = (*queries, *keys)
+    if all(value is None for value in values):
+        return None, None
+    if any(value is None for value in values):
+        raise ValueError("all text statistics must provide argmax positions together")
+    query_matrix = np.stack([value for value in queries if value is not None])
+    key_matrix = np.stack([value for value in keys if value is not None])
+    if (
+        query_matrix.shape != key_matrix.shape
+        or query_matrix.shape[1:] != selected_text.shape
+    ):
+        raise ValueError("argmax position arrays must match the head count")
+    return (
+        np.take_along_axis(query_matrix, selected_text[None, :], axis=0)[0],
+        np.take_along_axis(key_matrix, selected_text[None, :], axis=0)[0],
+    )
+
+
+def _aggregate_position_zero_diagnostic(
+    records: Sequence[HeadStatistics], expected_shape: tuple[int, ...]
+) -> FloatArray | None:
+    """Take the Appendix A.2 maximum after excluding pairs with position zero."""
+    values = [
+        record.max_positive_softmax_input_excluding_position_zero for record in records
+    ]
+    if all(value is None for value in values):
+        return None
+    if any(value is None for value in values):
+        raise ValueError("all text statistics must provide position-zero diagnostics")
+    arrays = [value for value in values if value is not None]
+    if any(array.shape != expected_shape for array in arrays):
+        raise ValueError("position-zero diagnostic arrays must match the head count")
+    result: FloatArray = np.asarray(np.maximum.reduce(arrays), dtype=np.float64)
+    return result
 
 
 def validate_text_provenance(
@@ -211,6 +279,15 @@ def _validate_text_record(record: TextProvenance, context_limit: int) -> None:
         for character in record.model_revision.lower()
     ):
         raise ValueError("model revision must be a hexadecimal commit SHA")
+    if len(record.standard_ebooks_revision) != 40 or any(
+        character not in "0123456789abcdef"
+        for character in record.standard_ebooks_revision.lower()
+    ):
+        raise ValueError("Standard Ebooks revision must be a 40-character commit SHA")
+    if not record.standard_ebooks_revision_kind.strip():
+        raise ValueError("Standard Ebooks revision kind must be non-empty")
+    if not record.revision_evidence_url.startswith("https://"):
+        raise ValueError("Standard Ebooks revision evidence URL must use HTTPS")
 
 
 def extract_standard_ebooks_main_text(html: str) -> str:

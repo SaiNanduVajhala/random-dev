@@ -46,6 +46,12 @@ def _config_values() -> dict[str, Any]:
                     "https://standardebooks.org/ebooks/example/work-"
                     f"{index + 80}/text/single-page"
                 ),
+                "standard_ebooks_revision": f"{index + 1:040x}",
+                "standard_ebooks_revision_kind": "latest_linked_repository_commit",
+                "revision_evidence_url": (
+                    f"https://standardebooks.org/ebooks/example/work-{index + 80}"
+                ),
+                "expected_sha256": "a" * 64,
             }
             for index in range(8)
         ],
@@ -79,6 +85,11 @@ def _provenance_records() -> tuple[TextProvenance, ...]:
             model_token_count=800,
             tokenizer="openai-community/gpt2",
             model_revision=_REVISION,
+            standard_ebooks_revision=f"{index + 1:040x}",
+            standard_ebooks_revision_kind="latest_linked_repository_commit",
+            revision_evidence_url=(
+                f"https://standardebooks.org/ebooks/example/work-{index + 80}"
+            ),
         )
         for index in range(8)
     )
@@ -89,7 +100,18 @@ def _evaluation(value: float) -> dict[str, tuple[dict[int, HeadStatistics], ...]
     bundle: dict[str, tuple[dict[int, HeadStatistics], ...]] = {}
     for label in _LABELS:
         bundle[label] = tuple(
-            {0: HeadStatistics(np.array([value + index]), np.array([2.0 + index]), 3)}
+            {
+                0: HeadStatistics(
+                    max_positive_softmax_input=np.array([value + index]),
+                    norm_product_sum=np.array([2.0 + index]),
+                    pair_count=3,
+                    argmax_query_position=np.array([index], dtype=np.int64),
+                    argmax_key_position=np.array([index], dtype=np.int64),
+                    max_positive_softmax_input_excluding_position_zero=np.array(
+                        [value + index - 0.5]
+                    ),
+                )
+            }
             for index in range(8)
         )
     return bundle
@@ -174,10 +196,13 @@ def test_prepare_corpus_paces_requests_and_records_hashes_and_token_counts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Engineering preparation records exact bytes and full GPT-2 token counts."""
-    config = pipeline.load_m6_config_from_mapping(_config_values())
     delays: list[float] = []
     sources: list[str] = []
     raw = b"<html><body><main><article><p>The body.</p></article></main></body></html>"
+    values = _config_values()
+    for source in values["texts"]:
+        source["expected_sha256"] = hashlib.sha256(raw).hexdigest()
+    config = pipeline.load_m6_config_from_mapping(values)
 
     def fake_download(source: Any, _user_agent: str) -> tuple[bytes, str]:
         sources.append(source.identifier)
@@ -212,8 +237,11 @@ def test_prepare_corpus_rejects_exactly_700_tokens(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Engineering preparation enforces the strict more-than-700 requirement."""
-    config = pipeline.load_m6_config_from_mapping(_config_values())
     raw = b"<html><body><main><article><p>body</p></article></main></body></html>"
+    values = _config_values()
+    for source in values["texts"]:
+        source["expected_sha256"] = hashlib.sha256(raw).hexdigest()
+    config = pipeline.load_m6_config_from_mapping(values)
     monkeypatch.setattr(
         pipeline, "download_source", lambda *_args: (raw, "https://example.org/text")
     )
@@ -402,13 +430,19 @@ def test_build_payload_includes_m6_sensitivities_and_comparator() -> None:
     assert head["mean_norm_token_length_sensitivity"]["512"] == pytest.approx(
         44.0 / 24.0
     )
+    assert head["position_zero_exclusion_sensitivity"] == pytest.approx(7.5)
+    assert len(payload["top10_argmax_positions"]) == 1
+    assert payload["top10_argmax_positions"][0]["text_id"] == "87"
+    assert payload["top10_argmax_positions"][0]["query_token_position_0based"] == 7
     assert "leave_one_text_out_range" in head
     assert payload["comparison"]["sdm_beta"] == pytest.approx(fit_beta(64, 5).beta)
+    assert len(payload["comparison"]["fit_range_sensitivity"]) == 3
     assert payload["summaries"]["effective_beta"]["confidence_interval"] is None
     assert payload["summaries"]["mean_norm_token_length_sensitivity"]["256"][
         "mean"
     ] == pytest.approx(44.0 / 24.0)
-    assert payload["manifest"] == {**manifest, "determinism": determinism}
+    assert payload["manifest"]["determinism"] == determinism
+    assert len(payload["manifest"]["standard_ebooks_revisions"]) == 8
     assert len(payload["texts"]) == 8
 
 
@@ -432,7 +466,7 @@ def test_generate_m6_artifacts_writes_json_and_figure_from_saved_results(
     monkeypatch.setattr(
         pipeline,
         "prepare_corpus",
-        lambda *_args: (records, token_sequences),
+        lambda *_args, **_kwargs: (records, token_sequences),
     )
     monkeypatch.setattr(pipeline, "evaluate_token_windows", fake_evaluate)
     monkeypatch.setattr(pipeline, "_source_revision", lambda: "abc123")
@@ -466,7 +500,9 @@ def test_generate_m6_artifacts_stops_on_failed_determinism_check(
     monkeypatch.setattr(
         pipeline, "load_gpt2_runtime", lambda _config: (object(), object())
     )
-    monkeypatch.setattr(pipeline, "prepare_corpus", lambda *_args: (records, sequences))
+    monkeypatch.setattr(
+        pipeline, "prepare_corpus", lambda *_args, **_kwargs: (records, sequences)
+    )
     monkeypatch.setattr(
         pipeline, "evaluate_token_windows", lambda *_args, **_kwargs: next(passes)
     )
