@@ -41,3 +41,19 @@ These conventions implement Bricken and Pehlevan, *Attention Approximates Sparse
 
 
 For floating-point round trips, the inverse recognizes exact canonical values returned by the bipolar Eq. 5 mapper and returns their integer distance. For any other cosine value, including values immediately adjacent to a boundary, it applies the literal floor convention. This avoids adding a broad tolerance that would change the mapping for nearby continuous similarities.
+
+
+## Continuous SDM surface intersection
+
+For unit-L2 centers with angle `theta_v = arccos(u dot v)`, equal Hamming-radius read/write thresholds `d` map to equal cap half-angles `theta_1 = theta_2 = arccos(1 - 2d/n)`. Appendix B.3 defines the intersection surface area (Eq. 22) as `A_n = J_n(theta_min, theta_2, 1) + J_n(theta_v - theta_min, theta_1, 1)`, where `theta_min = arctan(cos(theta_1)/(cos(theta_2) sin(theta_v)) - 1/tan(theta_v))`.
+
+The paper’s cap-area term is `J_n(theta_a, theta_b, l2) = (pi^((n-1)/2)/Gamma((n-1)/2)) * l2^(n-1) * integral[theta_a, theta_b] sin(phi)^(n-2) * I_(1-(tan(theta_a)/tan(phi))^2)((n-2)/2, 1/2) dphi`, with `I_x` the regularized incomplete beta function. The desired quantity is hypersphere surface-area intersection, not volume intersection. The paper notes curvature can leave a positive continuous intersection beyond the binary cutoff `d_v > 2d`.
+
+Source: Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Appendix B.3, Eq. 22. [Paper text](https://arxiv.org/html/2111.05498v2).
+
+
+### Eq. 22 numerical and limiting conventions
+
+For equal cap radii, `theta_1 = theta_2 = theta`. For `0 < theta_v < pi`, the Eq. 22 expression for `theta_min` simplifies algebraically to `theta_v/2`, so the intersection is `2 J_n(theta_v/2, theta, 1)` when `theta <= pi/2`. Coincident centers use the spherical-cap area limit. Small caps with center separation at or beyond `2 theta` have zero surface-area intersection; a gap within eight floating-point ULPs of tangency is treated as zero. Caps larger than a hemisphere use the complement identity `S_(n-1) - 2 C_n(pi-theta) + I_small`, where `C_n` is the small excluded-cap area and `I_small` their intersection. These are geometric limiting identities, not changes to Eq. 22.
+
+Eq. 22’s incomplete-beta parameter `(n-2)/2` is zero at `n=2`; the implementation uses the exact circle-arc intersection limit there and rejects dimensions below two. The API requires unit-L2 centers and maps a shared radius `d` to cap cosine `1-2d/n` without discretizing the center cosine. It returns absolute surface area on the unit sphere. The gamma prefactor is evaluated in log space and the integrand is scaled for quadrature; however, absolute areas below float64’s representable range can underflow in sufficiently high dimensions.

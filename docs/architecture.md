@@ -58,7 +58,7 @@ A sourced golden check uses `n=1000, r=1,000,000, d=451, dv=0` and expects appro
 
 ### Continuous memory
 
-`sdm/continuous.py` implements Appendix B.3 Eq. 22: surface area shared by two hyperspherical caps for unit-L2 vectors. It does not use volume intersection. The paper notes that curvature allows this continuous intersection to remain nonzero at separations where binary ball intersection is zero (`dv > 2d`). Include a test of this distinction. Document stable evaluation and limiting behavior for coincident/antipodal vectors. The alternative cosine-to-discrete-Hamming route is a distinct labeled calculation.
+`sdm/continuous.py` implements Appendix B.3 Eq. 22 surface area for equal caps around unit-L2 centers; `continuous_intersection(query, pattern, radius)` validates rather than normalizes its vectors and maps shared radius `d` to cap cosine `1-2d/n`. The center cosine remains continuous and is not discretized. For equal caps, `theta_min=theta_v/2`; coincident centers use the cap-area limit, tangent/disjoint small caps return zero, and caps larger than a hemisphere use the complement identity. The `n=2` case uses a circle-arc limit because Eq. 22’s incomplete-beta parameter degenerates there; `n<2` is rejected. The API returns absolute unit-sphere surface area; this can underflow at sufficiently high dimensions. D-007 records these conventions. The M4 result generator writes `results/m4_continuous.json` and a figure comparing Eq. 22 area fraction with exact Eq. 2 binary-space fraction; these are normalized in separate ambient spaces and are not asserted to be equal. Continuous area can remain positive beyond the binary cutoff `d_v > 2d`.
 
 ### Attention and beta analysis
 

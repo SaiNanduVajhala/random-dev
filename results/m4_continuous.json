@@ -1,0 +1,230 @@
+{
+  "center_cosine_grid": "1 - 2*center_distance/dimension",
+  "center_distances": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "continuous_positive_beyond_binary_cutoff": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "dimension": 64,
+  "manifest": {
+    "configuration_sha256": "6a45cba51cbcbe5d681348891708c392f3c79d0575ad4e9aad1e6ec53d2203b4",
+    "dependency_versions": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1"
+    },
+    "python_version": "3.11.18",
+    "random_seed": null,
+    "randomness": "none; deterministic analytic calculation",
+    "source_revision": "c6412bc62af0494df108ae47cd85c2940228c0f7",
+    "wall_time_seconds": 0.152029
+  },
+  "paper": {
+    "equations": [
+      2,
+      22
+    ],
+    "title": "Attention Approximates Sparse Distributed Memory",
+    "url": "https://arxiv.org/html/2111.05498v2",
+    "version": "arXiv:2111.05498v2"
+  },
+  "radius": 5,
+  "samples": [
+    {
+      "binary_intersection_count": 8303633,
+      "binary_intersection_fraction": 4.5014084690611633e-13,
+      "center_cosine": 1.0,
+      "center_distance": 0,
+      "continuous_surface_area": 1.0974567603332063e-36,
+      "continuous_surface_fraction": 5.566513478464221e-19
+    },
+    {
+      "binary_intersection_count": 1274786,
+      "binary_intersection_fraction": 6.910628753270531e-14,
+      "center_cosine": 0.96875,
+      "center_distance": 1,
+      "continuous_surface_area": 1.1939836456307303e-37,
+      "continuous_surface_fraction": 6.056116556657205e-20
+    },
+    {
+      "binary_intersection_count": 1274786,
+      "binary_intersection_fraction": 6.910628753270531e-14,
+      "center_cosine": 0.9375,
+      "center_distance": 2,
+      "continuous_surface_area": 2.2910549152453888e-38,
+      "continuous_surface_fraction": 1.1620674751452693e-20
+    },
+    {
+      "binary_intersection_count": 231076,
+      "binary_intersection_fraction": 1.2526655060463021e-14,
+      "center_cosine": 0.90625,
+      "center_distance": 3,
+      "continuous_surface_area": 4.297901999487387e-39,
+      "continuous_surface_fraction": 2.1799792277921762e-21
+    },
+    {
+      "binary_intersection_count": 231076,
+      "binary_intersection_fraction": 1.2526655060463021e-14,
+      "center_cosine": 0.875,
+      "center_distance": 4,
+      "continuous_surface_area": 7.402766028890348e-40,
+      "continuous_surface_fraction": 3.7548264648917793e-22
+    },
+    {
+      "binary_intersection_count": 36022,
+      "binary_intersection_fraction": 1.952756532863642e-15,
+      "center_cosine": 0.84375,
+      "center_distance": 5,
+      "continuous_surface_area": 1.1293611165713884e-40,
+      "continuous_surface_fraction": 5.728338559360933e-23
+    },
+    {
+      "binary_intersection_count": 36022,
+      "binary_intersection_fraction": 1.952756532863642e-15,
+      "center_cosine": 0.8125,
+      "center_distance": 6,
+      "continuous_surface_area": 1.478496295552146e-41,
+      "continuous_surface_fraction": 7.499219882295549e-24
+    },
+    {
+      "binary_intersection_count": 4102,
+      "binary_intersection_fraction": 2.2236986557677696e-16,
+      "center_cosine": 0.78125,
+      "center_distance": 7,
+      "continuous_surface_area": 1.6052798513614852e-42,
+      "continuous_surface_fraction": 8.1422906599050755e-25
+    },
+    {
+      "binary_intersection_count": 4102,
+      "binary_intersection_fraction": 2.2236986557677696e-16,
+      "center_cosine": 0.75,
+      "center_distance": 8,
+      "continuous_surface_area": 1.3880923548614218e-43,
+      "continuous_surface_fraction": 7.040673566349209e-26
+    },
+    {
+      "binary_intersection_count": 252,
+      "binary_intersection_fraction": 1.3660947373317356e-17,
+      "center_cosine": 0.71875,
+      "center_distance": 9,
+      "continuous_surface_area": 9.083182595689051e-45,
+      "continuous_surface_fraction": 4.6071663298063205e-27
+    },
+    {
+      "binary_intersection_count": 252,
+      "binary_intersection_fraction": 1.3660947373317356e-17,
+      "center_cosine": 0.6875,
+      "center_distance": 10,
+      "continuous_surface_area": 4.205637996942415e-46,
+      "continuous_surface_fraction": 2.133181136759623e-28
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.65625,
+      "center_distance": 11,
+      "continuous_surface_area": 1.2568043117246988e-47,
+      "continuous_surface_fraction": 6.374755155623057e-30
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.625,
+      "center_distance": 12,
+      "continuous_surface_area": 2.125533375836274e-49,
+      "continuous_surface_fraction": 1.0781117409970522e-31
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.59375,
+      "center_distance": 13,
+      "continuous_surface_area": 1.668956828553637e-51,
+      "continuous_surface_fraction": 8.46527263479432e-34
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.5625,
+      "center_distance": 14,
+      "continuous_surface_area": 4.420723583012629e-54,
+      "continuous_surface_fraction": 2.2422767163904515e-36
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.53125,
+      "center_distance": 15,
+      "continuous_surface_area": 2.2414459723967086e-57,
+      "continuous_surface_fraction": 1.1369048574458078e-39
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.5,
+      "center_distance": 16,
+      "continuous_surface_area": 6.808938861663929e-62,
+      "continuous_surface_fraction": 3.4536258117343405e-44
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.46875,
+      "center_distance": 17,
+      "continuous_surface_area": 5.766559554576276e-69,
+      "continuous_surface_fraction": 2.924910816091696e-51
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.4375,
+      "center_distance": 18,
+      "continuous_surface_area": 3.177341140080075e-85,
+      "continuous_surface_fraction": 1.6116090329212268e-67
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.40625,
+      "center_distance": 19,
+      "continuous_surface_area": 0.0,
+      "continuous_surface_fraction": 0.0
+    },
+    {
+      "binary_intersection_count": 0,
+      "binary_intersection_fraction": 0.0,
+      "center_cosine": 0.375,
+      "center_distance": 20,
+      "continuous_surface_area": 0.0,
+      "continuous_surface_fraction": 0.0
+    }
+  ]
+}

@@ -46,9 +46,9 @@
 
 ## D-005 — Eq. 10 beta versus the FR11 reference anchor
 
-**Status:** Open for review during M3; no implementation change made.
+**Status:** Reviewed during M4; the FR11 beta derivation remains unresolved, and no fit change was made.
 
-**Observation:** The script-generated `n=64, d=5` beta from the paper-specified default interval `0 <= d_v < d` does not reproduce the separate FR11 memory-optimal beta reference of about 35.5. The M3 JSON stores the fitted value and diagnostics. Appendix B.5 identifies the memory-optimal radius as `d*_Mem=5`, but does not state a numerical beta value there.
+**Observation:** The approved FR11 acceptance anchor gives a memory-optimal beta of about 35.5, but Appendix B.5 itself reports the memory-optimal radius `d*_Mem=5` and does not state that numerical beta. The script-generated `n=64, d=5` fit using the paper-specified default interval `0 <= d_v < d` differs from the project anchor. Treat this as an unresolved project-anchor discrepancy, not a direct contradiction of a numeric beta reported by the paper; the M3 JSON stores the fitted value and diagnostics.
 
 **Investigation:** An independently evaluated double sum for Eq. 2 agrees with the exact intersection counts used by M2 for distances `d_v=0..5`. An independent least-squares calculation agrees with the M3 Eq. 10 regression. The wider sensitivity range changes beta but does not match the reference exactly. Therefore, retain the paper's explicit default fit convention; do not tune the regression to the anchor. Clarify the FR11 beta derivation before using that value as an acceptance test.
 
@@ -64,3 +64,14 @@
 **Regression coverage:** Round-trip every distance at dimensions 10 and 1000, and check that a representably larger non-canonical cosine still follows literal floor.
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eq. 5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+
+## D-007 — Stable evaluation of equal-radius Eq. 22
+
+**Status:** Accepted for M4.
+
+**Decision:** For the shared-radius API, use `theta_1 = theta_2 = theta = arccos(1 - 2d/n)`. The paper’s `theta_min` then simplifies to `theta_v/2` for non-endpoint center angles. Evaluate Eq. 22’s `J_n` integral for caps no larger than a hemisphere; use the complementary excluded-cap identity for larger caps. Use the coincident-center cap-area limit and return zero for tangent or disjoint small caps, treating an angular gap within eight floating-point ULPs of tangency as zero. At `n=2`, where Eq. 22’s incomplete-beta parameter is zero, use the exact circle-arc limit; reject `n<2`.
+
+**Numerical scope:** Inputs are unit-L2 centers and a shared radius in `[0,n]`; the function returns absolute surface area on the unit sphere. Gamma factors are evaluated in log space and the quadrature integrand is scaled. Absolute areas below float64’s representable range may underflow at sufficiently high dimensions; this is a limitation of the chosen absolute-area float API, not a paper result.
+
+**Paper basis:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Appendix B.3, Eq. 22, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
