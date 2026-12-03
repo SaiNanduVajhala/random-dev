@@ -44,8 +44,8 @@
     "python_version": "3.11.18",
     "random_seed": null,
     "randomness": "none; deterministic analytic calculation",
-    "source_revision": "c6412bc62af0494df108ae47cd85c2940228c0f7",
-    "wall_time_seconds": 0.152029
+    "source_revision": "8be3a551e2219e724efb156ff01dd4feee5fd249",
+    "wall_time_seconds": 0.162979
   },
   "paper": {
     "equations": [
