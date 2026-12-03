@@ -103,7 +103,7 @@ def test_memory_budget_rejects_oversized_memory_before_allocation() -> None:
 
 
 def test_memory_estimate_matches_packed_addresses_and_float_values() -> None:
-    assert estimate_memory_bytes(9, 10, 4) == 10 * (2 + 4 * 4)
+    assert estimate_memory_bytes(9, 10, 4) == 10 * (2 + 4 * 4 + 8)
 
 
 def test_memory_estimate_rejects_invalid_dimensions() -> None:
@@ -137,6 +137,15 @@ def test_read_with_no_active_neurons_returns_zeros() -> None:
     assert not np.any(memory.read_sum(query))
 
 
+def test_read_with_active_neurons_but_no_writes_returns_zeros() -> None:
+    memory = BinarySDM(8, 256, 2, np.random.default_rng(14))
+    query = np.zeros(8, dtype=np.uint8)
+    distances = np.count_nonzero(memory.neuron_addresses != query, axis=1)
+    assert np.any(distances <= memory.radius)
+
+    assert not np.any(memory.read(query))
+
+
 def test_radius_and_dimensions_are_validated() -> None:
     with pytest.raises(ValueError, match="radius"):
         BinarySDM(8, 20, 9, np.random.default_rng(1))
@@ -154,6 +163,34 @@ def test_binary_operations_reject_invalid_shapes() -> None:
         memory.read_sum(np.zeros(7))
     with pytest.raises(ValueError, match="configured dimension"):
         memory.read(np.zeros(7))
+
+
+def test_finite_read_matches_normalized_weighted_pointer_calculation() -> None:
+    memory = BinarySDM(4, 256, 1, np.random.default_rng(41), pointer_dimension=3)
+    query = np.array([0, 1, 0, 1], dtype=np.uint8)
+    patterns = [
+        (query, np.array([1, 0, 1], dtype=np.uint8)),
+        (query, np.array([0, 0, 0], dtype=np.uint8)),
+        (query, np.array([0, 0, 0], dtype=np.uint8)),
+    ]
+    neuron_addresses = memory.neuron_addresses
+    read_mask = np.count_nonzero(neuron_addresses != query, axis=1) <= memory.radius
+    pattern_weights: list[int] = []
+    weighted_pointer = np.zeros(3, dtype=np.float64)
+
+    for address, pointer in patterns:
+        write_mask = (
+            np.count_nonzero(neuron_addresses != address, axis=1) <= memory.radius
+        )
+        weight = int(np.count_nonzero(read_mask & write_mask))
+        pattern_weights.append(weight)
+        weighted_pointer += weight * pointer
+        memory.write(address, pointer)
+
+    total_weight = sum(pattern_weights)
+    expected = (weighted_pointer / total_weight > 0.5).astype(np.uint8)
+
+    np.testing.assert_array_equal(memory.read(query), expected)
 
 
 def test_sdm_rejects_zero_neurons_and_nonpositive_memory_budget() -> None:

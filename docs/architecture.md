@@ -48,7 +48,7 @@ Engineering functions for configuration, I/O and bookkeeping document that they 
 
 `sdm/binary.py` stores packed addresses and pointer sums for a practical finite neuron count `r`. Neuron addresses are sampled once at construction using an explicit seeded generator and remain fixed. Writes accumulate pointers at neurons within the write radius; reads collect/sum from neurons within the query’s read radius. This is Section 1.1, distinct from pattern-view Eq. 1. Apply an allocation preflight accounting for packed addresses and pointer storage. Pointers are binary vectors; a separate write/read radius is not in the M1 API.
 
-The M1 API returns raw sums through `read_sum`. `read` averages over read-active neurons and thresholds elementwise strictly above one half. It returns an all-zero vector when no neurons are active. This deterministic finite-sample convention is recorded as D-002; it remains distinct from the pattern-view normalization in Eq. 1.
+The M1 API returns raw sums through `read_sum`. Each write increments a per-neuron contribution counter. `read` divides the pointer sum by the total contribution count over read-active neurons, then thresholds elementwise strictly above one half. If the total count is zero, it returns an all-zero vector. The counter storage is included in the memory preflight. This finite-sample denominator is the contribution-count counterpart of Eq. 1’s sum of pattern weights and is recorded as D-002.
 
 ### Binary pattern view
 

@@ -39,7 +39,7 @@ def estimate_memory_bytes(
     neuron_count: int,
     pointer_dimension: int | None = None,
 ) -> int:
-    """Estimate address and pointer storage; no paper equation applies."""
+    """Estimate address, pointer, and count storage; no paper equation applies."""
     if dimension < 1:
         raise ValueError("dimension must be positive")
     if neuron_count < 1:
@@ -49,7 +49,9 @@ def estimate_memory_bytes(
         raise ValueError("pointer_dimension must be positive")
     address_bytes = (dimension + 7) // 8
     return neuron_count * (
-        address_bytes + value_dimension * np.dtype(np.float32).itemsize
+        address_bytes
+        + value_dimension * np.dtype(np.float32).itemsize
+        + np.dtype(np.uint64).itemsize
     )
 
 
@@ -57,8 +59,9 @@ class BinarySDM:
     """Finite random-address binary SDM (neuron-view write/read, paper Section 1.1).
 
     The constructor stores addresses as packed bits. Writes add binary pointers to
-    every neuron within the configured Hamming radius. Reads expose both raw sums
-    and a binary majority result. A read with no active neurons yields zeros.
+    every neuron within the configured Hamming radius and increment contribution
+    counts. Reads expose raw sums and a normalized binary result. A read with zero
+    total contributions yields zeros.
     """
 
     def __init__(
@@ -105,6 +108,7 @@ class BinarySDM:
         self._values = np.zeros(
             (neuron_count, self.pointer_dimension), dtype=np.float32
         )
+        self._contribution_counts = np.zeros(neuron_count, dtype=np.uint64)
 
     def _mask_unused_bits(self) -> None:
         """Clear packed padding bits; no paper equation applies."""
@@ -140,6 +144,7 @@ class BinarySDM:
             raise ValueError("pointer shape must match configured pointer_dimension")
         selected = self._within_radius(address_array)
         self._values[selected] += pointer_array.astype(np.float32)
+        self._contribution_counts[selected] += np.uint64(1)
         return int(np.count_nonzero(selected))
 
     def read_sum(self, query: NDArray[np.generic]) -> NDArray[np.float32]:
@@ -152,13 +157,16 @@ class BinarySDM:
         return np.asarray(total, dtype=np.float32)
 
     def read(self, query: NDArray[np.generic]) -> NDArray[np.uint8]:
-        """Average active neuron values and threshold at one half (Section 1.1 read)."""
+        """Normalize by stored contributions and threshold (Section 1.1 read)."""
         query_array = _validate_binary_vector(query, "query")
         if query_array.size != self.dimension:
             raise ValueError("query shape must match configured dimension")
         selected = self._within_radius(query_array)
-        active_count = int(np.count_nonzero(selected))
-        if active_count == 0:
+        contribution_count = int(
+            self._contribution_counts[selected].sum(dtype=np.uint64)
+        )
+        if contribution_count == 0:
             return np.zeros(self.pointer_dimension, dtype=np.uint8)
-        average = self._values[selected].mean(axis=0, dtype=np.float64)
-        return np.asarray(average > 0.5, dtype=np.uint8)
+        pointer_sum = self._values[selected].sum(axis=0, dtype=np.float64)
+        normalized = pointer_sum / contribution_count
+        return np.asarray(normalized > 0.5, dtype=np.uint8)
