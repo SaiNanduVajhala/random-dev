@@ -73,6 +73,7 @@ def test_render_readme_replaces_result_tables_and_is_idempotent(tmp_path: Path) 
     assert "| 11 | 1.000000e-05 | 0 |" in first_render
     assert "| 12 | 1.000000e-09 | 0 |" in first_render
     assert "intro" in first_render and "outro" in first_render
+    assert "docs/release_workflow.md" in first_render
 
 
 def test_render_readme_rejects_missing_result_markers(tmp_path: Path) -> None:

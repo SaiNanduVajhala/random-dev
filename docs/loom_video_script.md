@@ -2,7 +2,7 @@
 
 **Target Duration:** 8–9 minutes  
 **Format:** Loom (Screen Share + Camera Bubble)  
-**Companion Assets:** Interactive PPT deck (`Attention Approximates Sparse Distributed Memory`), `README.md`, `results/*.png`, and live terminal in `C:\dev\KanervaSDM`.  
+**Companion Assets:** Interactive PPT deck (`Attention Approximates Sparse Distributed Memory`), `README.md`, `results/*.png`, and live terminal at the repository root.  
 **Loom Recording Link (update after recording):** `[Placeholder — paste Loom URL here]`
 
 ---
@@ -74,7 +74,7 @@
 
 ## Segment 6 — Live Working-System Demonstration & Closing (7:05 – 8:30)
 
-**Screen Cue:** Switch to Terminal in `C:\dev\KanervaSDM` (or play the recorded demo clip `kanerva_sdm_working_demo.mp4`), running these four commands live:
+**Screen Cue:** Switch to Terminal at the repository root (or play the recorded demo clip `results/kanerva_sdm_working_demo.mp4`), running these four commands live:
 
 ```bash
 # 1. Validate smoke profile & run M7 smoke end-to-end offline

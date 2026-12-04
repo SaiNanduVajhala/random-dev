@@ -501,6 +501,12 @@ def _render_tables(results_directory: Path) -> str:
     m7_path = results_directory / "m7_correlated.json"
     if m7_path.is_file():
         sections.append(_render_m7_section(_load_json(m7_path)))
+    sections.append(
+        "#### Release packaging and offline CI/CD\n\n"
+        "Tag-triggered (`v*`) offline verification, wheel/sdist/results packaging, "
+        "`SHA256SUMS.txt` checksums, and `SOURCE_DATE_EPOCH` reproducibility notes "
+        "are documented in [`docs/release_workflow.md`](docs/release_workflow.md)."
+    )
     return "\n\n".join(sections)
 
 

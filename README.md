@@ -292,6 +292,10 @@ Capacity outcomes at exact-match threshold `>= 0.90` across 10 seeds (median, pe
 
 At `d=15, P=256, eta=0.1, rho=0.8`, exact pattern-view SDM exceeds attention by +10.6 pp (signed `acc_attn - acc_sdm` = -0.1058 [-0.1193, -0.0922]); this advantage is specific to untuned Eq. 10 default-fit (`0 <= d_v < d`) betas and is not claimed for correlation-tuned attention. Pre-stated H3 was falsified at `d=15` (mean L1 falls from 0.4014 at `rho=0` to 0.2761 at `rho=0.8`), while at `d=5` mean L1 rises from 0.0001 to 0.1059. Commit `8e47b8b` bundled the D-013 hypotheses and results together, so Git history cannot independently establish ordering; future hypotheses will be committed separately before running. See `docs/decisions.md` (D-013) for Appendix B.7.1 Figure 23 overlap and the post-hoc geometric explanation.
 
+#### Release packaging and offline CI/CD
+
+Tag-triggered (`v*`) offline verification, wheel/sdist/results packaging, `SHA256SUMS.txt` checksums, and `SOURCE_DATE_EPOCH` reproducibility notes are documented in [`docs/release_workflow.md`](docs/release_workflow.md).
+
 <!-- END GENERATED RESULT TABLES -->
 
 ### Generated figures
