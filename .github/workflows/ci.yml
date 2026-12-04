@@ -7,6 +7,11 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      SDM_OFFLINE_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,8 +20,12 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install project and quality dependencies
         run: uv sync --locked --extra test --extra quality --extra gpt2
-      - name: Test with coverage
+      - name: Run offline test suite with coverage (no model or ebook downloads)
         run: uv run pytest --cov=sdm_attn --cov-report=term-missing
+      - name: Run smoke profiles only (offline)
+        run: |
+          uv run sdm-attn validate --config configs/smoke.yaml
+          uv run python scripts/run_m7_correlated.py --config configs/m7_smoke.yaml --output /tmp/ci_m7_smoke.json --figure /tmp/ci_m7_smoke.png
       - name: Format check
         run: uv run ruff format --check src tests scripts
       - name: Lint

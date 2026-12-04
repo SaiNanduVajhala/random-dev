@@ -192,12 +192,20 @@ def render_m7_figure(json_path: Path, figure_path: Path) -> None:
     plt.close(figure)
 
 
-def generate_m7_artifacts(config_path: Path) -> tuple[Path, Path]:
+def generate_m7_artifacts(
+    config_path: Path,
+    output_override: Path | None = None,
+    figure_override: Path | None = None,
+) -> tuple[Path, Path]:
     """Run the configured M7 experiment and emit JSON and PNG artifacts."""
     config = load_m7_config(config_path)
     payload = run_m7_experiment(config)
-    json_path = _ROOT / config.output_json
-    figure_path = _ROOT / config.output_figure
+    json_path = (
+        output_override if output_override is not None else _ROOT / config.output_json
+    )
+    figure_path = (
+        figure_override if figure_override is not None else _ROOT / config.output_figure
+    )
     json_path.parent.mkdir(parents=True, exist_ok=True)
     figure_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(
@@ -217,8 +225,22 @@ def main() -> None:
         default=_ROOT / "configs" / "m7_full.yaml",
         help="path to validated M7 YAML configuration",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="optional override path for output JSON",
+    )
+    parser.add_argument(
+        "--figure",
+        type=Path,
+        default=None,
+        help="optional override path for output PNG",
+    )
     args = parser.parse_args()
-    json_path, figure_path = generate_m7_artifacts(args.config)
+    json_path, figure_path = generate_m7_artifacts(
+        args.config, output_override=args.output, figure_override=args.figure
+    )
     print(f"Generated {json_path}")
     print(f"Generated {figure_path}")
 

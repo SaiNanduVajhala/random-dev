@@ -203,6 +203,20 @@ def _render_fr11_section(fr11: dict[str, Any], m6: dict[str, Any] | None = None)
         f"{pt0['std_ci95_high']:.4g}], Eq. 25 {pt0['analytic_std_eq25']:.4g}).",
     ]
     blocks.append(" ".join(sim_text))
+    fig17 = fr11["canonical"]["fig17a_d451_diagnostic"]
+    table1_p = float(
+        fr11["paper"]["reference_anchors"]["attention_table1_printed_p_cd"]
+    )
+    exact_p = float(fr11["attention"]["summary"]["critical_distance"]["achieved_p"])
+    blocks.append(
+        "Open FR11 discrepancies (D-012): Figure 17(a) was **not reproduced** "
+        f"(paper caption critical distance={fig17['paper_caption_reference']} vs "
+        f"computed {fig17['critical_distance_random_p2']} under `random_p2` and "
+        f"{fig17['critical_distance_orthogonal_exact']} under `orthogonal_exact`). "
+        "The Attention `d*_CD=15` Table 1 parenthetical mismatch "
+        f"(paper printed `{table1_p:.3g}` vs exact binomial `{exact_p:.4g}`) "
+        "is recorded as unresolved rather than attributed to a paper typo."
+    )
     cmp = fr11.get("m6_gpt2_beta_comparison")
     if cmp is not None:
         blocks.append(_fr11_m6_comparison_block(fr11, cmp, m6))
@@ -273,7 +287,7 @@ def _m7_calibration_table(m7: dict[str, Any]) -> str:
 
 
 def _m7_hypothesis_table(m7: dict[str, Any]) -> str:
-    """Render M7 pre-registered D-013 hypothesis verdicts from JSON."""
+    """Render M7 pre-stated D-013 hypothesis verdicts from JSON."""
     hyp = m7["hypotheses"]
     entries: list[tuple[str, str, dict[str, Any]]] = [
         (
@@ -363,11 +377,14 @@ def _render_m7_section(m7: dict[str, Any]) -> str:
         f"{h2b_hi['mean']:+.4f} [{h2b_hi['lower']:+.4f}, {h2b_hi['upper']:+.4f}]); "
         "this advantage is specific to untuned Eq. 10 default-fit (`0 <= d_v < d`) "
         "betas and is not claimed for correlation-tuned attention. "
-        "Pre-registered H3 was falsified at `d=15` "
+        "Pre-stated H3 was falsified at `d=15` "
         f"(mean L1 falls from {l1_d15_lo['mean']:.4f} at `rho=0` to "
         f"{l1_d15_hi['mean']:.4f} at `rho=0.8`), while at `d=5` mean L1 rises "
-        f"from {l1_d5_lo['mean']:.4f} to {l1_d5_hi['mean']:.4f}; "
-        "see `docs/decisions.md` (D-013) for Appendix B.7 overlap and the "
+        f"from {l1_d5_lo['mean']:.4f} to {l1_d5_hi['mean']:.4f}. "
+        "Commit `8e47b8b` bundled the D-013 hypotheses and results together, "
+        "so Git history cannot independently establish ordering; future hypotheses "
+        "will be committed separately before running. "
+        "See `docs/decisions.md` (D-013) for Appendix B.7.1 Figure 23 overlap and the "
         "post-hoc geometric explanation."
     )
     return "\n\n".join(

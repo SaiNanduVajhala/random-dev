@@ -178,3 +178,7 @@ def test_render_readme_committed_results_tables_well_formed(tmp_path: Path) -> N
     assert "| H2b (d=15, eta=0.1 abs gap) | abs(gap(0.8)) - abs(gap(0.0)) > 0 |" in body
     assert "specific to untuned Eq. 10 default-fit" in body
     assert "rc=" in body and "bg=" in body and "med:" in body
+    assert "Figure 17(a) was **not reproduced**" in body
+    assert "recorded as unresolved rather than attributed to a paper typo" in body
+    assert "pre-registered" not in body.lower()
+    assert "8e47b8b" in body

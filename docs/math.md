@@ -103,4 +103,4 @@ To compare attention weights directly against Eq. 1/2 pattern-view weights on th
 
 evaluated over queries whose total Eq. 2 intersection weight is strictly positive (recording the zero-weight query fraction separately). This diagnostic isolates how closely untuned Eq. 10 softmax weights track Eq. 1 normalized Hamming-ball intersections as correlated distractors enter `[0, 2d]`.
 
-Generated M7 results and figure are in [`results/m7_correlated.json`](../results/m7_correlated.json) and [`results/m7_correlated.png`](../results/m7_correlated.png), with pre-registered hypotheses and outcomes in [D-013](decisions.md).
+Generated M7 results and figure are in [`results/m7_correlated.json`](../results/m7_correlated.json) and [`results/m7_correlated.png`](../results/m7_correlated.png), with pre-stated hypotheses and outcomes in [D-013](decisions.md).

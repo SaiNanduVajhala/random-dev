@@ -43,7 +43,7 @@ Add a paper-derived expected-intersection golden check for `n=1000, r=1,000,000,
 - **M4 — Continuous SDM:** hyperspherical-cap intersection implementation and tests.
 - **M5 — Retrieval and capacity:** seeded benchmarks, generated JSON/figures and uncertainty intervals.
 - **M6 — GPT-2 beta:** bounded GPT-2 small analysis using the text protocol above; compare only against SDM-optimal beta and include sensitivity statistic.
-- **M7 — Original extension:** choose one option, state a pre-registered hypothesis and analysis plan in `docs/decisions.md`, then obtain explicit approval before implementation.
+- **M7 — Original extension:** choose one option, write a pre-stated hypothesis and analysis plan in `docs/decisions.md` (committed separately before running future experiments), then obtain explicit approval before implementation.
 - **M8 — Release:** generated README results table, limitations, reproducibility instructions, docs/results and interview notes. Attribute biological interpretations to the paper rather than claiming this project tested them.
 
 At each milestone, finish tests, lint/type checks, docs and generated outputs as applicable, commit, report, and stop until the user approves the next milestone.
