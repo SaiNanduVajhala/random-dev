@@ -85,3 +85,22 @@ For the critical-distance objective, Eq. 25 gives fidelity `f = Phi(SNR(d_v))`, 
 Generated FR11 results and diagnostics are in [`results/fr11_optimal_d.json`](../results/fr11_optimal_d.json), with the figure at [`results/fr11_optimal_d.png`](../results/fr11_optimal_d.png). D-005 and D-012 record the investigated differences from the paper's Figure 7/17(a) references and from the project's approximate memory-beta anchor; the generated values are not tuned to force agreement.
 
 Source: Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Appendix B.4 (Eqs. 25–27) and Appendix B.5 (optimal-radius derivations and Eq. 28), [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
+
+
+## Correlated-pattern extension (M7, D-013)
+
+The paper's optimal-radius and SNR analyses assume independent, uniformly random binary addresses where non-target patterns concentrate near Hamming distance `n/2`. To test controlled violation of that assumption, M7 generates `K` balanced latent Gaussian clusters in `R^n`: each cluster prototype is `u_k ~ N(0, I_n)`, and each member `mu` in cluster `k` draws independent `eps_mu ~ N(0, I_n)` to form `z_mu = sqrt(rho) * u_k + sqrt(1 - rho) * eps_mu` with binary vector `x_mu = (z_mu >= 0)` (bipolar `2*x_mu - 1` for Eq. 4 attention).
+
+For any two distinct patterns in the same cluster and any coordinate `i`, `(z_{mu,i}, z_{nu,i})` is standard bivariate normal with correlation `rho`, so each bit has exact marginal `P(x_{mu,i} = 1) = 1/2`. By Sheppard's orthant theorem, the per-coordinate disagreement probability is `P(x_{mu,i} != x_{nu,i}) = arccos(rho) / pi`, giving the exact expected intracluster Hamming distance
+
+`E[d_H(x_mu, x_nu)] = n * arccos(rho) / pi`,
+
+while distinct intercluster patterns remain independent with `E[d_H] = n / 2`.
+
+To compare attention weights directly against Eq. 1/2 pattern-view weights on the same queries, M7 computes per-query L1 weight discrepancy
+
+`L1(q) = sum_{mu=1}^P |w_attn(q, mu) - w_sdm(q, mu)|`,
+
+evaluated over queries whose total Eq. 2 intersection weight is strictly positive (recording the zero-weight query fraction separately). This diagnostic isolates how closely untuned Eq. 10 softmax weights track Eq. 1 normalized Hamming-ball intersections as correlated distractors enter `[0, 2d]`.
+
+Generated M7 results and figure are in [`results/m7_correlated.json`](../results/m7_correlated.json) and [`results/m7_correlated.png`](../results/m7_correlated.png), with pre-registered hypotheses and outcomes in [D-013](decisions.md).

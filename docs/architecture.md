@@ -31,6 +31,7 @@ src/sdm_attn/
     runner.py          pilot/full execution, diagnostics, and provenance
     gpt2_beta.py       GPT-2 small effective beta using Appendix A.2 primary statistic and sensitivity
     gpt2_pipeline.py   M6 corpus retrieval, pinned-model orchestration, sensitivities, and artifacts
+    correlated.py      M7 latent Gaussian correlated-pattern generator, Sheppard checks, and D-013 runner
   utils/
     seeding.py         deterministic generator construction
     config.py          YAML loading and validation into dataclasses
@@ -38,7 +39,7 @@ src/sdm_attn/
     metrics.py         common metric and interval helpers
     logging.py         standard logging setup
   cli.py               Typer commands
-configs/               smoke.yaml, pilot.yaml, full.yaml
+configs/               smoke.yaml, pilot.yaml, full.yaml, m6_gpt2.yaml, m7_smoke.yaml, m7_full.yaml
 results/               generated output; large files ignored by Git
 tests/                  unit/, property/, integration/, golden/
 docs/
@@ -76,6 +77,8 @@ A sourced golden check uses `n=1000, r=1,000,000, d=451, dv=0` and expects appro
 
 `experiments/retrieval.py` defines pattern generation, paired query corruption, convergence policy and metrics. It records data distribution and whether address equals pointer. `capacity.py` evaluates configured grid points and reports the largest point meeting the success criterion without interpolation.
 
+`experiments/correlated.py` implements the pre-registered M7 extension (D-013): balanced latent-Gaussian sign-projection correlated binary datasets, Sheppard analytic `n * arccos(rho) / pi` calibration checks, paired Eq. 1/2 pattern-view vs Eq. 4 attention and finite `BinarySDM` evaluation under untuned Eq. 10 betas, per-query L1 weight discrepancy, D-008 right-censored capacity summaries, and paired Student-t 95% CI tests for H1, H2a, H2b, and H3.
+
 `gpt2_beta.py` extracts pre-softmax Q/K from each GPT-2 `c_attn` projection and computes the positive signed, Eq. 4-scaled maximum over causal pairs; it does not take an absolute score. `gpt2_pipeline.py` validates and sequentially retrieves at least eight diverse public texts, records provenance and hashes, and orchestrates the pinned GPT-2 small CPU run. The primary per-head maximum and sensitivity-only causal-pair mean `||q_i||_2 * ||k_j||_2 / sqrt(d_head)` are both recomputed for the 256-token, 512-token, and full-context prefixes. Leave-one-text-out results are descriptive min/max ranges, not confidence intervals. The only comparison is the untuned Eq. 10 default-fit beta at `n=64`, `d*_Mem=5`; private Query-Key-Normalized values are not included. GPT-2 large remains outside the approved milestone.
 
 ### Reporting and provenance
@@ -94,7 +97,7 @@ Unit tests cover public APIs and boundaries, including zero/max radii, one patte
 
 The analytic path can support theoretical settings such as `r=2^64` without allocating those neurons. The finite path uses practical memory limits with preflight estimates. Full grids must be estimated before execution to meet the CPU/time constraints and include settings where the approximation is expected to degrade. GPT-2 analysis requires accessible pinned weights and a bounded CPU workload.
 
-Milestones proceed one at a time. M1–M6 and FR11 are implemented and validated: M5 pilot/full outputs live in `results/m5_pilot.json` and `results/m5_full.json` (D-008), M6 deterministic GPT-2 small outputs live in `results/m6_gpt2_beta.json` and `results/m6_gpt2_beta.png` (D-009–D-011), and FR11 optimal-radius, D-001 simulation, and M6 comparison outputs live in `results/fr11_optimal_d.json` and `results/fr11_optimal_d.png` (D-005, D-012). Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then report and wait for separate approval before the next milestone. M7 requires a pre-stated, approved hypothesis and analysis plan.
+Milestones proceed one at a time. M1–M7 and FR11 are implemented and validated: M5 pilot/full outputs live in `results/m5_pilot.json` and `results/m5_full.json` (D-008), M6 deterministic GPT-2 small outputs live in `results/m6_gpt2_beta.json` and `results/m6_gpt2_beta.png` (D-009–D-011), FR11 optimal-radius, D-001 simulation, and M6 comparison outputs live in `results/fr11_optimal_d.json` and `results/fr11_optimal_d.png` (D-005, D-012), and M7 correlated-pattern extension outputs live in `results/m7_correlated.json` and `results/m7_correlated.png` (D-013). Finish tests, lint/type checks, documentation, and generated outputs for each approved milestone, then report and wait for separate approval before the next milestone.
 
 ## References
 
