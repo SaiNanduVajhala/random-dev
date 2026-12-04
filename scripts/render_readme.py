@@ -179,7 +179,7 @@ def _fr11_optimal_table(fr11: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
-def _render_fr11_section(fr11: dict[str, Any]) -> str:
+def _render_fr11_section(fr11: dict[str, Any], m6: dict[str, Any] | None = None) -> str:
     """Build README FR11 optimal-radius and M6 comparison tables from JSON."""
     blocks = [
         "#### FR11 optimal Hamming radii and Eq. 10 beta references",
@@ -205,22 +205,50 @@ def _render_fr11_section(fr11: dict[str, Any]) -> str:
     blocks.append(" ".join(sim_text))
     cmp = fr11.get("m6_gpt2_beta_comparison")
     if cmp is not None:
-        comp_text = [
-            f"M6 GPT-2 small vs FR11 Eq. 10 betas "
-            f"(`beta_CD={cmp['beta_cd_eq10']:.4g}`, "
-            f"`beta_SNR={cmp['beta_snr_eq10']:.4g}`, "
-            f"`beta_Mem={cmp['beta_mem_eq10']:.4g}`):",
-            f"GPT-2 primary mean={cmp['gpt2_primary_mean']:.4g}, "
-            f"median={cmp['gpt2_primary_median']:.4g};",
-            f"{cmp['heads_below_beta_cd']}/{cmp['head_count']} heads < beta_CD,",
-            f"{cmp['heads_between_beta_cd_and_beta_snr']}/{cmp['head_count']} "
-            "in [beta_CD, beta_SNR],",
-            f"{cmp['heads_between_beta_snr_and_beta_mem']}/{cmp['head_count']} "
-            "in (beta_SNR, beta_Mem],",
-            f"{cmp['heads_above_beta_mem']}/{cmp['head_count']} heads > beta_Mem.",
-        ]
-        blocks.append(" ".join(comp_text))
+        blocks.append(_fr11_m6_comparison_block(fr11, cmp, m6))
     return "\n\n".join(blocks)
+
+
+def _fr11_m6_comparison_block(
+    fr11: dict[str, Any],
+    cmp: dict[str, Any],
+    m6: dict[str, Any] | None = None,
+) -> str:
+    """Render GPT-2 small vs FR11 beta buckets (untuned 28.39 and Fig. 7 35.5)."""
+    b_cd = float(cmp["beta_cd_eq10"])
+    b_snr = float(cmp["beta_snr_eq10"])
+    b_mem = float(cmp["beta_mem_eq10"])
+    n_heads = int(cmp["head_count"])
+    intro = (
+        "GPT-2 small primary effective betas are empirical lower-bound estimates "
+        "conditioned on the selected public texts "
+        f"(mean={cmp['gpt2_primary_mean']:.4g}, "
+        f"median={cmp['gpt2_primary_median']:.4g}; "
+        f"`beta_CD={b_cd:.4g}`, `beta_SNR={b_snr:.4g}`):"
+    )
+    rows = [
+        "| beta_Mem comparator | < beta_CD | [beta_CD, beta_SNR] "
+        "| (beta_SNR, beta_Mem] | > beta_Mem |",
+        "|---|---:|---:|---:|---:|",
+        f"| Untuned Eq. 10 (`beta_Mem={b_mem:.4g}`, `d_v < d`) "
+        f"| {cmp['heads_below_beta_cd']}/{n_heads} "
+        f"| {cmp['heads_between_beta_cd_and_beta_snr']}/{n_heads} "
+        f"| {cmp['heads_between_beta_snr_and_beta_mem']}/{n_heads} "
+        f"| {cmp['heads_above_beta_mem']}/{n_heads} (> {b_mem:.4g}) |",
+    ]
+    anchor = float(fr11["paper"]["reference_anchors"]["figure7_beta_mem"])
+    if m6 is not None and "heads" in m6:
+        vals = [float(h["effective_beta"]) for h in m6["heads"]]
+        lt_cd = sum(v < b_cd for v in vals)
+        cd_snr = sum(b_cd <= v <= b_snr for v in vals)
+        snr_mem = sum(b_snr < v <= anchor for v in vals)
+        gt_mem = sum(v > anchor for v in vals)
+        rows.append(
+            f"| Paper Fig. 7 anchor (`beta_Mem={anchor:.4g}`, D-005) "
+            f"| {lt_cd}/{len(vals)} | {cd_snr}/{len(vals)} "
+            f"| {snr_mem}/{len(vals)} | {gt_mem}/{len(vals)} (> {anchor:.4g}) |"
+        )
+    return "\n\n".join([intro, "\n".join(rows)])
 
 
 def _m7_calibration_table(m7: dict[str, Any]) -> str:
@@ -257,7 +285,11 @@ def _m7_hypothesis_table(m7: dict[str, Any]) -> str:
         ("H1 (finite_sdm_d22)", "acc(0.8) - acc(0.0) < 0", hyp["H1"]["finite_sdm_d22"]),
         ("H1 (attention_d22)", "acc(0.8) - acc(0.0) < 0", hyp["H1"]["attention_d22"]),
         ("H2a (d=5, eta=0.2 DiD)", "gap(0.8) - gap(0.0) < 0", hyp["H2a"]),
-        ("H2b (d=15, eta=0.1 |gap|)", "|gap(0.8)| - |gap(0.0)| > 0", hyp["H2b"]),
+        (
+            "H2b (d=15, eta=0.1 abs gap)",
+            "abs(gap(0.8)) - abs(gap(0.0)) > 0",
+            hyp["H2b"],
+        ),
         ("H3 (d=15, eta=0.1 L1)", "L1(0.8) - L1(0.0) > 0", hyp["H3"]),
     ]
     rows = [
@@ -274,28 +306,82 @@ def _m7_hypothesis_table(m7: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def _capacity_median_label(labels: list[str], order: list[str]) -> str:
+    """Compute exact order-statistic median label on the discrete capacity grid."""
+    ranks = sorted(order.index(lbl) for lbl in labels)
+    n = len(ranks)
+    lo_lbl = order[ranks[(n - 1) // 2]]
+    hi_lbl = order[ranks[n // 2]]
+    if lo_lbl == hi_lbl:
+        return lo_lbl
+    if lo_lbl.isdigit() and hi_lbl.isdigit():
+        mid = (int(lo_lbl) + int(hi_lbl)) / 2
+        return f"{int(mid)}" if mid.is_integer() else f"{mid:.1f}"
+    return f"{lo_lbl}/{hi_lbl}"
+
+
+def _format_capacity_cell(entry: dict[str, Any], order: list[str]) -> str:
+    """Format median, per-grid-point counts, and censored counts for one cell."""
+    labels = [str(lbl) for lbl in entry["seed_labels"]]
+    med = _capacity_median_label(labels, order)
+    counts = [f"{lbl}:{labels.count(lbl)}" for lbl in order if lbl in labels]
+    rc = int(entry["right_censored_count"])
+    bg = int(entry["below_grid_count"])
+    return f"med: {med} ({', '.join(counts)}; rc={rc}, bg={bg})"
+
+
+def _m7_capacity_table(m7: dict[str, Any]) -> str:
+    """Render M7 D-008 capacity counts, medians, and censoring by method and rho."""
+    grid = [int(p) for p in m7["config"]["pattern_counts"]]
+    order = [f"<{grid[0]}", *[str(p) for p in grid], f">={grid[-1]}"]
+    rhos = [format(float(r), ".12g") for r in m7["config"]["correlations"]]
+    methods = list(m7["capacity_outcomes"][rhos[0]]["0.1"].keys())
+    header = "| eta | Method | " + " | ".join(f"rho={r}" for r in rhos) + " |"
+    sep = "|---|---|" + "|".join("---" for _ in rhos) + "|"
+    rows = [header, sep]
+    for eta in [format(float(e), ".12g") for e in m7["config"]["eta_values"]]:
+        for method in methods:
+            cells = [
+                _format_capacity_cell(m7["capacity_outcomes"][r][eta][method], order)
+                for r in rhos
+            ]
+            rows.append(f"| {eta} | {method} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
 def _render_m7_section(m7: dict[str, Any]) -> str:
     """Build README M7 correlated-pattern summary exclusively from JSON."""
     l1_d5_lo = m7["weight_l1_curves"]["0"]["0.1"]["5"]["256"]["mean_l1_ci"]
     l1_d5_hi = m7["weight_l1_curves"]["0.8"]["0.1"]["5"]["256"]["mean_l1_ci"]
     l1_d15_lo = m7["weight_l1_curves"]["0"]["0.1"]["15"]["256"]["mean_l1_ci"]
     l1_d15_hi = m7["weight_l1_curves"]["0.8"]["0.1"]["15"]["256"]["mean_l1_ci"]
+    h2b_hi = m7["hypotheses"]["H2b"]["signed_gap_at_rho_high"]
+    sdm_edge_pp = -100.0 * float(h2b_hi["mean"])
     note = (
+        f"At `d=15, P=256, eta=0.1, rho=0.8`, exact pattern-view SDM exceeds "
+        f"attention by +{sdm_edge_pp:.1f} pp (signed `acc_attn - acc_sdm` = "
+        f"{h2b_hi['mean']:+.4f} [{h2b_hi['lower']:+.4f}, {h2b_hi['upper']:+.4f}]); "
+        "this advantage is specific to untuned Eq. 10 default-fit (`0 <= d_v < d`) "
+        "betas and is not claimed for correlation-tuned attention. "
         "Pre-registered H3 was falsified at `d=15` "
         f"(mean L1 falls from {l1_d15_lo['mean']:.4f} at `rho=0` to "
         f"{l1_d15_hi['mean']:.4f} at `rho=0.8`), while at `d=5` mean L1 rises "
         f"from {l1_d5_lo['mean']:.4f} to {l1_d5_hi['mean']:.4f}; "
-        "see `docs/decisions.md` (D-013) for the post-hoc geometric explanation "
-        "and full D-008 right-censored capacity tables in `results/m7_correlated.json`."
+        "see `docs/decisions.md` (D-013) for Appendix B.7 overlap and the "
+        "post-hoc geometric explanation."
     )
     return "\n\n".join(
         [
-            "#### M7 correlated-pattern extension (D-013)",
+            "#### M7 parametric binary correlated-pattern extension (D-013)",
             "Generated by `python scripts/run_m7_correlated.py --config "
             "configs/m7_full.yaml` (`results/m7_correlated.json`, "
-            f"10 seeds, {m7['manifest']['wall_time_seconds']:.1f}s CPU).",
+            f"10 seeds, {m7['manifest']['wall_time_seconds']:.1f}s CPU). "
+            "Complements the paper's Appendix B.7 real-image correlated experiments.",
             _m7_calibration_table(m7),
             _m7_hypothesis_table(m7),
+            "Capacity outcomes at exact-match threshold `>= 0.90` across 10 seeds "
+            "(median, per-grid-point counts, right-censored `rc`, below-grid `bg`):",
+            _m7_capacity_table(m7),
             note,
         ]
     )
@@ -315,11 +401,13 @@ def _render_tables(results_directory: Path) -> str:
         "The M3 beta-anchor discrepancy is documented in `docs/decisions.md`.",
     ]
     m6_path = results_directory / "m6_gpt2_beta.json"
+    m6_data: dict[str, Any] | None = None
     if m6_path.is_file():
-        sections.append(_render_m6_section(_load_json(m6_path)))
+        m6_data = _load_json(m6_path)
+        sections.append(_render_m6_section(m6_data))
     fr11_path = results_directory / "fr11_optimal_d.json"
     if fr11_path.is_file():
-        sections.append(_render_fr11_section(_load_json(fr11_path)))
+        sections.append(_render_fr11_section(_load_json(fr11_path), m6_data))
     m7_path = results_directory / "m7_correlated.json"
     if m7_path.is_file():
         sections.append(_render_m7_section(_load_json(m7_path)))

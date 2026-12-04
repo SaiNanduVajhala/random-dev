@@ -146,3 +146,35 @@ def test_render_readme_includes_m6_json_summaries(tmp_path: Path) -> None:
     assert "rounds to the project ~35.5 anchor" in rendered
     assert "empirical lower-bound estimate conditioned" in rendered
     assert "ranges, not confidence intervals" in rendered
+
+
+def test_render_readme_committed_results_tables_well_formed(tmp_path: Path) -> None:
+    """Committed results render well-formed FR11 (28.39/35.5) and M7 tables."""
+    root = Path(__file__).resolve().parents[2]
+    readme_copy = tmp_path / "README.md"
+    readme_copy.write_text(
+        f"head\n{START_MARKER}\nold\n{END_MARKER}\ntail\n", encoding="utf-8"
+    )
+    render_readme(readme_copy, root / "results")
+    body = readme_copy.read_text(encoding="utf-8")
+
+    in_table = False
+    expected_pipes = 0
+    for line in body.splitlines():
+        if line.startswith("|"):
+            if not in_table:
+                in_table = True
+                expected_pipes = line.count("|")
+            else:
+                assert line.count("|") == expected_pipes, f"Malformed row: {line}"
+        else:
+            in_table = False
+
+    assert "empirical lower-bound estimates" in body
+    assert "Untuned Eq. 10 (`beta_Mem=28.39`" in body
+    assert "Paper Fig. 7 anchor (`beta_Mem=35.5`" in body
+    assert "10/144 (> 28.39)" in body
+    assert "5/144 (> 35.5)" in body
+    assert "| H2b (d=15, eta=0.1 abs gap) | abs(gap(0.8)) - abs(gap(0.0)) > 0 |" in body
+    assert "specific to untuned Eq. 10 default-fit" in body
+    assert "rc=" in body and "bg=" in body and "med:" in body
