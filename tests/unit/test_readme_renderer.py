@@ -182,3 +182,31 @@ def test_render_readme_committed_results_tables_well_formed(tmp_path: Path) -> N
     assert "recorded as unresolved rather than attributed to a paper typo" in body
     assert "pre-registered" not in body.lower()
     assert "8e47b8b" in body
+    assert "#### M5 autoassociative retrieval and capacity" in body
+    assert "finite_sdm" in body and "pattern_view_radius_5" in body
+    assert "med: >=1024" in body
+
+
+def test_release_readme_has_required_m8_sections_and_figures() -> None:
+    """M8 release README includes generated tables, limitations, and reproducibility."""
+    root = Path(__file__).resolve().parents[2]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    for required in [
+        "## Paper-to-code map",
+        "## Generated results and figures",
+        "## Limitations, scope boundaries, and open discrepancies",
+        "## Reproducibility and offline verification",
+        "## Documentation index",
+        "results/m3_beta_fit.png",
+        "results/m4_continuous_intersection.png",
+        "results/m5_full.png",
+        "results/m6_gpt2_beta.png",
+        "results/fr11_optimal_d.png",
+        "results/m7_correlated.png",
+        "docs/results.md",
+        "docs/interview_notes.md",
+        "biological",
+        "not tested",
+    ]:
+        assert required.lower() in readme.lower(), f"Missing M8 README item: {required}"
+    assert "M7 (original extension) is next" not in readme
