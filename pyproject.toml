@@ -48,7 +48,7 @@ torch = { index = "pytorch-cpu" }
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
 
