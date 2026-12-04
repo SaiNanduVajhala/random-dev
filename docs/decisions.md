@@ -54,6 +54,8 @@
 
 **Source:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Eqs. 2, 5, 10 and Appendix B.5, [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated fit diagnostics: `results/m3_beta_fit.json` and `results/m6_gpt2_beta.json`.
 
+**FR11 update:** Direct inspection of the arXiv:2111.05498v2 LaTeX source confirms that Figure 7's caption cites a memory-optimal beta of `35.5`, while Appendix B.5 Table 1 gives `d*_Mem=5`, `d*_SNR=11`, and `d*_CD=15`. FR11 computes the untuned default Eq. 10 (`0 <= d_v < d`) beta conversions in `results/fr11_optimal_d.json`: `beta_Mem=28.3878` (`d=5`), `beta_SNR=14.4116` (`d=11`), and `beta_CD=9.4364` (`d=15`). Alternative fit-range sensitivities (`d_v < d`: `28.3878`, `d_v <= d`: `31.1156`, `d_v <= 2d`: `32.9506`) remain below `35.5`, so the `28.3878` versus `35.5` discrepancy remains unresolved and the default Eq. 10 convention is kept unchanged without tuning. With `beta_CD`, `beta_SNR`, and `beta_Mem` now generated, FR11 records the descriptive GPT-2 small comparison in `results/fr11_optimal_d.json` (primary mean `13.3066`, median `10.4451`, between `beta_CD` and `beta_SNR`; 60/144 heads `< beta_CD`, 48/144 in `[beta_CD, beta_SNR]`, 26/144 in `(beta_SNR, beta_Mem]`, and 10/144 `> beta_Mem`), without asserting that GPT-2 optimizes any single SDM objective.
+
 ## D-006 — Eq. 5 canonical cosine round-trip
 
 **Status:** Accepted for M3.
@@ -128,3 +130,17 @@
 **Reason:** Direct configured Gutenberg URLs and alternate official URL forms returned HTTP 503 with a `Retry-After` header. The official Standard Ebooks readers were verified to provide the selected titles and full reader content. Their retrieval routes and policy findings are recorded in `docs/m6_research_notes.md`.
 
 **Sources:** [Standard Ebooks help](https://standardebooks.org/help); [public-domain statement](https://standardebooks.org/about/standard-ebooks-and-the-public-domain); [collections policy](https://standardebooks.org/contribute/collections-policy); source reader and canonical links in `configs/m6_gpt2.yaml`.
+
+## D-012 — FR11 paper-anchor and discretization diagnostics
+
+**Status:** Accepted for FR11 reporting; discrepancies are preserved and not tuned away.
+
+**Paper model:** Implement Eq. 25 with the Appendix B.5 random-pattern approximation `E[I_{mu != *}] = r*p^2` as the default. An `orthogonal_exact` diagnostic separately evaluates Eq. 2 at `d_v=n//2`. The two modes and selected convergence-curve values are both stored in `results/fr11_optimal_d.json`.
+
+**Reference checks:** The generated closed-form space fractions and Eq. 28 radius quantiles reproduce the Attention and Canonical Table 1 radii. The exact Eq. 2 volume at the Attention critical-distance radius does not match the space fraction printed in the Table 1 parenthetical; the printed exponent and generated exact fraction are both retained in the JSON paper-anchor comparison. The Canonical SNR radius from the paper's closed-form `p*` followed by the Binomial quantile differs by one integer step from the local exact Eq. 25 grid diagnostic; both are reported because Eq. 28 is a quantile convention, not an exact discrete maximizer guarantee.
+
+**Unresolved Figure 17(a) difference:** For the Figure 17(a) parameter set, the computed critical-distance crossing differs from the paper caption under both the default random-`p^2` variance and the exact-orthogonal Eq. 2 diagnostic. The generated JSON records both crossings and expected updated distances around the reported crossing. The Appendix B.4/B.5 equations, exact Eq. 2 intersections, and parameter settings were checked independently. No numerical convention was changed to force agreement; the figure-caption discrepancy remains open for further investigation.
+
+**Decision:** Preserve the exact Eq. 25 and Eq. 2 calculations, keep `random_p2` as the paper-faithful Appendix B.5 assumption, show exact-orthogonal results as a sensitivity diagnostic, and do not replace the paper's printed anchors in narrative documentation. The D-001 lower-budget simulation remains explicitly distinguished from the paper's 200-run validation and reports its seed-level intervals in the generated artifact.
+
+**Sources:** Bricken and Pehlevan, “Attention Approximates Sparse Distributed Memory,” Appendix B.4, Appendix B.5, Table 1, Figure 17(a), [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2). Generated diagnostics: `results/fr11_optimal_d.json` and `results/fr11_optimal_d.png`.

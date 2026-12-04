@@ -1,0 +1,861 @@
+{
+  "attention": {
+    "critical_distance_curves": {
+      "1024": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        22,
+        22,
+        22,
+        24,
+        24,
+        22,
+        22,
+        20,
+        18,
+        14,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "128": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        22,
+        24,
+        24,
+        24,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        24,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "16": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        24,
+        26,
+        26,
+        28,
+        28,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "256": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        22,
+        24,
+        24,
+        24,
+        24,
+        24,
+        26,
+        24,
+        24,
+        22,
+        18,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "512": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        22,
+        22,
+        24,
+        24,
+        24,
+        24,
+        24,
+        22,
+        22,
+        18,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "64": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        22,
+        24,
+        24,
+        26,
+        26,
+        26,
+        28,
+        28,
+        32,
+        32,
+        32,
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "critical_distance_radii": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "fit_range_sensitivity": {
+      "d_cd_15": [
+        {
+          "beta": 9.436391128079615,
+          "fit_range": "0 <= d_v < d",
+          "r_squared": 0.9836722288467069,
+          "residual_rmse": 0.1641449736536945
+        },
+        {
+          "beta": 9.664758967407446,
+          "fit_range": "0 <= d_v <= d",
+          "r_squared": 0.9846039920262756,
+          "residual_rmse": 0.1740980007361378
+        },
+        {
+          "beta": 13.78624317414354,
+          "fit_range": "0 <= d_v <= 2d",
+          "r_squared": 0.9485321388200859,
+          "residual_rmse": 0.8976002917225547
+        }
+      ],
+      "d_mem_5": [
+        {
+          "beta": 28.387809394774536,
+          "fit_range": "0 <= d_v < d",
+          "r_squared": 0.8873094646668969,
+          "residual_rmse": 0.44709834684920435
+        },
+        {
+          "beta": 31.115648446388963,
+          "fit_range": "0 <= d_v <= d",
+          "r_squared": 0.9340089531209361,
+          "residual_rmse": 0.44140705101741307
+        },
+        {
+          "beta": 32.95058903015917,
+          "fit_range": "0 <= d_v <= 2d",
+          "r_squared": 0.9697846460901962,
+          "residual_rmse": 0.5747637835050151
+        }
+      ],
+      "d_snr_11": [
+        {
+          "beta": 14.41160476036902,
+          "fit_range": "0 <= d_v < d",
+          "r_squared": 0.9722344075761529,
+          "residual_rmse": 0.24067464698540506
+        },
+        {
+          "beta": 14.905234323198828,
+          "fit_range": "0 <= d_v <= d",
+          "r_squared": 0.9763783770208858,
+          "residual_rmse": 0.2500990347573402
+        },
+        {
+          "beta": 19.339589387319414,
+          "fit_range": "0 <= d_v <= 2d",
+          "r_squared": 0.9649741345431955,
+          "residual_rmse": 0.7637658046664726
+        }
+      ]
+    },
+    "m_sweep": [
+      {
+        "beta_cd_eq10": 6.80883390419322,
+        "d_star_cd": 18,
+        "d_star_snr": 12,
+        "m": 16,
+        "max_critical_distance": 32
+      },
+      {
+        "beta_cd_eq10": 5.3223178294611015,
+        "d_star_cd": 20,
+        "d_star_snr": 12,
+        "m": 64,
+        "max_critical_distance": 32
+      },
+      {
+        "beta_cd_eq10": 8.577481233958652,
+        "d_star_cd": 16,
+        "d_star_snr": 12,
+        "m": 128,
+        "max_critical_distance": 26
+      },
+      {
+        "beta_cd_eq10": 6.80883390419322,
+        "d_star_cd": 18,
+        "d_star_snr": 11,
+        "m": 256,
+        "max_critical_distance": 26
+      },
+      {
+        "beta_cd_eq10": 10.700477470710016,
+        "d_star_cd": 14,
+        "d_star_snr": 11,
+        "m": 512,
+        "max_critical_distance": 24
+      },
+      {
+        "beta_cd_eq10": 9.436391128079615,
+        "d_star_cd": 15,
+        "d_star_snr": 11,
+        "m": 1024,
+        "max_critical_distance": 24
+      }
+    ],
+    "summary": {
+      "critical_distance": {
+        "achieved_p": 1.2182286081466635e-05,
+        "assumptions": [
+          "random independent binary patterns and uniform neurons",
+          "single-step expected distance contraction n*(1 - Phi(SNR(d_v))) < d_v",
+          "integer radius search over [1, 31]",
+          "interference_mode = random_p2"
+        ],
+        "beta_fit": {
+          "beta": 9.436391128079615,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "fit_max_distance_exclusive": 15,
+          "fit_min_distance": 0,
+          "log_c3": 23.33883225108208,
+          "max_abs_residual": 0.27066855479807117,
+          "r_squared": 0.9836722288467069,
+          "residual_rmse": 0.1641449736536945
+        },
+        "dimension": 64,
+        "method": "grid",
+        "neuron_count": 18446744073709551616,
+        "objective": "critical_distance",
+        "objective_value": 24.0,
+        "optimal_d": 15,
+        "optimal_p": 1.2182286081466635e-05,
+        "pattern_count": 1024
+      },
+      "dimension": 64,
+      "memory": {
+        "achieved_p": 4.5014084690611633e-13,
+        "assumptions": [
+          "random independent binary patterns and uniform neurons",
+          "noise-free query (d_v* = 0)",
+          "full-pattern retrieval probability = 0.99",
+          "Appendix B.5 interference E[I_{mu!=*}] = r * p^2"
+        ],
+        "beta_fit": {
+          "beta": 28.387809394774536,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "fit_max_distance_exclusive": 5,
+          "fit_min_distance": 0,
+          "log_c3": -12.863614242403356,
+          "max_abs_residual": 0.5787872294343028,
+          "r_squared": 0.8873094646668969,
+          "residual_rmse": 0.44709834684920435
+        },
+        "dimension": 64,
+        "method": "closed_form",
+        "neuron_count": 18446744073709551616,
+        "objective": "memory",
+        "objective_value": 1.4206458778755098e+18,
+        "optimal_d": 5,
+        "optimal_p": 2.6721117698961414e-13,
+        "pattern_count": null
+      },
+      "neuron_count": 18446744073709551616,
+      "pattern_count": 1024,
+      "snr": {
+        "achieved_p": 5.029289922416297e-08,
+        "assumptions": [
+          "random independent binary patterns and uniform neurons",
+          "noise-free query (d_v* = 0)",
+          "Appendix B.5 interference E[I_{mu!=*}] = r * p^2"
+        ],
+        "beta_fit": {
+          "beta": 14.41160476036902,
+          "excluded_zero_distances": [],
+          "fit_distances": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "fit_max_distance_exclusive": 11,
+          "fit_min_distance": 0,
+          "log_c3": 12.818295969969723,
+          "max_abs_residual": 0.3261168871861244,
+          "r_squared": 0.9722344075761529,
+          "residual_rmse": 0.24067464698540506
+        },
+        "dimension": 64,
+        "method": "closed_form",
+        "neuron_count": 18446744073709551616,
+        "objective": "snr",
+        "objective_value": 522316.445516218,
+        "optimal_d": 11,
+        "optimal_p": 2.9802322387695312e-08,
+        "pattern_count": 1024
+      },
+      "target_probability": 0.99
+    }
+  },
+  "canonical": {
+    "critical_distance": {
+      "achieved_p": 0.0005575245896344514,
+      "assumptions": [
+        "random independent binary patterns and uniform neurons",
+        "single-step expected distance contraction n*(1 - Phi(SNR(d_v))) < d_v",
+        "integer radius search over [440, 455]",
+        "interference_mode = random_p2"
+      ],
+      "beta_fit": null,
+      "dimension": 1000,
+      "method": "grid",
+      "neuron_count": 1000000,
+      "objective": "critical_distance",
+      "objective_value": 172.0,
+      "optimal_d": 448,
+      "optimal_p": 0.0005575245896344514,
+      "pattern_count": 10000
+    },
+    "fig10_golden_n1000_r1e6_d451_dv0": {
+      "expected_neurons": 1071.8500489236658,
+      "paper_reference_approx": 1071
+    },
+    "fig17a_d451_diagnostic": {
+      "critical_distance_orthogonal_exact": 164,
+      "critical_distance_random_p2": 160,
+      "crossing_samples": {
+        "orthogonal_exact": [
+          {
+            "expected_updated_distance": 151.98538547144042,
+            "query_distance": 159
+          },
+          {
+            "expected_updated_distance": 151.98538547144042,
+            "query_distance": 160
+          },
+          {
+            "expected_updated_distance": 156.89825511205797,
+            "query_distance": 161
+          },
+          {
+            "expected_updated_distance": 220.543932098753,
+            "query_distance": 187
+          },
+          {
+            "expected_updated_distance": 220.543932098753,
+            "query_distance": 188
+          },
+          {
+            "expected_updated_distance": 225.31610016964825,
+            "query_distance": 189
+          }
+        ],
+        "random_p2": [
+          {
+            "expected_updated_distance": 159.76186893398298,
+            "query_distance": 159
+          },
+          {
+            "expected_updated_distance": 159.76186893398298,
+            "query_distance": 160
+          },
+          {
+            "expected_updated_distance": 164.67622480595278,
+            "query_distance": 161
+          },
+          {
+            "expected_updated_distance": 227.84923668674634,
+            "query_distance": 187
+          },
+          {
+            "expected_updated_distance": 227.84923668674634,
+            "query_distance": 188
+          },
+          {
+            "expected_updated_distance": 232.55544042527964,
+            "query_distance": 189
+          }
+        ]
+      },
+      "paper_caption_reference": 188
+    },
+    "memory": {
+      "achieved_p": 0.00022116011304996116,
+      "assumptions": [
+        "random independent binary patterns and uniform neurons",
+        "noise-free query (d_v* = 0)",
+        "full-pattern retrieval probability = 0.99",
+        "Appendix B.5 interference E[I_{mu!=*}] = r * p^2"
+      ],
+      "beta_fit": null,
+      "dimension": 1000,
+      "method": "closed_form",
+      "neuron_count": 1000000,
+      "objective": "memory",
+      "objective_value": 48131.5237330099,
+      "optimal_d": 444,
+      "optimal_p": 0.00021819570599682382,
+      "pattern_count": null
+    },
+    "snr": {
+      "achieved_p": 0.0004449929823846512,
+      "assumptions": [
+        "random independent binary patterns and uniform neurons",
+        "noise-free query (d_v* = 0)",
+        "Appendix B.5 interference E[I_{mu!=*}] = r * p^2"
+      ],
+      "beta_fit": null,
+      "dimension": 1000,
+      "method": "closed_form",
+      "neuron_count": 1000000,
+      "objective": "snr",
+      "objective_value": 8.384077828758032,
+      "optimal_d": 447,
+      "optimal_p": 0.00036840314986403866,
+      "pattern_count": 10000
+    },
+    "snr_local_grid_diagnostic": [
+      {
+        "radius": 445,
+        "snr": 8.347136217982563
+      },
+      {
+        "radius": 446,
+        "snr": 8.428381519660899
+      },
+      {
+        "radius": 447,
+        "snr": 8.384077828758032
+      },
+      {
+        "radius": 448,
+        "snr": 8.192135376903638
+      },
+      {
+        "radius": 449,
+        "snr": 7.837913525802369
+      }
+    ]
+  },
+  "configuration": {
+    "attention": {
+      "dimension": 64,
+      "m_sweep": [
+        16,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "neuron_count_exponent": 64,
+      "pattern_count": 1024,
+      "target_probability": 0.99
+    },
+    "canonical": {
+      "cd_search_bounds": [
+        440,
+        455
+      ],
+      "dimension": 1000,
+      "fig10_golden_radius": 451,
+      "neuron_count": 1000000,
+      "pattern_count": 10000,
+      "target_probability": 0.99
+    },
+    "d001_snr_simulation": {
+      "dimension": 100,
+      "neuron_count": 10000,
+      "num_runs": 20,
+      "paper_reference_runs": 200,
+      "pattern_count": 100,
+      "query_distances": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40
+      ],
+      "radius": 35,
+      "seed": 20261204
+    }
+  },
+  "d001_snr_simulation": {
+    "dimension": 100,
+    "neuron_count": 10000,
+    "num_runs": 20,
+    "paper_reference_runs": 200,
+    "pattern_count": 100,
+    "points": [
+      {
+        "analytic_expected_signal": 17.588208614850792,
+        "analytic_snr_eq25": 3.8615356519756587,
+        "analytic_std_eq25": 4.554718692251934,
+        "empirical_mean_signal": 16.583,
+        "empirical_snr": 3.4231201189796447,
+        "empirical_std": 4.8444107783582595,
+        "mean_signal_ci95_high": 18.697267898093756,
+        "mean_signal_ci95_low": 14.468732101906241,
+        "mean_signal_se": 1.0101498325548175,
+        "query_distance": 0,
+        "std_ci95_high": 5.796179042767077,
+        "std_ci95_low": 3.8926425139494416,
+        "std_jackknife_se": 0.454733552824781
+      },
+      {
+        "analytic_expected_signal": 7.591091425942952,
+        "analytic_snr_eq25": 2.3154394022630087,
+        "analytic_std_eq25": 3.278466894242083,
+        "empirical_mean_signal": 7.475,
+        "empirical_snr": 2.079321123829173,
+        "empirical_std": 3.5949233210474083,
+        "mean_signal_ci95_high": 8.94465740841508,
+        "mean_signal_ci95_low": 6.005342591584919,
+        "mean_signal_se": 0.7021693827740305,
+        "query_distance": 5,
+        "std_ci95_high": 4.612703939287265,
+        "std_ci95_low": 2.577142702807552,
+        "std_jackknife_se": 0.486272776510244
+      },
+      {
+        "analytic_expected_signal": 5.133479206226849,
+        "analytic_snr_eq25": 1.7828522103156954,
+        "analytic_std_eq25": 2.8793632901954602,
+        "empirical_mean_signal": 4.959000000000001,
+        "empirical_snr": 1.6634906963999472,
+        "empirical_std": 2.9810806941884613,
+        "mean_signal_ci95_high": 6.085757530310392,
+        "mean_signal_ci95_low": 3.8322424696896107,
+        "mean_signal_se": 0.5383395035222955,
+        "query_distance": 10,
+        "std_ci95_high": 3.683052407954923,
+        "std_ci95_low": 2.2791089804219995,
+        "std_jackknife_se": 0.3353863574993202
+      },
+      {
+        "analytic_expected_signal": 2.884892907276632,
+        "analytic_snr_eq25": 1.1736377353901524,
+        "analytic_std_eq25": 2.4580778380627026,
+        "empirical_mean_signal": 2.716,
+        "empirical_snr": 1.0588917376200457,
+        "empirical_std": 2.5649458802128855,
+        "mean_signal_ci95_high": 3.4767401820023163,
+        "mean_signal_ci95_low": 1.9552598179976841,
+        "mean_signal_se": 0.3634646149431736,
+        "query_distance": 15,
+        "std_ci95_high": 2.957274322903529,
+        "std_ci95_low": 2.172617437522242,
+        "std_jackknife_se": 0.1874457399877106
+      },
+      {
+        "analytic_expected_signal": 1.9332475350424276,
+        "analytic_snr_eq25": 0.856854712069017,
+        "analytic_std_eq25": 2.2562139272996267,
+        "empirical_mean_signal": 1.736,
+        "empirical_snr": 0.7831856255417287,
+        "empirical_std": 2.2165881795892393,
+        "mean_signal_ci95_high": 2.3398701333633394,
+        "mean_signal_ci95_low": 1.1321298666366606,
+        "mean_signal_se": 0.28851562030138805,
+        "query_distance": 20,
+        "std_ci95_high": 2.4404949966270943,
+        "std_ci95_low": 1.9926813625513844,
+        "std_jackknife_se": 0.10697766065624728
+      },
+      {
+        "analytic_expected_signal": 1.0106898455488493,
+        "analytic_snr_eq25": 0.49505902911027666,
+        "analytic_std_eq25": 2.0415542109498896,
+        "empirical_mean_signal": 1.159,
+        "empirical_snr": 0.6032480572310661,
+        "empirical_std": 1.921266029964288,
+        "mean_signal_ci95_high": 1.5093414808189753,
+        "mean_signal_ci95_low": 0.8086585191810248,
+        "mean_signal_se": 0.16738531030309425,
+        "query_distance": 25,
+        "std_ci95_high": 2.1883702199755133,
+        "std_ci95_low": 1.6541618399530629,
+        "std_jackknife_se": 0.12761639764657873
+      },
+      {
+        "analytic_expected_signal": 0.6271200254282507,
+        "analytic_snr_eq25": 0.3223692856468204,
+        "analytic_std_eq25": 1.9453466981817478,
+        "empirical_mean_signal": 0.6329999999999999,
+        "empirical_snr": 0.3267880773040657,
+        "empirical_std": 1.9370351734436562,
+        "mean_signal_ci95_high": 0.9003363112440343,
+        "mean_signal_ci95_low": 0.3656636887559654,
+        "mean_signal_se": 0.12772729997105056,
+        "query_distance": 30,
+        "std_ci95_high": 2.2270015873055247,
+        "std_ci95_low": 1.647068759581788,
+        "std_jackknife_se": 0.13853945598529724
+      },
+      {
+        "analytic_expected_signal": 0.2794106502942628,
+        "analytic_snr_eq25": 0.15072121762178298,
+        "analytic_std_eq25": 1.8538242637835551,
+        "empirical_mean_signal": 0.45699999999999996,
+        "empirical_snr": 0.2538105643801952,
+        "empirical_std": 1.800555469848124,
+        "mean_signal_ci95_high": 0.8192586807019318,
+        "mean_signal_ci95_low": 0.09474131929806817,
+        "mean_signal_se": 0.17307908140804487,
+        "query_distance": 35,
+        "std_ci95_high": 2.0350555283760223,
+        "std_ci95_low": 1.5660554113202259,
+        "std_jackknife_se": 0.11203887410371435
+      },
+      {
+        "analytic_expected_signal": 0.15034518419379847,
+        "analytic_snr_eq25": 0.08266717559435711,
+        "analytic_std_eq25": 1.8186805477851729,
+        "empirical_mean_signal": 0.172,
+        "empirical_snr": 0.10921779137991612,
+        "empirical_std": 1.5748349955337844,
+        "mean_signal_ci95_high": 0.3651082233031895,
+        "mean_signal_ci95_low": -0.02110822330318951,
+        "mean_signal_se": 0.09226278259748934,
+        "query_distance": 40,
+        "std_ci95_high": 1.9031755823014889,
+        "std_ci95_low": 1.2464944087660799,
+        "std_jackknife_se": 0.15687377604483646
+      }
+    ],
+    "radius": 35,
+    "seed": 20261204
+  },
+  "m6_gpt2_beta_comparison": {
+    "beta_cd_eq10": 9.436391128079615,
+    "beta_mem_eq10": 28.387809394774536,
+    "beta_snr_eq10": 14.41160476036902,
+    "fraction_within_cd_to_mem": 0.5138888888888888,
+    "gpt2_primary_mean": 13.30664016527351,
+    "gpt2_primary_median": 10.445079997101491,
+    "head_count": 144,
+    "heads_above_beta_mem": 10,
+    "heads_below_beta_cd": 60,
+    "heads_between_beta_cd_and_beta_snr": 48,
+    "heads_between_beta_snr_and_beta_mem": 26,
+    "source_file": "results/m6_gpt2_beta.json"
+  },
+  "manifest": {
+    "analysis_source_sha256": "a5ef6e97613ab61bf3a21f58c3f42e62963e6f00c3d8c8bac0ff06cdbad743e6",
+    "configuration_sha256": "147a6615378cd58dd93cee47f9ef1720319d9c30ae6dbaa8b2d2b4c1a1961d21",
+    "dependency_versions": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1"
+    },
+    "python_version": "3.11.18",
+    "random_seed": 20261204,
+    "source_revision": "ff871f1bc65eb66acf86769ab1db8dfe3fd15d93",
+    "wall_time_seconds": 9.047275
+  },
+  "paper": {
+    "equations": [
+      2,
+      5,
+      10,
+      25,
+      26,
+      27,
+      28
+    ],
+    "reference_anchors": {
+      "attention_table1_printed_p_cd": 1.22e-08,
+      "attention_table1_radii": {
+        "critical_distance": 15,
+        "memory": 5,
+        "snr": 11
+      },
+      "canonical_table1_radii": {
+        "critical_distance": 448,
+        "memory": 444,
+        "snr": 447
+      },
+      "figure17a_critical_distance": 188,
+      "figure7_beta_mem": 35.5
+    },
+    "sections": [
+      "Appendix B.4",
+      "Appendix B.5",
+      "Table 1",
+      "Figure 7"
+    ],
+    "title": "Attention Approximates Sparse Distributed Memory",
+    "url": "https://arxiv.org/html/2111.05498v2",
+    "version": "arXiv:2111.05498v2"
+  }
+}

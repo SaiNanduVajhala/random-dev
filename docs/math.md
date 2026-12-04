@@ -58,3 +58,30 @@ For equal cap radii, `theta_1 = theta_2 = theta`. For `0 < theta_v < pi`, the Eq
 
 Eq. 22’s incomplete-beta parameter `(n-2)/2` is zero at `n=2`; the implementation uses the exact circle-arc intersection limit there and rejects dimensions below two. The API requires unit-L2 centers and maps a shared radius `d` to cap cosine `1-2d/n` without discretizing the center cosine. It returns absolute surface area on the unit sphere. The gamma prefactor is evaluated in log space and the integrand is scaled for quadrature; however, absolute areas below float64’s representable range can underflow in sufficiently high dimensions.
 For numerical stability near tangency, let `delta = phi - theta_a` and evaluate `sin(phi)` by the sine-addition identity rather than adding `delta` to `theta_a` first. The incomplete-beta argument is evaluated as `sin(2 theta_a + delta) sin(delta) / (cos(theta_a)^2 sin(phi)^2)`, algebraically equal to the paper’s `1 - (tan(theta_a)/tan(phi))^2`. A quadratic change of variable regularizes the endpoint at `delta=0`; this is an implementation detail, not a change to Eq. 22.
+
+
+## Optimal Hamming radii and SNR (FR11)
+
+Appendix B.4 writes the bipolar pointer sum for one output coordinate as `Sigma = sum_mu I_mu i_mu`. With independent random bipolar non-target bits, cross-covariances vanish. The Poisson approximation gives `Var(I_mu) ~= E[I_mu]` for non-target patterns, so the paper's SNR (Eq. 25) is
+
+`SNR(d_v*, d_v_ortho, d, r, m, n) ~= E[I_*] / sqrt(E[I_*] + (m-1) * (E[I_{mu != *}] + E[I_{mu != *}]^2))`.
+
+The denominator approximation is a lower bound on variance and therefore makes the SNR an upper bound. The target mean is computed from the exact Eq. 2 intersection as `E[I_*] = r * I(d_v*, d, n) / 2^n`. In Appendix B.5's random-pattern optimization, the target query is noiseless (`d_v*=0`), while non-target patterns are approximated as orthogonal; the paper then uses `E[I_{mu != *}] = r*p^2`, where `p = sum_{j=0}^d binom(n,j)/2^n`. FR11 exposes `random_p2` as this paper-faithful default and retains exact Eq. 2 at `d_v=n//2` as a diagnostic alternative. The distinction matters at finite dimensions or when the exact orthogonal intersection is zero.
+
+For a required full-pattern retrieval probability `prob`, Eq. 27 sets the per-bit z-score to `z = Phi^-1(prob^(1/n))`. Solving Eq. 25 for the maximum pattern count gives Eq. 26:
+
+`m = ((E[I_*]^2/z^2 - E[I_*]) / (E[I_{mu != *}] + E[I_{mu != *}]^2)) + 1`.
+
+The closed-form SNR-optimal space fraction derived in Appendix B.5 is `p*_SNR = (2*m*r)^(-1/3)`. For memory capacity, the paper differentiates Eq. 26 after substituting `E[I_*]=p*r` and `E[I_{mu != *}]=p^2*r`, producing the following positive root:
+
+`p*_Mem = 0.5 * ( z^4/C + C/r^2 + z^2/r )`,
+
+`C = (2*r^4*z^2 + r^3*z^6 + 2*sqrt(r^8*z^4 + r^7*z^8))^(1/3)`.
+
+The implementation evaluates this radical in a factored form to avoid overflow for `r=2^64`. Eq. 28 maps either optimal space fraction to the smallest integer Hamming radius whose Binomial(`n`, `0.5`) CDF reaches `p*`; this quantile convention is kept distinct from a grid search of the rounded integer-radius objective.
+
+For the critical-distance objective, Eq. 25 gives fidelity `f = Phi(SNR(d_v))`, and the expected updated distance is `d_v_new = n*(1-f)`. The critical distance is the last integer `d_v` for which `d_v_new < d_v`. FR11 searches integer radii to maximize this value and converts each selected radius to beta using the Eq. 10 log-linear regression with the default `0 <= d_v < d` fit window.
+
+Generated FR11 results and diagnostics are in [`results/fr11_optimal_d.json`](../results/fr11_optimal_d.json), with the figure at [`results/fr11_optimal_d.png`](../results/fr11_optimal_d.png). D-005 and D-012 record the investigated differences from the paper's Figure 7/17(a) references and from the project's approximate memory-beta anchor; the generated values are not tuned to force agreement.
+
+Source: Bricken and Pehlevan, *Attention Approximates Sparse Distributed Memory*, Appendix B.4 (Eqs. 25–27) and Appendix B.5 (optimal-radius derivations and Eq. 28), [arXiv:2111.05498v2](https://arxiv.org/html/2111.05498v2).
